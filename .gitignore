@@ -22,3 +22,7 @@ airflow/logs/
 Thumbs.db
 .vscode/
 .idea/
+
+# Neo4j local data & pytest cache
+data/neo4j/
+.pytest_cache/
