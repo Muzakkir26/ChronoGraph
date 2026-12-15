@@ -11,7 +11,7 @@ import { ChatMessageList } from "./ChatMessageList";
 
 interface ChatInterfaceProps {
   selectedCitationId: string | null;
-  onSelectCitation: (citation: Citation | null) => void;
+  onSelectCitation: (citation: Citation | null, focusMobile?: boolean) => void;
 }
 
 function formatCurrentTime(): string {
@@ -84,7 +84,7 @@ export function ChatInterface({
               type="button"
               onClick={() => {
                 setMessages(INITIAL_CONVERSATION);
-                onSelectCitation(INITIAL_CITATIONS[0] ?? null);
+                onSelectCitation(INITIAL_CITATIONS[0] ?? null, false);
               }}
               className="cursor-pointer rounded-lg border border-border bg-surface-muted px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-accent/50"
             >
@@ -95,7 +95,7 @@ export function ChatInterface({
               type="button"
               onClick={() => {
                 setMessages([]);
-                onSelectCitation(null);
+                onSelectCitation(null, false);
               }}
               className="cursor-pointer rounded-lg border border-border bg-surface-muted px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-accent/50"
             >

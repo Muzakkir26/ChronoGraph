@@ -1,6 +1,6 @@
 "use client";
 
-import type { FormEvent, KeyboardEvent } from "react";
+import { useEffect, useRef, type FormEvent, type KeyboardEvent } from "react";
 
 interface ChatInputProps {
   value: string;
@@ -8,23 +8,37 @@ interface ChatInputProps {
   onSubmit: () => void;
 }
 
+const MAX_TEXTAREA_HEIGHT_PX = 144;
+
 /**
  * Message composer bar anchored at the bottom of the chat panel.
  */
 export function ChatInput({ value, onChange, onSubmit }: ChatInputProps) {
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const trimmed = value.trim();
+
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    textarea.style.height = "auto";
+    textarea.style.height = `${Math.min(textarea.scrollHeight, MAX_TEXTAREA_HEIGHT_PX)}px`;
+  }, [value]);
+
+  function submitAndFocus() {
+    if (!trimmed) return;
+    onSubmit();
+    textareaRef.current?.focus();
+  }
 
   function handleFormSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!trimmed) return;
-    onSubmit();
+    submitAndFocus();
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
-      if (!trimmed) return;
-      onSubmit();
+      submitAndFocus();
     }
   }
 
@@ -36,6 +50,7 @@ export function ChatInput({ value, onChange, onSubmit }: ChatInputProps) {
       <div className="mx-auto max-w-3xl space-y-2">
         <div className="flex items-end gap-2.5 rounded-2xl border border-border bg-background px-3.5 py-2.5 transition-shadow focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15">
           <textarea
+            ref={textareaRef}
             rows={1}
             value={value}
             onChange={(event) => onChange(event.target.value)}
