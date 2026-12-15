@@ -1,8 +1,8 @@
 import { GRAPH_NODE_LABELS } from "@/data/samplePrompts";
 
 /**
- * Side panel reserved for the interactive Neo4j graph/timeline view (Week 2)
- * and source message citation drawer (Week 3).
+ * Side panel reserved for the interactive Neo4j graph/timeline view
+ * and source message citation drawer.
  */
 export function GraphPanelPlaceholder() {
   return (
@@ -22,7 +22,7 @@ export function GraphPanelPlaceholder() {
             </p>
           </div>
           <span className="shrink-0 rounded-md bg-surface-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
-            Week 2–3
+            Knowledge Graph
           </span>
         </div>
 

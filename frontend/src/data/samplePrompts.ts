@@ -1,7 +1,7 @@
 import type { NodeLabel, StarterPrompt } from "./types";
 
 /**
- * Sample temporal queries shown in the Day 1 scaffold and Week 1 chat UI.
+ * Sample temporal queries displayed in the chat interface.
  */
 export const STARTER_PROMPTS: StarterPrompt[] = [
   {

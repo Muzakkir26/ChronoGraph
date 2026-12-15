@@ -14,14 +14,14 @@ export function AppHeader() {
               ChronoGraph
             </h1>
             <p className="text-xs text-muted-foreground">
-              Temporal GraphRAG · Engineering History Explorer
+              Engineering History Explorer
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
           <span className="rounded-full border border-border bg-surface-muted px-2.5 py-1 font-mono text-xs text-muted-foreground">
-            Member-02 · Day 1 Scaffold
+            Temporal GraphRAG
           </span>
         </div>
       </div>

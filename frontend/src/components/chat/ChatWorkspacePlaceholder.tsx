@@ -1,7 +1,7 @@
 import { STARTER_PROMPTS } from "@/data/samplePrompts";
 
 /**
- * Starter chat panel layout for Week 1 chat UI development.
+ * Starter chat panel layout for the ChronoGraph chat interface.
  */
 export function ChatWorkspacePlaceholder() {
   return (
@@ -21,7 +21,7 @@ export function ChatWorkspacePlaceholder() {
             </p>
           </div>
           <span className="shrink-0 rounded-md bg-surface-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
-            Week 1 Chat Shell
+            Timeline Chat
           </span>
         </div>
 
@@ -51,7 +51,7 @@ export function ChatWorkspacePlaceholder() {
       <div className="mt-6 border-t border-border pt-4">
         <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background px-3.5 py-2.5">
           <span className="text-sm text-muted-foreground">
-            Chat composer will connect to FastAPI `/query` in Week 1–3...
+            Chat composer ready to connect to the FastAPI `/query` endpoint...
           </span>
           <span className="rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground opacity-75">
             Ask

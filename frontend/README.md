@@ -1,4 +1,4 @@
-# ChronoGraph Frontend (Member-02)
+# ChronoGraph Frontend
 
 Next.js (App Router) + React + TypeScript + Tailwind CSS v4 workspace for the ChronoGraph chat interface, timeline/graph view, and citation highlighting.
 
@@ -13,8 +13,8 @@ frontend/
 │   │   ├── layout.tsx          # Root entry layout (Geist fonts, metadata, global styles)
 │   │   └── page.tsx            # Main route (`/`) rendering the workspace shell
 │   ├── components/
-│   │   ├── chat/               # Chat interface components (Week 1)
-│   │   ├── graph/              # Graph/timeline & citation panel components (Week 2-3)
+│   │   ├── chat/               # Chat interface components
+│   │   ├── graph/              # Graph/timeline & citation panel components
 │   │   ├── layout/             # App header and structural shell components
 │   │   └── index.ts            # Component barrel exports
 │   ├── data/
