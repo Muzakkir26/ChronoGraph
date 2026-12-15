@@ -64,11 +64,18 @@ export interface Citation {
   url?: string;
 }
 
+export interface TimelineEntry {
+  date: string;
+  summary: string;
+  citationId?: string;
+}
+
 export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
   createdAt: string;
+  timeline?: TimelineEntry[];
   citations?: Citation[];
   triples?: Triple[];
 }
