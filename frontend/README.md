@@ -1,28 +1,29 @@
 # ChronoGraph Frontend
 
-Next.js (App Router) + React + TypeScript + Tailwind CSS v4 workspace for the ChronoGraph chat interface, timeline/graph view, and citation highlighting.
+Next.js (App Router) + React + TypeScript + Tailwind CSS v4 interface for ChronoGraph, a Temporal GraphRAG assistant for engineering history.
 
 ## Folder Structure
 
 ```text
 frontend/
-├── public/                     # Static assets
+├── public/                        # Static assets
 ├── src/
 │   ├── app/
 │   │   ├── favicon.ico
-│   │   ├── layout.tsx          # Root entry layout (Geist fonts, metadata, global styles)
-│   │   └── page.tsx            # Main route (`/`) rendering the workspace shell
+│   │   ├── layout.tsx             # Root entry layout (Geist fonts, metadata, global styles)
+│   │   └── page.tsx               # Main chat page (`/`)
 │   ├── components/
-│   │   ├── chat/               # Chat interface components
-│   │   ├── graph/              # Graph/timeline & citation panel components
-│   │   ├── layout/             # App header and structural shell components
-│   │   └── index.ts            # Component barrel exports
+│   │   ├── chat/                  # ChatInterface, ChatMessageList, ChatMessageBubble, ChatInput
+│   │   ├── graph/                 # GraphContextPanel (citations & graph schema context)
+│   │   ├── layout/                # AppHeader and ChronoWorkspace shell
+│   │   └── index.ts               # Component barrel exports
 │   ├── data/
-│   │   ├── samplePrompts.ts    # Starter queries & Neo4j node label metadata
-│   │   └── types.ts            # TypeScript contracts aligned with graph/models.py
+│   │   ├── sampleConversation.ts  # Sample timeline conversation and source citation fixtures
+│   │   ├── samplePrompts.ts       # Starter queries & Neo4j node label metadata
+│   │   └── types.ts               # TypeScript contracts aligned with graph/models.py
 │   └── styles/
-│       └── globals.css         # Tailwind CSS v4 (`@import "tailwindcss"`) + theme tokens
-├── next.config.ts              # Next.js + @tailwindcss/turbopack configuration
+│       └── globals.css            # Tailwind CSS v4 (`@import "tailwindcss"`) + theme tokens
+├── next.config.ts                 # Next.js + @tailwindcss/turbopack configuration
 └── package.json
 ```
 
