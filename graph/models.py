@@ -20,6 +20,16 @@ ALLOWED_RELATIONS = (
     "ARGUED_AGAINST",
 )
 ALLOWED_ACTIONS = ("adopted", "replaced", "rejected", "evaluated")
+ALLOWED_RELATION_ENDPOINTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+    "AUTHORED": (("Person",), ("Message",)),
+    "MADE": (("Person",), ("Decision",)),
+    "AFFECTS": (("Decision",), ("Technology",)),
+    "EVIDENCED_BY": (("Decision",), ("Message",)),
+    "SUPERSEDES": (("Decision",), ("Decision",)),
+    "MENTIONS": (("Message",), ("Person", "Technology")),
+    "ADVOCATED_FOR": (("Person",), ("Technology",)),
+    "ARGUED_AGAINST": (("Person",), ("Technology",)),
+}
 
 NodeLabel = Literal["Person", "Technology", "Decision", "Message"]
 RelationType = Literal[
@@ -137,6 +147,12 @@ class Triple(BaseModel):
 
     @model_validator(mode="after")
     def _validate_relation_rules(self) -> "Triple":
+        allowed_subjs, allowed_objs = ALLOWED_RELATION_ENDPOINTS[self.relation]
+        if self.subject.label not in allowed_subjs or self.object.label not in allowed_objs:
+            raise ValueError(
+                f"{self.relation} requires subject in {allowed_subjs} and object in {allowed_objs}, "
+                f"got ({self.subject.label})-[:{self.relation}]->({self.object.label})"
+            )
         if self.relation == "AFFECTS" and self.action is None:
             raise ValueError("AFFECTS relationships require an 'action' field")
         if self.relation != "AFFECTS" and self.action is not None:

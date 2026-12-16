@@ -1,0 +1,191 @@
+[
+  {
+    "id": "slack-infra-2023-01-18-001",
+    "source": "slack",
+    "channel_or_repo": "#infrastructure",
+    "author": "ananya",
+    "timestamp": "2023-01-18T09:15:00Z",
+    "text": "Our AWS RDS and NAT Gateway egress bill jumped 42% this month after the analytics rollout.",
+    "url": "https://mock-slack.local/archives/C01/p1674033300"
+  },
+  {
+    "id": "slack-infra-2023-01-18-002",
+    "source": "slack",
+    "channel_or_repo": "#infrastructure",
+    "author": "rohan",
+    "timestamp": "2023-01-18T09:28:00Z",
+    "text": "Agreed, AWS cross-AZ data transfer fees are hurting us. Should we evaluate GCP or reserved instances?",
+    "url": "https://mock-slack.local/archives/C01/p1674034080"
+  },
+  {
+    "id": "slack-infra-2023-02-03-003",
+    "source": "slack",
+    "channel_or_repo": "#infrastructure",
+    "author": "vikram",
+    "timestamp": "2023-02-03T11:05:00Z",
+    "text": "I ran a cost benchmark on GCP GKE Autopilot vs AWS EKS. GKE saves roughly 28% on control plane and egress.",
+    "url": "https://mock-slack.local/archives/C01/p1675422300"
+  },
+  {
+    "id": "slack-infra-2023-02-03-004",
+    "source": "slack",
+    "channel_or_repo": "#infrastructure",
+    "author": "priya",
+    "timestamp": "2023-02-03T11:40:00Z",
+    "text": "Careful with moving off AWS too fast. Our IAM policies and KMS key rotation pipelines are tightly coupled to AWS.",
+    "url": "https://mock-slack.local/archives/C01/p1675424400"
+  },
+  {
+    "id": "slack-arch-2023-02-20-005",
+    "source": "slack",
+    "channel_or_repo": "#architecture",
+    "author": "sneha",
+    "timestamp": "2023-02-20T14:10:00Z",
+    "text": "For the session layer, Memcached is dropping evicted keys during traffic spikes. I advocate adopting Redis instead.",
+    "url": "https://mock-slack.local/archives/C02/p1676902200"
+  },
+  {
+    "id": "slack-arch-2023-02-22-006",
+    "source": "slack",
+    "channel_or_repo": "#architecture",
+    "author": "rohan",
+    "timestamp": "2023-02-22T16:00:00Z",
+    "text": "Team approved replacing Memcached with Redis for distributed session caching and rate limiting.",
+    "url": "https://mock-slack.local/archives/C02/p1677081600"
+  },
+  {
+    "id": "slack-infra-2023-03-10-007",
+    "source": "slack",
+    "channel_or_repo": "#infrastructure",
+    "author": "ananya",
+    "timestamp": "2023-03-10T10:30:00Z",
+    "text": "GCP offered $100k startup credits plus dedicated Cloud SQL support. I strongly advocate migrating from AWS to GCP.",
+    "url": "https://mock-slack.local/archives/C01/p1678444200"
+  },
+  {
+    "id": "slack-infra-2023-03-10-008",
+    "source": "slack",
+    "channel_or_repo": "#infrastructure",
+    "author": "priya",
+    "timestamp": "2023-03-10T10:52:00Z",
+    "text": "I argued against an immediate AWS cutover until we verify BigQuery and Cloud KMS compliance for SOC2.",
+    "url": "https://mock-slack.local/archives/C01/p1678445520"
+  },
+  {
+    "id": "slack-sec-2023-03-24-009",
+    "source": "slack",
+    "channel_or_repo": "#security-ops",
+    "author": "priya",
+    "timestamp": "2023-03-24T15:20:00Z",
+    "text": "Security audit passed on GCP Cloud KMS and VPC Service Controls. My SOC2 blocker on GCP is resolved.",
+    "url": "https://mock-slack.local/archives/C03/p1679671200"
+  },
+  {
+    "id": "slack-arch-2023-04-05-010",
+    "source": "slack",
+    "channel_or_repo": "#architecture",
+    "author": "vikram",
+    "timestamp": "2023-04-05T09:00:00Z",
+    "text": "Leadership and engineering formally decided to migrate core workloads from AWS to GCP in Q2 2023.",
+    "url": "https://mock-slack.local/archives/C02/p1680685200"
+  },
+  {
+    "id": "slack-backend-2023-04-19-011",
+    "source": "slack",
+    "channel_or_repo": "#backend-eng",
+    "author": "sneha",
+    "timestamp": "2023-04-19T13:15:00Z",
+    "text": "Our legacy Flask service struggles under async LLM streaming. I recommend adopting FastAPI for the new services.",
+    "url": "https://mock-slack.local/archives/C04/p1681910100"
+  },
+  {
+    "id": "slack-backend-2023-04-21-012",
+    "source": "slack",
+    "channel_or_repo": "#backend-eng",
+    "author": "rohan",
+    "timestamp": "2023-04-21T10:45:00Z",
+    "text": "Agreed. FastAPI with Pydantic gives automatic schema validation and native async support over Flask.",
+    "url": "https://mock-slack.local/archives/C04/p1682073900"
+  },
+  {
+    "id": "slack-infra-2023-05-12-013",
+    "source": "slack",
+    "channel_or_repo": "#infrastructure",
+    "author": "vikram",
+    "timestamp": "2023-05-12T17:30:00Z",
+    "text": "Terraform modules for GCP Cloud SQL (PostgreSQL) are live in staging. Replication lag is under 12ms.",
+    "url": "https://mock-slack.local/archives/C01/p1683912600"
+  },
+  {
+    "id": "slack-infra-2023-06-02-014",
+    "source": "slack",
+    "channel_or_repo": "#infrastructure",
+    "author": "ananya",
+    "timestamp": "2023-06-02T08:00:00Z",
+    "text": "Production cutover from AWS EKS to GCP GKE completed with zero downtime. Monthly infra spend dropped 34%.",
+    "url": "https://mock-slack.local/archives/C01/p1685692800"
+  },
+  {
+    "id": "slack-arch-2023-07-14-015",
+    "source": "slack",
+    "channel_or_repo": "#architecture",
+    "author": "rohan",
+    "timestamp": "2023-07-14T12:20:00Z",
+    "text": "We evaluated MongoDB vs PostgreSQL for audit logs. MongoDB lacked strict relational joins for compliance reports.",
+    "url": "https://mock-slack.local/archives/C02/p1689337200"
+  },
+  {
+    "id": "slack-arch-2023-07-18-016",
+    "source": "slack",
+    "channel_or_repo": "#architecture",
+    "author": "priya",
+    "timestamp": "2023-07-18T15:50:00Z",
+    "text": "Team finalized adopting PostgreSQL on GCP Cloud SQL and rejected MongoDB for audit compliance storage.",
+    "url": "https://mock-slack.local/archives/C02/p1689695400"
+  },
+  {
+    "id": "slack-backend-2023-08-09-017",
+    "source": "slack",
+    "channel_or_repo": "#backend-eng",
+    "author": "sneha",
+    "timestamp": "2023-08-09T11:10:00Z",
+    "text": "Standard vector RAG failed timeline queries about our AWS to GCP migration; chunks returned out of order.",
+    "url": "https://mock-slack.local/archives/C04/p1691579400"
+  },
+  {
+    "id": "slack-arch-2023-08-15-018",
+    "source": "slack",
+    "channel_or_repo": "#architecture",
+    "author": "ananya",
+    "timestamp": "2023-08-15T14:40:00Z",
+    "text": "We decided to adopt Neo4j to build a temporal knowledge graph replacing plain vector search for engineering forensics.",
+    "url": "https://mock-slack.local/archives/C02/p1692110400"
+  },
+  {
+    "id": "slack-sec-2023-09-04-019",
+    "source": "slack",
+    "channel_or_repo": "#security-ops",
+    "author": "priya",
+    "timestamp": "2023-09-04T09:35:00Z",
+    "text": "To prevent leaking private Slack threads to OpenAI APIs, we mandated using local Ollama with Llama 3 for extraction.",
+    "url": "https://mock-slack.local/archives/C03/p1693820100"
+  },
+  {
+    "id": "slack-backend-2023-10-11-020",
+    "source": "slack",
+    "channel_or_repo": "#backend-eng",
+    "author": "vikram",
+    "timestamp": "2023-10-11T16:25:00Z",
+    "text": "Airflow DAGs for Slack and GitHub ingestion are scheduled nightly so Neo4j stays synced with new architecture decisions.",
+    "url": "https://mock-slack.local/archives/C04/p1697041500"
+  },
+  {
+    "id": "slack-arch-2023-11-02-021",
+    "source": "slack",
+    "channel_or_repo": "#architecture",
+    "author": "sneha",
+    "timestamp": "2023-11-02T10:05:00Z",
+    "text": "Next.js with Tailwind CSS and React Flow was selected for the ChronoGraph forensic dashboard.",
+    "url": "https://mock-slack.local/archives/C02/p1698919500"
+  }
+]

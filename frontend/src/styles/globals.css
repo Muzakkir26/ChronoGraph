@@ -8,6 +8,7 @@
   --border: #e2e8f0;
   --muted-foreground: #475569;
   --accent: #2563eb;
+  --accent-soft: #eff6ff;
   --accent-foreground: #ffffff;
 }
 
@@ -19,6 +20,7 @@
   --color-border: var(--border);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
   --color-accent-foreground: var(--accent-foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -33,6 +35,7 @@
     --border: #263244;
     --muted-foreground: #94a3b8;
     --accent: #3b82f6;
+    --accent-soft: #172554;
     --accent-foreground: #ffffff;
   }
 }
@@ -41,4 +44,9 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+}
+
+.chat-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
 }

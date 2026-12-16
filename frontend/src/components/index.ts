@@ -1,3 +1,7 @@
 export { AppHeader } from "./layout/AppHeader";
-export { ChatWorkspacePlaceholder } from "./chat/ChatWorkspacePlaceholder";
-export { GraphPanelPlaceholder } from "./graph/GraphPanelPlaceholder";
+export { ChronoWorkspace } from "./layout/ChronoWorkspace";
+export { ChatInterface } from "./chat/ChatInterface";
+export { ChatMessageList } from "./chat/ChatMessageList";
+export { ChatMessageBubble } from "./chat/ChatMessageBubble";
+export { ChatInput } from "./chat/ChatInput";
+export { GraphContextPanel } from "./graph/GraphContextPanel";
