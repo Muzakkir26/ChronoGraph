@@ -1,0 +1,124 @@
+
+[
+  {
+    "message": {
+      "id": "github-arch-2025-02-18-001",
+      "source": "github",
+      "channel_or_repo": "org/platform",
+      "author": "alice",
+      "timestamp": "2025-02-18T09:00:00Z",
+      "text": "[MOCK DATA] The new architecture decision supersedes the previous caching decision."
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-new-cache",
+          "summary": "Adopt the new caching architecture"
+        },
+        "relation": "SUPERSEDES",
+        "object": {
+          "label": "Decision",
+          "id": "dec-old-cache",
+          "summary": "Use the previous caching architecture"
+        },
+        "timestamp": "2025-02-18T09:00:00Z",
+        "source_id": "github-arch-2025-02-18-001"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "jira-arch-2025-02-19-001",
+      "source": "jira",
+      "channel_or_repo": "ARCH-101",
+      "author": "bob",
+      "timestamp": "2025-02-19T10:00:00Z",
+      "text": "[MOCK DATA] The issue mentions Alice and Redis as part of the architecture discussion."
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-arch-2025-02-19-001"
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Person",
+          "id": "alice",
+          "name": "Alice"
+        },
+        "timestamp": "2025-02-19T10:00:00Z",
+        "source_id": "jira-arch-2025-02-19-001"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-arch-2025-02-19-001"
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "redis",
+          "name": "Redis"
+        },
+        "timestamp": "2025-02-19T10:00:00Z",
+        "source_id": "jira-arch-2025-02-19-001"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "slack-arch-2025-02-20-001",
+      "source": "slack",
+      "channel_or_repo": "#architecture",
+      "author": "alice",
+      "timestamp": "2025-02-20T11:00:00Z",
+      "text": "[MOCK DATA] Alice advocates for Redis as the caching technology."
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "alice",
+          "name": "Alice"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "redis",
+          "name": "Redis"
+        },
+        "timestamp": "2025-02-20T11:00:00Z",
+        "source_id": "slack-arch-2025-02-20-001"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "github-arch-2025-02-21-001",
+      "source": "github",
+      "channel_or_repo": "org/platform",
+      "author": "bob",
+      "timestamp": "2025-02-21T12:00:00Z",
+      "text": "[MOCK DATA] Bob argues against Memcached for the proposed caching architecture."
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "bob",
+          "name": "Bob"
+        },
+        "relation": "ARGUED_AGAINST",
+        "object": {
+          "label": "Technology",
+          "id": "memcached",
+          "name": "Memcached"
+        },
+        "timestamp": "2025-02-21T12:00:00Z",
+        "source_id": "github-arch-2025-02-21-001"
+      }
+    ]
+  }
+]

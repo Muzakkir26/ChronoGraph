@@ -1,0 +1,97 @@
+
+[
+  {
+    "message": {
+      "id": "slack-arch-2025-02-14-001",
+      "source": "slack",
+      "channel_or_repo": "#architecture",
+      "author": "alice",
+      "timestamp": "2025-02-14T10:30:00Z",
+      "text": "[MOCK DATA] Team agreed to migrate session caching from Memcached to Redis.",
+      "url": "https://mock-slack.local/archives/C01/p1739529000"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "alice",
+          "name": "Alice"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "slack-arch-2025-02-14-001"
+        },
+        "timestamp": "2025-02-14T10:30:00Z",
+        "source_id": "slack-arch-2025-02-14-001"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "alice",
+          "name": "Alice"
+        },
+        "relation": "MADE",
+        "object": {
+          "label": "Decision",
+          "id": "dec-2025-02-14-redis-sessions",
+          "summary": "Migrate session caching from Memcached to Redis",
+          "status": "accepted"
+        },
+        "timestamp": "2025-02-14T10:30:00Z",
+        "source_id": "slack-arch-2025-02-14-001"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-2025-02-14-redis-sessions",
+          "summary": "Migrate session caching from Memcached to Redis",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "action": "adopted",
+        "object": {
+          "label": "Technology",
+          "id": "redis",
+          "name": "Redis",
+          "category": "cache"
+        },
+        "timestamp": "2025-02-14T10:30:00Z",
+        "source_id": "slack-arch-2025-02-14-001"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-2025-02-14-redis-sessions",
+          "summary": "Migrate session caching from Memcached to Redis",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "action": "replaced",
+        "object": {
+          "label": "Technology",
+          "id": "memcached",
+          "name": "Memcached",
+          "category": "cache"
+        },
+        "timestamp": "2025-02-14T10:30:00Z",
+        "source_id": "slack-arch-2025-02-14-001"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-2025-02-14-redis-sessions",
+          "summary": "Migrate session caching from Memcached to Redis",
+          "status": "accepted"
+        },
+        "relation": "EVIDENCED_BY",
+        "object": {
+          "label": "Message",
+          "id": "slack-arch-2025-02-14-001"
+        },
+        "timestamp": "2025-02-14T10:30:00Z",
+        "source_id": "slack-arch-2025-02-14-001"
+      }
+    ]
+  }
+]
