@@ -160,3 +160,124 @@ def test_live_neo4j_schema_applies_cleanly() -> None:
     constraints, indexes = apply_schema()
     assert constraints >= 4
     assert indexes >= 3
+
+def test_accepts_all_remaining_relationship_types() -> None:
+    message = {
+        "id": "msg-relationship-coverage",
+        "source": "slack",
+        "channel_or_repo": "#architecture",
+        "author": "alice",
+        "timestamp": "2025-02-17T10:00:00Z",
+        "text": "[MOCK DATA] Relationship validation test.",
+    }
+
+    valid_triples = [
+        {
+            "subject": {
+                "label": "Decision",
+                "id": "dec-new",
+                "summary": "Adopt the new architecture",
+            },
+            "relation": "SUPERSEDES",
+            "object": {
+                "label": "Decision",
+                "id": "dec-old",
+                "summary": "Use the previous architecture",
+            },
+        },
+        {
+            "subject": {
+                "label": "Message",
+                "id": "msg-relationship-coverage",
+            },
+            "relation": "MENTIONS",
+            "object": {
+                "label": "Person",
+                "id": "bob",
+                "name": "Bob",
+            },
+        },
+        {
+            "subject": {
+                "label": "Message",
+                "id": "msg-relationship-coverage",
+            },
+            "relation": "MENTIONS",
+            "object": {
+                "label": "Technology",
+                "id": "redis",
+                "name": "Redis",
+            },
+        },
+        {
+            "subject": {
+                "label": "Person",
+                "id": "alice",
+                "name": "Alice",
+            },
+            "relation": "ADVOCATED_FOR",
+            "object": {
+                "label": "Technology",
+                "id": "redis",
+                "name": "Redis",
+            },
+        },
+        {
+            "subject": {
+                "label": "Person",
+                "id": "alice",
+                "name": "Alice",
+            },
+            "relation": "ARGUED_AGAINST",
+            "object": {
+                "label": "Technology",
+                "id": "memcached",
+                "name": "Memcached",
+            },
+        },
+    ]
+
+    for triple in valid_triples:
+        triple["timestamp"] = message["timestamp"]
+        triple["source_id"] = message["id"]
+
+        record = ExtractionRecord.model_validate({
+            "message": message,
+            "triples": [triple],
+        })
+
+        assert len(record.triples) == 1
+
+def test_all_mock_datasets_cover_contract() -> None:
+    from graph.models import ALLOWED_RELATIONS
+
+    mock_dir = ROOT / "data" / "mock"
+    dataset_files = [
+        mock_dir / "sample_records.json",
+        mock_dir / "relationship_coverage_records.json",
+    ]
+
+    all_records = []
+
+    for dataset_file in dataset_files:
+        raw_records = json.loads(dataset_file.read_text(encoding="utf-8"))
+        all_records.extend(
+            ExtractionRecord.model_validate(item)
+            for item in raw_records
+        )
+
+    relationships = {
+        triple.relation
+        for record in all_records
+        for triple in record.triples
+    }
+
+    sources = {
+        record.message.source
+        for record in all_records
+    }
+
+    assert len(all_records) == 5
+    assert sum(len(record.triples) for record in all_records) == 10
+    assert sources == {"slack", "github", "jira"}
+    assert relationships == set(ALLOWED_RELATIONS)

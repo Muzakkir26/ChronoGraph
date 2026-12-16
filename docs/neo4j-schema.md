@@ -25,18 +25,23 @@ graph LR
 | `Decision` | `id` | `id`, `summary`, `timestamp` (`datetime`) | `status` (`proposed`, `accepted`, `superseded`, `rejected`) |
 | `Message` | `id` | `id`, `source` (`slack` \| `github` \| `jira`), `channel_or_repo`, `author`, `timestamp` (`datetime`), `text` | `url` |
 
+
 ## Allowed Relationships
 
-| Relationship | Subject → Object | Properties | Notes |
+All relationships store `source_id` and `timestamp` for provenance and temporal tracking.
+
+| Relationship | Subject → Object | Additional Properties | Notes |
 | --- | --- | --- | --- |
-| `AUTHORED` | `Person` → `Message` | `timestamp` | Authorship of Slack/GitHub/Jira message |
-| `MADE` | `Person` → `Decision` | `timestamp` | Person who made or proposed a decision |
-| `AFFECTS` | `Decision` → `Technology` | `action`, `timestamp` | `action` ∈ `{adopted, replaced, rejected, evaluated}` |
-| `EVIDENCED_BY` | `Decision` → `Message` | — | Provenance link for UI citation highlighting |
-| `SUPERSEDES` | `Decision` → `Decision` | `timestamp` | Chronological replacement of an older decision |
-| `MENTIONS` | `Message` → `Person \| Technology` | — | Entity references inside a message |
-| `ADVOCATED_FOR` | `Person` → `Technology` | `timestamp` | Person argued in favor of a technology |
-| `ARGUED_AGAINST` | `Person` → `Technology` | `timestamp` | Person argued against a technology |
+| `AUTHORED` | `Person` → `Message` | None | Authorship of a source message |
+| `MADE` | `Person` → `Decision` | None | Person who made or proposed a decision |
+| `AFFECTS` | `Decision` → `Technology` | `action` | Action: adopted, replaced, rejected, or evaluated |
+| `EVIDENCED_BY` | `Decision` → `Message` | None | Evidence supporting a decision |
+| `SUPERSEDES` | `Decision` → `Decision` | None | Chronological replacement of an older decision |
+| `MENTIONS` | `Message` → `Person` or `Technology` | None | Entity references inside a message |
+| `ADVOCATED_FOR` | `Person` → `Technology` | None | Person argued in favor of a technology |
+| `ARGUED_AGAINST` | `Person` → `Technology` | None | Person argued against a technology |
+
+`source_id` references the originating Message node's `id`. It is stored as a relationship property, not as an additional graph relationship.
 
 ## Setup (Member-04)
 
@@ -79,6 +84,7 @@ graph LR
 | Schema validation | Checks expected constraints and indexes |
 | Live Neo4j schema integration | Verifies schema application against Neo4j |
 
+
 ### Latest Verified Test Result
 
 Command:
@@ -90,13 +96,83 @@ python -m pytest -v
 Result:
 
 ```text
-9 passed in 1.39s
+11 passed in 1.32s
 ```
 
-All nine tests passed, including the live Neo4j schema integration test.
+All 11 tests passed, including relationship contract coverage, mock dataset validation, and live Neo4j schema integration.
 
-### Scope and Limitations
+## Mock Data Loading and Graph Audit
 
-These tests validate the Week 1 contract, relationship rules, timestamp handling, provenance checks, and Neo4j schema setup.
+### Dataset Validation
 
-They do not yet establish extraction accuracy on a representative real-world dataset or validate the complete GraphRAG retrieval pipeline.
+The loader validates both mock datasets before writing records to Neo4j.
+
+Verified results:
+
+- Messages: 5
+- Triples: 10
+- Sources: GitHub, Jira, Slack
+- Relationship types covered: 8
+
+### Neo4j Import Results
+
+Command:
+
+```bat
+python -m graph.data_loader
+```
+
+Verified output:
+
+```text
+DATA VALIDATION PASSED
+Messages: 5
+Triples: 10
+NEO4J DATA LOADING COMPLETED
+Total nodes: 12
+Total relationships: 10
+```
+
+The loader was executed twice. Both executions returned 12 nodes and 10 relationships, demonstrating repeat-load idempotency for this mock dataset.
+
+### Node Distribution
+
+| Node Label | Count |
+| --- | ---: |
+| Decision | 3 |
+| Message | 5 |
+| Person | 2 |
+| Technology | 2 |
+| **Total** | **12** |
+
+### Relationship Distribution
+
+| Relationship | Count |
+| --- | ---: |
+| ADVOCATED_FOR | 1 |
+| AFFECTS | 2 |
+| ARGUED_AGAINST | 1 |
+| AUTHORED | 1 |
+| EVIDENCED_BY | 1 |
+| MADE | 1 |
+| MENTIONS | 2 |
+| SUPERSEDES | 1 |
+| **Total** | **10** |
+
+### Provenance and Connectivity Audit
+
+All 10 relationships successfully matched their source Message nodes using `source_id`.
+
+Three Message nodes were found to have no direct graph connections:
+
+- `github-arch-2025-02-18-001`
+- `github-arch-2025-02-21-001`
+- `slack-arch-2025-02-20-001`
+
+Each was nevertheless referenced by one relationship through its `source_id` property.
+
+This is a graph-connectivity limitation, not a missing provenance reference. The existing relationship contract remains unchanged.
+
+## Scope and Limitations
+
+The results above demonstrate successful validation and loading of synthetic mock records. They do not establish real-world extraction accuracy, production-scale performance, or complete GraphRAG retrieval correctness.
