@@ -21,7 +21,16 @@ question ──► LLM writes Cypher ──► cypher_guard (read-only, known sc
 
 Cypher queries must return `fact`, `timestamp`, `source_id` and, if available, `text`.
 
+`graph/data_loader.py` stores every `timestamp` as a Neo4j DateTime, not a string,
+and Decision nodes carry no timestamp of their own (use the relationship's).
+Filter with `r.timestamp.year = 2023` or `r.timestamp >= datetime('2023-01-01T00:00:00Z')`.
+The guard rewrites string filters such as `r.timestamp STARTS WITH '2023'`, which
+would otherwise match nothing.
+
 ```bash
 python -m pip install -r rag/requirements.txt
-python -m pytest tests/test_rag_week1.py -v   # no Neo4j or LLM needed
+python -m pytest tests/test_rag_week1.py tests/test_rag_contract.py -v   # no Neo4j or LLM needed
+
+# live check against the mock data (Neo4j running, loads data/mock first)
+RUN_NEO4J_TESTS=1 python -m pytest tests/test_rag_contract.py -k live -v
 ```

@@ -1,34 +1,45 @@
 """Graph schema description given to the LLM when it writes Cypher.
 
-Labels and relation types come from graph.models so the prompt always matches
-the contract the loader enforces.
+Labels, relation types and endpoints come from graph.models, and property
+names match what graph/data_loader.py writes, so the prompt always describes
+the graph that is actually loaded.
 """
 
 from __future__ import annotations
 
-from graph.models import ALLOWED_ACTIONS, ALLOWED_LABELS, ALLOWED_RELATIONS
+from graph.models import (
+    ALLOWED_ACTIONS,
+    ALLOWED_LABELS,
+    ALLOWED_RELATION_ENDPOINTS,
+    ALLOWED_RELATIONS,
+    EntityRef,
+    MessageRecord,
+)
 
-NODE_PROPERTIES = {
+# Properties the loader sets on each label. Message nodes get every
+# MessageRecord field; the other labels use the EntityRef fields below.
+NODE_PROPERTIES: dict[str, list[str]] = {
     "Person": ["id", "name", "role"],
     "Technology": ["id", "name", "category"],
-    "Decision": ["id", "summary", "status", "timestamp"],
-    "Message": ["id", "source", "channel_or_repo", "author", "timestamp", "text", "url"],
+    "Decision": ["id", "summary", "status"],
+    "Message": list(MessageRecord.model_fields),
 }
 
-# (start label, relation, end label)
-RELATIONSHIP_PATTERNS = [
-    ("Person", "AUTHORED", "Message"),
-    ("Person", "MADE", "Decision"),
-    ("Person", "ADVOCATED_FOR", "Technology"),
-    ("Person", "ARGUED_AGAINST", "Technology"),
-    ("Decision", "EVIDENCED_BY", "Message"),
-    ("Decision", "AFFECTS", "Technology"),
-    ("Decision", "SUPERSEDES", "Decision"),
-    ("Message", "MENTIONS", "Technology"),
-    ("Message", "MENTIONS", "Person"),
+# (start label, relation, end label), expanded from the contract endpoints.
+RELATIONSHIP_PATTERNS: list[tuple[str, str, str]] = [
+    (start, rel, end)
+    for rel, (starts, ends) in ALLOWED_RELATION_ENDPOINTS.items()
+    for start in starts
+    for end in ends
 ]
 
-RELATIONSHIP_PROPERTIES = ["timestamp", "source_id"]  # AFFECTS also has "action"
+# Every relationship has these; AFFECTS also has "action".
+RELATIONSHIP_PROPERTIES = ["timestamp", "source_id"]
+
+
+def entity_property_names() -> set[str]:
+    """Property names an EntityRef node can carry (label is not stored)."""
+    return set(EntityRef.model_fields) - {"label"}
 
 
 def schema_text() -> str:
@@ -39,10 +50,22 @@ def schema_text() -> str:
     lines.append("Relationships (every relationship has timestamp and source_id):")
     for start, rel, end in RELATIONSHIP_PATTERNS:
         lines.append(f"  (:{start})-[:{rel}]->(:{end})")
-    lines.append(f"AFFECTS.action is one of: {', '.join(ALLOWED_ACTIONS)}")
-    lines.append("Timestamps are ISO-8601 UTC strings; compare them as strings or with datetime().")
+    lines.append(f"Only AFFECTS has an action property, one of: {', '.join(ALLOWED_ACTIONS)}")
+    lines.append("Decision nodes have no timestamp: use the timestamp of the relationship.")
+    lines.append(
+        "timestamp values are Neo4j DateTime (UTC), not strings: filter with "
+        "r.timestamp.year = 2023 or r.timestamp >= datetime('2023-01-01T00:00:00Z')."
+    )
+    lines.append("source_id is the id of the Message the fact came from.")
     lines.append("Node ids are lowercase slugs, e.g. 'aws', 'postgresql', 'kubernetes'.")
     return "\n".join(lines)
 
 
-__all__ = ["ALLOWED_LABELS", "ALLOWED_RELATIONS", "schema_text", "RELATIONSHIP_PATTERNS"]
+__all__ = [
+    "ALLOWED_LABELS",
+    "ALLOWED_RELATIONS",
+    "NODE_PROPERTIES",
+    "RELATIONSHIP_PATTERNS",
+    "entity_property_names",
+    "schema_text",
+]

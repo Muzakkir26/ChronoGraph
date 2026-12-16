@@ -14,7 +14,9 @@ Rules:
 - Always return the source message so the answer can be cited:
   return columns named fact, timestamp, source_id and, when available, text.
 - Return timestamps so results can be put in date order; ORDER BY timestamp.
-- Filter by year with: r.timestamp STARTS WITH '2023' or r.timestamp >= '2023-01-01'.
+- timestamp values are DateTime, not strings. Filter by year with r.timestamp.year = 2023,
+  and by date with r.timestamp >= datetime('2023-01-01T00:00:00Z'). Never use STARTS WITH on a timestamp.
+- Decision nodes have no timestamp; use the relationship's timestamp.
 - Match technologies by lowercase id, e.g. {{id: 'aws'}}.
 - End with LIMIT {max_rows} or less.
 - Output only the Cypher query, with no explanation and no code fences."""
@@ -31,9 +33,17 @@ CYPHER_EXAMPLES = [
     (
         "What decisions affected Redis in 2025?",
         "MATCH (d:Decision)-[r:AFFECTS]->(t:Technology {id: 'redis'})\n"
-        "WHERE r.timestamp STARTS WITH '2025'\n"
+        "WHERE r.timestamp.year = 2025\n"
         "OPTIONAL MATCH (m:Message {id: r.source_id})\n"
         "RETURN d.summary + ' (' + r.action + ' ' + t.name + ')' AS fact, r.timestamp AS timestamp, "
+        "r.source_id AS source_id, m.text AS text\n"
+        "ORDER BY timestamp LIMIT 25",
+    ),
+    (
+        "Why did we replace Memcached?",
+        "MATCH (d:Decision)-[r:AFFECTS {action: 'replaced'}]->(t:Technology {id: 'memcached'})\n"
+        "OPTIONAL MATCH (d)-[:EVIDENCED_BY]->(m:Message)\n"
+        "RETURN d.summary + ' (replaced ' + t.name + ')' AS fact, r.timestamp AS timestamp, "
         "r.source_id AS source_id, m.text AS text\n"
         "ORDER BY timestamp LIMIT 25",
     ),
