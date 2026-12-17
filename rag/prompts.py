@@ -75,3 +75,23 @@ Facts in date order:
 
 def answer_prompt() -> ChatPromptTemplate:
     return ChatPromptTemplate.from_messages([("system", ANSWER_SYSTEM), ("human", ANSWER_HUMAN)])
+
+
+CONDENSE_SYSTEM = """You rewrite a follow-up question about a company's engineering history so it stands on its own.
+
+Rules:
+- Replace words like "it", "they", "that decision" and "then" with the technology, person, decision or year they refer to in the conversation.
+- Keep the user's intent. Do not answer the question and do not add new facts.
+- If the question already stands on its own, return it unchanged.
+- Output only the rewritten question, on one line."""
+
+CONDENSE_HUMAN = """Conversation so far:
+{history}
+
+Follow-up question: {question}
+
+Standalone question:"""
+
+
+def condense_prompt() -> ChatPromptTemplate:
+    return ChatPromptTemplate.from_messages([("system", CONDENSE_SYSTEM), ("human", CONDENSE_HUMAN)])

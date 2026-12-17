@@ -15,9 +15,25 @@ question ──► LLM writes Cypher ──► cypher_guard (read-only, known sc
 | `prompts.py` | Question → Cypher prompt (with examples) and the answer prompt |
 | `cypher_guard.py` | Rejects writes, procedure calls, extra statements, unknown labels/relations; caps LIMIT |
 | `timeline.py` | Converts result rows into dated facts in time order |
-| `chain.py` | `TemporalQAChain.ask(question)` → `QAResult` |
+| `chain.py` | `TemporalQAChain.ask(question)` → `QAResult`; `ChatSession` for conversations |
+| `memory.py` | Last few turns of a conversation, and the check for follow-up questions |
 | `llm.py` | Ollama (Llama 3) or OpenAI (GPT-4o), chosen by `RAG_LLM_PROVIDER` |
-| `cli.py` | `python -m rag.cli "Why did we move from AWS to GCP?"` |
+| `cli.py` | `python -m rag.cli "Why did we move from AWS to GCP?"`, or `--chat` for a conversation |
+
+## Follow-up questions
+
+`ChatSession` keeps the last 5 turns. When a new question leans on an earlier one
+("And who pushed for the replacement?"), the LLM first rewrites it as a standalone
+question ("Who advocated for GCP in 2023?") and only then writes Cypher. Questions
+that already stand alone skip that extra call. Turns whose query was rejected are
+not remembered. `QAResult.standalone_question` shows how a question was understood.
+
+```python
+session = ChatSession(TemporalQAChain(llm, reader))
+session.ask("Who argued against AWS in 2023?")
+session.ask("And who pushed for the replacement?")   # resolved using the first turn
+session.reset()                                       # start a new conversation
+```
 
 Cypher queries must return `fact`, `timestamp`, `source_id` and, if available, `text`.
 
@@ -29,7 +45,7 @@ would otherwise match nothing.
 
 ```bash
 python -m pip install -r rag/requirements.txt
-python -m pytest tests/test_rag_week1.py tests/test_rag_contract.py -v   # no Neo4j or LLM needed
+python -m pytest tests/test_rag_week1.py tests/test_rag_contract.py tests/test_rag_memory.py -v   # no Neo4j or LLM needed
 
 # live check against the mock data (Neo4j running, loads data/mock first)
 RUN_NEO4J_TESTS=1 python -m pytest tests/test_rag_contract.py -k live -v
