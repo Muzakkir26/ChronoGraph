@@ -1,0 +1,137 @@
+[
+  {
+    "id": "github-pr-41-2023-02-08",
+    "source": "github",
+    "channel_or_repo": "infotact/cloud-benchmarks",
+    "author": "vikram",
+    "timestamp": "2023-02-08T16:20:00Z",
+    "text": "PR #41: Add load and egress benchmark scripts comparing AWS EKS against GCP GKE Autopilot.",
+    "url": "https://github.com/infotact/cloud-benchmarks/pull/41"
+  },
+  {
+    "id": "github-pr-49-2023-02-25",
+    "source": "github",
+    "channel_or_repo": "infotact/auth-gateway",
+    "author": "sneha",
+    "timestamp": "2023-02-25T11:45:00Z",
+    "text": "PR #49: Replace Memcached session adapter with Redis Cluster client and TTL sliding window.",
+    "url": "https://github.com/infotact/auth-gateway/pull/49"
+  },
+  {
+    "id": "github-pr-55-2023-03-18",
+    "source": "github",
+    "channel_or_repo": "infotact/security-infra",
+    "author": "priya",
+    "timestamp": "2023-03-18T14:30:00Z",
+    "text": "PR #55: Add GCP Cloud KMS envelope encryption and IAM audit bindings for SOC2 compliance verification.",
+    "url": "https://github.com/infotact/security-infra/pull/55"
+  },
+  {
+    "id": "github-pr-62-2023-04-10",
+    "source": "github",
+    "channel_or_repo": "infotact/cloud-terraform",
+    "author": "vikram",
+    "timestamp": "2023-04-10T10:15:00Z",
+    "text": "PR #62: Scaffold initial GCP VPC, GKE Autopilot cluster, and Cloud NAT Terraform modules for AWS migration.",
+    "url": "https://github.com/infotact/cloud-terraform/pull/62"
+  },
+  {
+    "id": "github-pr-68-2023-04-26",
+    "source": "github",
+    "channel_or_repo": "infotact/inference-api",
+    "author": "sneha",
+    "timestamp": "2023-04-26T17:10:00Z",
+    "text": "PR #68: Migrate legacy Flask inference endpoints to FastAPI with Pydantic v2 validation and SSE streaming.",
+    "url": "https://github.com/infotact/inference-api/pull/68"
+  },
+  {
+    "id": "github-pr-74-2023-05-15",
+    "source": "github",
+    "channel_or_repo": "infotact/cloud-terraform",
+    "author": "ananya",
+    "timestamp": "2023-05-15T09:50:00Z",
+    "text": "PR #74: Provision GCP Cloud SQL PostgreSQL read replicas and automated failover for staging.",
+    "url": "https://github.com/infotact/cloud-terraform/pull/74"
+  },
+  {
+    "id": "github-pr-81-2023-05-28",
+    "source": "github",
+    "channel_or_repo": "infotact/cloud-terraform",
+    "author": "rohan",
+    "timestamp": "2023-05-28T19:05:00Z",
+    "text": "PR #81: Configure blue-green DNS weighted traffic cutover from AWS ALB to GCP Cloud Load Balancing.",
+    "url": "https://github.com/infotact/cloud-terraform/pull/81"
+  },
+  {
+    "id": "github-pr-88-2023-06-05",
+    "source": "github",
+    "channel_or_repo": "infotact/cloud-terraform",
+    "author": "ananya",
+    "timestamp": "2023-06-05T13:20:00Z",
+    "text": "PR #88: Decommission idle AWS NAT Gateways and EKS worker groups after completing production cutover to GCP.",
+    "url": "https://github.com/infotact/cloud-terraform/pull/88"
+  },
+  {
+    "id": "github-pr-95-2023-07-21",
+    "source": "github",
+    "channel_or_repo": "infotact/audit-service",
+    "author": "priya",
+    "timestamp": "2023-07-21T15:40:00Z",
+    "text": "PR #95: Implement relational audit-log schema in PostgreSQL and remove experimental MongoDB connector.",
+    "url": "https://github.com/infotact/audit-service/pull/95"
+  },
+  {
+    "id": "github-pr-103-2023-08-18",
+    "source": "github",
+    "channel_or_repo": "infotact/chronograph-core",
+    "author": "ananya",
+    "timestamp": "2023-08-18T12:00:00Z",
+    "text": "PR #103: Initialize Neo4j schema constraints and temporal edge indexes for person-technology decisions.",
+    "url": "https://github.com/infotact/chronograph-core/pull/103"
+  },
+  {
+    "id": "github-pr-110-2023-09-09",
+    "source": "github",
+    "channel_or_repo": "infotact/chronograph-core",
+    "author": "priya",
+    "timestamp": "2023-09-09T10:25:00Z",
+    "text": "PR #110: Switch triple extraction client from OpenAI GPT-4o to local Ollama Llama 3 for internal Slack privacy.",
+    "url": "https://github.com/infotact/chronograph-core/pull/110"
+  },
+  {
+    "id": "github-pr-118-2023-09-22",
+    "source": "github",
+    "channel_or_repo": "infotact/chronograph-core",
+    "author": "rohan",
+    "timestamp": "2023-09-22T18:15:00Z",
+    "text": "PR #118: Add LangChain Cypher query generator that orders retrieved subgraphs chronologically by timestamp.",
+    "url": "https://github.com/infotact/chronograph-core/pull/118"
+  },
+  {
+    "id": "github-pr-124-2023-10-14",
+    "source": "github",
+    "channel_or_repo": "infotact/chronograph-pipelines",
+    "author": "vikram",
+    "timestamp": "2023-10-14T11:30:00Z",
+    "text": "PR #124: Add Apache Airflow nightly DAG to ingest Slack, GitHub, and Jira histories into Neo4j.",
+    "url": "https://github.com/infotact/chronograph-pipelines/pull/124"
+  },
+  {
+    "id": "github-pr-131-2023-10-27",
+    "source": "github",
+    "channel_or_repo": "infotact/chronograph-core",
+    "author": "sneha",
+    "timestamp": "2023-10-27T14:55:00Z",
+    "text": "PR #131: Expose FastAPI /api/query and /api/sources endpoints with full citation provenance.",
+    "url": "https://github.com/infotact/chronograph-core/pull/131"
+  },
+  {
+    "id": "github-pr-138-2023-11-06",
+    "source": "github",
+    "channel_or_repo": "infotact/chronograph-ui",
+    "author": "sneha",
+    "timestamp": "2023-11-06T16:40:00Z",
+    "text": "PR #138: Build ChronoGraph forensic UI in Next.js, Tailwind CSS, and React Flow with clickable citation cards.",
+    "url": "https://github.com/infotact/chronograph-ui/pull/138"
+  }
+]
