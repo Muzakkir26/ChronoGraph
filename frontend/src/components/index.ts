@@ -1,5 +1,8 @@
 export { AppHeader } from "./layout/AppHeader";
+export { BrandLogo } from "./layout/BrandLogo";
 export { ChronoWorkspace } from "./layout/ChronoWorkspace";
+export { Sidebar } from "./layout/Sidebar";
+export { SourcesView } from "./layout/SourcesView";
 export { ChatInterface } from "./chat/ChatInterface";
 export { ChatMessageList } from "./chat/ChatMessageList";
 export { ChatMessageBubble } from "./chat/ChatMessageBubble";

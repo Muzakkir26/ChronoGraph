@@ -3,19 +3,83 @@
 import { useState } from "react";
 import { ChatInterface } from "@/components/chat/ChatInterface";
 import { GraphContextPanel } from "@/components/graph/GraphContextPanel";
-import { INITIAL_CITATIONS } from "@/data/sampleConversation";
-import type { Citation } from "@/data/types";
+import {
+  collectThreadCitations,
+  getFirstCitation,
+  INITIAL_CONVERSATION_THREADS,
+} from "@/data/sampleConversation";
+import type {
+  ChatMessage,
+  Citation,
+  ConversationThread,
+  NavSectionId,
+} from "@/data/types";
+import { AppHeader } from "./AppHeader";
+import { Sidebar } from "./Sidebar";
+import { SourcesView } from "./SourcesView";
 
 type MobilePane = "chat" | "context";
 
+function formatCurrentTime(): string {
+  return new Date().toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function buildThreadTitle(question: string): string {
+  const clean = question.replace(/\s+/g, " ").trim();
+  if (clean.length <= 42) return clean;
+  return `${clean.slice(0, 39)}...`;
+}
+
+function createExchange(question: string): {
+  timestamp: string;
+  messages: [ChatMessage, ChatMessage];
+} {
+  const timestamp = formatCurrentTime();
+  const stamp = Date.now();
+  return {
+    timestamp,
+    messages: [
+      {
+        id: `msg-user-${stamp}`,
+        role: "user",
+        content: question,
+        createdAt: timestamp,
+      },
+      {
+        id: `msg-assistant-${stamp}`,
+        role: "assistant",
+        createdAt: timestamp,
+        content: `Query queued: "${question}". Live Cypher retrieval and cited timeline responses will appear here once connected to the backend API.`,
+      },
+    ],
+  };
+}
+
 /**
- * Coordinates active chat conversation state with the companion citation/graph panel.
+ * Coordinates sidebar navigation, conversation history, active chat messages, and graph context.
  */
 export function ChronoWorkspace() {
-  const [selectedCitation, setSelectedCitation] = useState<Citation | null>(
-    INITIAL_CITATIONS[0] ?? null,
+  const [threads, setThreads] = useState<ConversationThread[]>(
+    INITIAL_CONVERSATION_THREADS,
   );
+  const [activeThreadId, setActiveThreadId] = useState<string | null>(
+    INITIAL_CONVERSATION_THREADS[0]?.id ?? null,
+  );
+  const [selectedCitation, setSelectedCitation] = useState<Citation | null>(
+    getFirstCitation(INITIAL_CONVERSATION_THREADS[0]?.messages ?? []),
+  );
+  const [activeSection, setActiveSection] = useState<NavSectionId>("chat");
   const [mobilePane, setMobilePane] = useState<MobilePane>("chat");
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+
+  const activeThread =
+    threads.find((thread) => thread.id === activeThreadId) ?? null;
+  const activeMessages = activeThread?.messages ?? [];
+  const activeThreadCitations = collectThreadCitations(activeMessages);
 
   function handleSelectCitation(
     citation: Citation | null,
@@ -27,56 +91,201 @@ export function ChronoWorkspace() {
     }
   }
 
-  return (
-    <main className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-5">
-      <div
-        role="tablist"
-        aria-label="Workspace view"
-        className="grid grid-cols-2 gap-1 rounded-xl border border-border bg-surface p-1 lg:hidden"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mobilePane === "chat"}
-          onClick={() => setMobilePane("chat")}
-          className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-            mobilePane === "chat"
-              ? "bg-accent text-accent-foreground"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          Chat
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mobilePane === "context"}
-          onClick={() => setMobilePane("context")}
-          className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-            mobilePane === "context"
-              ? "bg-accent text-accent-foreground"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          Graph &amp; Citations
-        </button>
-      </div>
+  function handleNewChat() {
+    setActiveThreadId(null);
+    setSelectedCitation(null);
+    setActiveSection("chat");
+    setMobilePane("chat");
+  }
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-5 lg:grid-cols-12">
-        <div
-          className={`${mobilePane === "chat" ? "flex" : "hidden"} min-h-0 flex-col lg:col-span-8 lg:flex`}
-        >
-          <ChatInterface
-            selectedCitationId={selectedCitation?.id ?? null}
-            onSelectCitation={handleSelectCitation}
-          />
-        </div>
-        <div
-          className={`${mobilePane === "context" ? "flex" : "hidden"} min-h-0 flex-col lg:col-span-4 lg:flex`}
-        >
-          <GraphContextPanel selectedCitation={selectedCitation} />
-        </div>
+  function handleSelectThread(threadId: string) {
+    const target = threads.find((thread) => thread.id === threadId);
+    if (!target) return;
+    setActiveThreadId(threadId);
+    setSelectedCitation(getFirstCitation(target.messages));
+    setActiveSection("chat");
+    setMobilePane("chat");
+  }
+
+  function handleDeleteThread(threadId: string) {
+    const remaining = threads.filter((thread) => thread.id !== threadId);
+    setThreads(remaining);
+
+    if (activeThreadId === threadId) {
+      const nextThread = remaining[0] ?? null;
+      setActiveThreadId(nextThread?.id ?? null);
+      setSelectedCitation(
+        nextThread ? getFirstCitation(nextThread.messages) : null,
+      );
+    }
+  }
+
+  function handleLoadSampleThread() {
+    const defaultSample = INITIAL_CONVERSATION_THREADS[0];
+    if (!defaultSample) return;
+
+    const existing = threads.find((thread) => thread.id === defaultSample.id);
+    if (!existing) {
+      setThreads((prev) => [defaultSample, ...prev]);
+    }
+    setActiveThreadId(defaultSample.id);
+    setSelectedCitation(getFirstCitation(defaultSample.messages));
+    setActiveSection("chat");
+    setMobilePane("chat");
+  }
+
+  function createAndOpenThread(question: string, topic: string) {
+    const { timestamp, messages } = createExchange(question);
+    const newThread: ConversationThread = {
+      id: `conv-${Date.now()}`,
+      title: buildThreadTitle(question),
+      topic,
+      updatedAt: timestamp,
+      messages,
+    };
+
+    setThreads((prev) => [newThread, ...prev]);
+    setActiveThreadId(newThread.id);
+    setSelectedCitation(null);
+    setActiveSection("chat");
+    setMobilePane("chat");
+  }
+
+  function handleSubmitQuestion(rawQuestion: string) {
+    const question = rawQuestion.trim();
+    if (!question) return;
+
+    if (!activeThreadId) {
+      createAndOpenThread(question, "Timeline Query");
+      return;
+    }
+
+    const { timestamp, messages } = createExchange(question);
+    setThreads((prev) =>
+      prev.map((thread) =>
+        thread.id === activeThreadId
+          ? {
+              ...thread,
+              updatedAt: timestamp,
+              messages: [...thread.messages, ...messages],
+            }
+          : thread,
+      ),
+    );
+    setActiveSection("chat");
+    setMobilePane("chat");
+  }
+
+  function handleAskFromSources(question: string) {
+    createAndOpenThread(question, "Source Inquiry");
+  }
+
+  return (
+    <div className="flex min-h-dvh w-full bg-background text-foreground lg:h-dvh lg:overflow-hidden">
+      <Sidebar
+        activeSection={activeSection}
+        onSelectSection={(section) => {
+          setActiveSection(section);
+          if (section === "chat") {
+            setMobilePane("chat");
+          }
+        }}
+        threads={threads}
+        activeThreadId={activeThreadId}
+        onSelectThread={handleSelectThread}
+        onNewChat={handleNewChat}
+        onDeleteThread={handleDeleteThread}
+        isCollapsed={isSidebarCollapsed}
+        onToggleCollapse={() => setIsSidebarCollapsed((prev) => !prev)}
+        isMobileOpen={isMobileSidebarOpen}
+        onCloseMobile={() => setIsMobileSidebarOpen(false)}
+      />
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <AppHeader
+          activeSection={activeSection}
+          activeThreadTitle={activeThread?.title ?? "New Timeline Chat"}
+          onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)}
+          onNewChat={handleNewChat}
+        />
+
+        <main className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-5">
+          {activeSection === "chat" && (
+            <>
+              <div
+                role="tablist"
+                aria-label="Workspace view"
+                className="grid grid-cols-2 gap-1 rounded-xl border border-border bg-surface p-1 lg:hidden"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mobilePane === "chat"}
+                  onClick={() => setMobilePane("chat")}
+                  className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    mobilePane === "chat"
+                      ? "bg-accent text-accent-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  Chat
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mobilePane === "context"}
+                  onClick={() => setMobilePane("context")}
+                  className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    mobilePane === "context"
+                      ? "bg-accent text-accent-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  Graph &amp; Citations
+                </button>
+              </div>
+
+              <div className="grid min-h-0 flex-1 grid-cols-1 gap-5 lg:grid-cols-12">
+                <div
+                  className={`${mobilePane === "chat" ? "flex" : "hidden"} min-h-0 flex-col lg:col-span-8 lg:flex`}
+                >
+                  <ChatInterface
+                    threadTitle={activeThread?.title ?? "New Timeline Chat"}
+                    messages={activeMessages}
+                    selectedCitationId={selectedCitation?.id ?? null}
+                    onSelectCitation={handleSelectCitation}
+                    onSubmitQuestion={handleSubmitQuestion}
+                    onNewChat={handleNewChat}
+                    onLoadSampleThread={handleLoadSampleThread}
+                  />
+                </div>
+                <div
+                  className={`${mobilePane === "context" ? "flex" : "hidden"} min-h-0 flex-col lg:col-span-4 lg:flex`}
+                >
+                  <GraphContextPanel selectedCitation={selectedCitation} />
+                </div>
+              </div>
+            </>
+          )}
+
+          {activeSection === "graph" && (
+            <GraphContextPanel
+              selectedCitation={selectedCitation}
+              threadCitations={activeThreadCitations}
+              onSelectCitation={(citation) => setSelectedCitation(citation)}
+              expanded
+              onBackToChat={() => setActiveSection("chat")}
+            />
+          )}
+
+          {activeSection === "sources" && (
+            <SourcesView
+              onAskSourceQuestion={handleAskFromSources}
+              onBackToChat={() => setActiveSection("chat")}
+            />
+          )}
+        </main>
       </div>
-    </main>
+    </div>
   );
 }
