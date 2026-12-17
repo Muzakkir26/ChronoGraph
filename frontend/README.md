@@ -15,11 +15,11 @@ frontend/
 │   ├── components/
 │   │   ├── chat/                  # ChatInterface, ChatMessageList, ChatMessageBubble, ChatInput
 │   │   ├── graph/                 # GraphContextPanel (citations & graph schema context)
-│   │   ├── layout/                # AppHeader and ChronoWorkspace shell
+│   │   ├── layout/                # Sidebar, AppHeader, BrandLogo, SourcesView, ChronoWorkspace
 │   │   └── index.ts               # Component barrel exports
 │   ├── data/
-│   │   ├── sampleConversation.ts  # Sample timeline conversation and source citation fixtures
-│   │   ├── samplePrompts.ts       # Starter queries & Neo4j node label metadata
+│   │   ├── sampleConversation.ts  # Conversation history threads and source citation fixtures
+│   │   ├── samplePrompts.ts       # Starter queries, graph schema metadata, and source channels
 │   │   └── types.ts               # TypeScript contracts aligned with graph/models.py
 │   └── styles/
 │       └── globals.css            # Tailwind CSS v4 (`@import "tailwindcss"`) + theme tokens

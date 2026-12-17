@@ -19,6 +19,8 @@ export type DecisionAction = "adopted" | "replaced" | "rejected" | "evaluated";
 
 export type MessageSource = "slack" | "github" | "jira";
 
+export type NavSectionId = "chat" | "graph" | "sources";
+
 export interface MessageRecord {
   id: string;
   source: MessageSource;
@@ -80,9 +82,25 @@ export interface ChatMessage {
   triples?: Triple[];
 }
 
+export interface ConversationThread {
+  id: string;
+  title: string;
+  topic: string;
+  updatedAt: string;
+  messages: ChatMessage[];
+}
+
 export interface StarterPrompt {
   id: string;
   question: string;
   topic: string;
   timeframe: string;
+}
+
+export interface SourceChannelInfo {
+  id: string;
+  source: MessageSource;
+  name: string;
+  summary: string;
+  sampleQuestion: string;
 }
