@@ -1,59 +1,38 @@
 "use client";
 
 import { useState } from "react";
-import {
-  INITIAL_CITATIONS,
-  INITIAL_CONVERSATION,
-} from "@/data/sampleConversation";
 import type { ChatMessage, Citation } from "@/data/types";
 import { ChatInput } from "./ChatInput";
 import { ChatMessageList } from "./ChatMessageList";
 
 interface ChatInterfaceProps {
+  threadTitle: string;
+  messages: ChatMessage[];
   selectedCitationId: string | null;
-  onSelectCitation: (citation: Citation | null) => void;
-}
-
-function formatCurrentTime(): string {
-  return new Date().toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
-function buildPendingResponse(question: string, timeLabel: string): ChatMessage {
-  return {
-    id: `msg-assistant-${Date.now()}`,
-    role: "assistant",
-    createdAt: timeLabel,
-    content: `Query queued: "${question}". Live Cypher retrieval and cited timeline responses will appear here once connected to the backend API.`,
-  };
+  onSelectCitation: (citation: Citation | null, focusMobile?: boolean) => void;
+  onSubmitQuestion: (question: string) => void;
+  onNewChat: () => void;
+  onLoadSampleThread: () => void;
 }
 
 /**
  * Main ChronoGraph chat container with conversation header, message stream, and composer.
  */
 export function ChatInterface({
+  threadTitle,
+  messages,
   selectedCitationId,
   onSelectCitation,
+  onSubmitQuestion,
+  onNewChat,
+  onLoadSampleThread,
 }: ChatInterfaceProps) {
-  const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_CONVERSATION);
   const [draft, setDraft] = useState("");
 
-  function submitQuestion(rawQuestion: string) {
+  function handleSend(rawQuestion: string) {
     const question = rawQuestion.trim();
     if (!question) return;
-
-    const timestamp = formatCurrentTime();
-    const userMessage: ChatMessage = {
-      id: `msg-user-${Date.now()}`,
-      role: "user",
-      content: question,
-      createdAt: timestamp,
-    };
-    const assistantReply = buildPendingResponse(question, timestamp);
-
-    setMessages((prev) => [...prev, userMessage, assistantReply]);
+    onSubmitQuestion(question);
     setDraft("");
   }
 
@@ -63,29 +42,26 @@ export function ChatInterface({
       className="flex min-h-[540px] flex-1 flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm lg:min-h-0"
     >
       <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-6">
-        <div className="flex items-center gap-2.5">
+        <div className="flex min-w-0 items-center gap-2.5">
           <span
             aria-hidden="true"
-            className="h-2 w-2 rounded-full bg-emerald-500"
+            className="h-2 w-2 shrink-0 rounded-full bg-emerald-500"
           />
-          <div>
-            <h2 className="text-sm font-semibold text-foreground">
-              Timeline Conversation
+          <div className="min-w-0">
+            <h2 className="truncate text-sm font-semibold text-foreground">
+              {messages.length > 0 ? threadTitle : "New Timeline Chat"}
             </h2>
-            <p className="text-xs text-muted-foreground">
+            <p className="truncate text-xs text-muted-foreground">
               Chronological answers backed by graph triples and citations
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           {messages.length === 0 ? (
             <button
               type="button"
-              onClick={() => {
-                setMessages(INITIAL_CONVERSATION);
-                onSelectCitation(INITIAL_CITATIONS[0] ?? null);
-              }}
+              onClick={onLoadSampleThread}
               className="cursor-pointer rounded-lg border border-border bg-surface-muted px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-accent/50"
             >
               Load Example
@@ -93,10 +69,7 @@ export function ChatInterface({
           ) : (
             <button
               type="button"
-              onClick={() => {
-                setMessages([]);
-                onSelectCitation(null);
-              }}
+              onClick={onNewChat}
               className="cursor-pointer rounded-lg border border-border bg-surface-muted px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-accent/50"
             >
               New Chat
@@ -108,14 +81,14 @@ export function ChatInterface({
       <ChatMessageList
         messages={messages}
         selectedCitationId={selectedCitationId}
-        onSelectCitation={onSelectCitation}
-        onSelectPrompt={submitQuestion}
+        onSelectCitation={(citation) => onSelectCitation(citation)}
+        onSelectPrompt={handleSend}
       />
 
       <ChatInput
         value={draft}
         onChange={setDraft}
-        onSubmit={() => submitQuestion(draft)}
+        onSubmit={() => handleSend(draft)}
       />
     </section>
   );

@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { SOURCE_BADGE_META } from "@/data/sampleConversation";
 import type { ChatMessage, Citation } from "@/data/types";
 
@@ -5,6 +8,24 @@ interface ChatMessageBubbleProps {
   message: ChatMessage;
   selectedCitationId: string | null;
   onSelectCitation: (citation: Citation) => void;
+}
+
+function formatMessageForClipboard(message: ChatMessage): string {
+  const lines: string[] = [];
+  if (message.timeline && message.timeline.length > 0) {
+    for (const item of message.timeline) {
+      lines.push(`${item.date}: ${item.summary}`);
+    }
+    lines.push("");
+  }
+  lines.push(message.content);
+  if (message.citations && message.citations.length > 0) {
+    lines.push("");
+    lines.push(
+      `Sources: ${message.citations.map((citation) => citation.label).join(", ")}`,
+    );
+  }
+  return lines.join("\n");
 }
 
 /**
@@ -15,7 +36,23 @@ export function ChatMessageBubble({
   selectedCitationId,
   onSelectCitation,
 }: ChatMessageBubbleProps) {
+  const [copied, setCopied] = useState(false);
   const isUser = message.role === "user";
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(formatMessageForClipboard(message));
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  }
 
   if (isUser) {
     return (
@@ -44,10 +81,21 @@ export function ChatMessageBubble({
       </div>
 
       <div className="min-w-0 flex-1 space-y-1.5">
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <span className="font-semibold text-foreground">ChronoGraph</span>
-          <span>·</span>
-          <span>{message.createdAt}</span>
+        <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+          <div className="flex items-center gap-2">
+            <span className="font-semibold text-foreground">ChronoGraph</span>
+            <span>·</span>
+            <span>{message.createdAt}</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleCopy}
+            aria-label="Copy response"
+            className="cursor-pointer rounded-md border border-transparent px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:border-border hover:bg-surface-muted hover:text-foreground"
+          >
+            {copied ? "Copied" : "Copy"}
+          </button>
         </div>
 
         <div className="space-y-4 rounded-2xl rounded-tl-sm border border-border bg-surface-muted/45 p-4 text-sm leading-relaxed text-foreground sm:p-5">
