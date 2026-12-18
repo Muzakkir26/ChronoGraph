@@ -1,0 +1,38 @@
+# ChronoGraph Frontend
+
+Next.js (App Router) + React + TypeScript + Tailwind CSS v4 interface for ChronoGraph, a Temporal GraphRAG assistant for engineering history.
+
+## Folder Structure
+
+```text
+frontend/
+├── public/                        # Static assets
+├── src/
+│   ├── app/
+│   │   ├── favicon.ico
+│   │   ├── layout.tsx             # Root entry layout (Geist fonts, metadata, global styles)
+│   │   └── page.tsx               # Main chat page (`/`)
+│   ├── components/
+│   │   ├── chat/                  # ChatInterface, ChatMessageList, ChatMessageBubble, ChatInput
+│   │   ├── graph/                 # GraphContextPanel (citations & graph schema context)
+│   │   ├── layout/                # Sidebar, AppHeader, BrandLogo, SourcesView, ChronoWorkspace
+│   │   └── index.ts               # Component barrel exports
+│   ├── data/
+│   │   ├── sampleConversation.ts  # Conversation history threads and source citation fixtures
+│   │   ├── samplePrompts.ts       # Starter queries, graph schema metadata, and source channels
+│   │   └── types.ts               # TypeScript contracts aligned with graph/models.py
+│   └── styles/
+│       └── globals.css            # Tailwind CSS v4 (`@import "tailwindcss"`) + theme tokens
+├── next.config.ts                 # Next.js + @tailwindcss/turbopack configuration
+└── package.json
+```
+
+## Development Scripts
+
+Run from `ChronoGraph/frontend/`:
+
+```bash
+npm run dev     # Start Next.js dev server on http://localhost:3000
+npm run build   # Production build & TypeScript/Tailwind verification
+npm run lint    # Run ESLint
+```
