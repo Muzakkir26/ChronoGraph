@@ -13,11 +13,12 @@ frontend/
 │   │   ├── layout.tsx             # Root entry layout (Geist fonts, metadata, global styles)
 │   │   └── page.tsx               # Main chat page (`/`)
 │   ├── components/
-│   │   ├── chat/                  # ChatInterface, ChatMessageList, ChatMessageBubble, ChatInput
+│   │   ├── chat/                  # ChatInterface, ChatMessageList, UserMessage, AssistantMessage, ChatInput
 │   │   ├── graph/                 # GraphContextPanel (citations & graph schema context)
 │   │   ├── layout/                # Sidebar, AppHeader, BrandLogo, SourcesView, ChronoWorkspace
 │   │   └── index.ts               # Component barrel exports
 │   ├── data/
+│   │   ├── mockResponder.ts       # Topic-aware timeline & citation response builder
 │   │   ├── sampleConversation.ts  # Conversation history threads and source citation fixtures
 │   │   ├── samplePrompts.ts       # Starter queries, graph schema metadata, and source channels
 │   │   └── types.ts               # TypeScript contracts aligned with graph/models.py

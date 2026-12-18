@@ -3,35 +3,38 @@
 import { useEffect, useRef } from "react";
 import { STARTER_PROMPTS } from "@/data/samplePrompts";
 import type { ChatMessage, Citation } from "@/data/types";
-import { ChatMessageBubble } from "./ChatMessageBubble";
+import { AssistantMessage, AssistantTypingBubble } from "./AssistantMessage";
+import { UserMessage } from "./UserMessage";
 
 interface ChatMessageListProps {
   messages: ChatMessage[];
+  isResponding?: boolean;
   selectedCitationId: string | null;
   onSelectCitation: (citation: Citation) => void;
   onSelectPrompt: (question: string) => void;
 }
 
 /**
- * Scrollable conversation stream with welcome empty state and starter queries.
+ * Scrollable conversation area rendering user messages, assistant responses, and starter prompts.
  */
 export function ChatMessageList({
   messages,
+  isResponding = false,
   selectedCitationId,
   onSelectCitation,
   onSelectPrompt,
 }: ChatMessageListProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
-  const prevLengthRef = useRef(messages.length);
+  const prevCountRef = useRef(messages.length);
 
   useEffect(() => {
-    if (messages.length > prevLengthRef.current) {
+    if (messages.length > prevCountRef.current || isResponding) {
       bottomRef.current?.scrollIntoView({ behavior: "smooth" });
     }
-    prevLengthRef.current = messages.length;
-  }, [messages.length]);
+    prevCountRef.current = messages.length;
+  }, [messages.length, isResponding]);
 
-  if (messages.length === 0) {
+  if (messages.length === 0 && !isResponding) {
     return (
       <div className="chat-scrollbar flex flex-1 flex-col items-center justify-center overflow-y-auto px-4 py-8 sm:px-6">
         <div className="w-full max-w-2xl space-y-6">
@@ -74,14 +77,19 @@ export function ChatMessageList({
   return (
     <div className="chat-scrollbar flex-1 overflow-y-auto px-4 py-5 sm:px-6">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-        {messages.map((message) => (
-          <ChatMessageBubble
-            key={message.id}
-            message={message}
-            selectedCitationId={selectedCitationId}
-            onSelectCitation={onSelectCitation}
-          />
-        ))}
+        {messages.map((message) =>
+          message.role === "user" ? (
+            <UserMessage key={message.id} message={message} />
+          ) : (
+            <AssistantMessage
+              key={message.id}
+              message={message}
+              selectedCitationId={selectedCitationId}
+              onSelectCitation={onSelectCitation}
+            />
+          ),
+        )}
+        {isResponding && <AssistantTypingBubble />}
         <div ref={bottomRef} />
       </div>
     </div>

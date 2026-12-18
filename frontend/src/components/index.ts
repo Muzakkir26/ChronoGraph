@@ -5,6 +5,10 @@ export { Sidebar } from "./layout/Sidebar";
 export { SourcesView } from "./layout/SourcesView";
 export { ChatInterface } from "./chat/ChatInterface";
 export { ChatMessageList } from "./chat/ChatMessageList";
-export { ChatMessageBubble } from "./chat/ChatMessageBubble";
+export { UserMessage } from "./chat/UserMessage";
+export {
+  AssistantMessage,
+  AssistantTypingBubble,
+} from "./chat/AssistantMessage";
 export { ChatInput } from "./chat/ChatInput";
 export { GraphContextPanel } from "./graph/GraphContextPanel";
