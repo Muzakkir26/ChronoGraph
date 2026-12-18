@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChatInterface } from "@/components/chat/ChatInterface";
 import { GraphContextPanel } from "@/components/graph/GraphContextPanel";
+import { buildMockAssistantResponse } from "@/data/mockResponder";
 import {
   collectThreadCitations,
   getFirstCitation,
@@ -20,6 +21,8 @@ import { SourcesView } from "./SourcesView";
 
 type MobilePane = "chat" | "context";
 
+const RESPONSE_DELAY_MS = 450;
+
 function formatCurrentTime(): string {
   return new Date().toLocaleTimeString([], {
     hour: "2-digit",
@@ -31,31 +34,6 @@ function buildThreadTitle(question: string): string {
   const clean = question.replace(/\s+/g, " ").trim();
   if (clean.length <= 42) return clean;
   return `${clean.slice(0, 39)}...`;
-}
-
-function createExchange(question: string): {
-  timestamp: string;
-  messages: [ChatMessage, ChatMessage];
-} {
-  const timestamp = formatCurrentTime();
-  const stamp = Date.now();
-  return {
-    timestamp,
-    messages: [
-      {
-        id: `msg-user-${stamp}`,
-        role: "user",
-        content: question,
-        createdAt: timestamp,
-      },
-      {
-        id: `msg-assistant-${stamp}`,
-        role: "assistant",
-        createdAt: timestamp,
-        content: `Query queued: "${question}". Live Cypher retrieval and cited timeline responses will appear here once connected to the backend API.`,
-      },
-    ],
-  };
 }
 
 /**
@@ -75,11 +53,42 @@ export function ChronoWorkspace() {
   const [mobilePane, setMobilePane] = useState<MobilePane>("chat");
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const [respondingThreadId, setRespondingThreadId] = useState<string | null>(
+    null,
+  );
+  const [inputFocusKey, setInputFocusKey] = useState(0);
+
+  const activeThreadIdRef = useRef(activeThreadId);
+  const pendingTimersRef = useRef<Map<string, number>>(new Map());
+
+  useEffect(() => {
+    activeThreadIdRef.current = activeThreadId;
+  }, [activeThreadId]);
+
+  useEffect(() => {
+    const timers = pendingTimersRef.current;
+    return () => {
+      for (const timer of timers.values()) {
+        window.clearTimeout(timer);
+      }
+      timers.clear();
+    };
+  }, []);
 
   const activeThread =
     threads.find((thread) => thread.id === activeThreadId) ?? null;
   const activeMessages = activeThread?.messages ?? [];
   const activeThreadCitations = collectThreadCitations(activeMessages);
+  const isActiveThreadResponding =
+    activeThreadId !== null && respondingThreadId === activeThreadId;
+
+  function clearThreadTimer(threadId: string) {
+    const existing = pendingTimersRef.current.get(threadId);
+    if (existing !== undefined) {
+      window.clearTimeout(existing);
+      pendingTimersRef.current.delete(threadId);
+    }
+  }
 
   function handleSelectCitation(
     citation: Citation | null,
@@ -96,6 +105,7 @@ export function ChronoWorkspace() {
     setSelectedCitation(null);
     setActiveSection("chat");
     setMobilePane("chat");
+    setInputFocusKey((prev) => prev + 1);
   }
 
   function handleSelectThread(threadId: string) {
@@ -108,6 +118,9 @@ export function ChronoWorkspace() {
   }
 
   function handleDeleteThread(threadId: string) {
+    clearThreadTimer(threadId);
+    setRespondingThreadId((prev) => (prev === threadId ? null : prev));
+
     const remaining = threads.filter((thread) => thread.id !== threadId);
     setThreads(remaining);
 
@@ -134,50 +147,103 @@ export function ChronoWorkspace() {
     setMobilePane("chat");
   }
 
-  function createAndOpenThread(question: string, topic: string) {
-    const { timestamp, messages } = createExchange(question);
-    const newThread: ConversationThread = {
-      id: `conv-${Date.now()}`,
-      title: buildThreadTitle(question),
-      topic,
-      updatedAt: timestamp,
-      messages,
-    };
+  function scheduleAssistantReply(targetThreadId: string, question: string) {
+    clearThreadTimer(targetThreadId);
+    setRespondingThreadId(targetThreadId);
 
-    setThreads((prev) => [newThread, ...prev]);
-    setActiveThreadId(newThread.id);
-    setSelectedCitation(null);
-    setActiveSection("chat");
-    setMobilePane("chat");
+    const timer = window.setTimeout(() => {
+      pendingTimersRef.current.delete(targetThreadId);
+      const reply = buildMockAssistantResponse(question, formatCurrentTime());
+
+      setThreads((prev) =>
+        prev.map((thread) =>
+          thread.id === targetThreadId
+            ? {
+                ...thread,
+                updatedAt: reply.createdAt,
+                messages: [...thread.messages, reply],
+              }
+            : thread,
+        ),
+      );
+      setRespondingThreadId((prev) => (prev === targetThreadId ? null : prev));
+
+      if (
+        activeThreadIdRef.current === targetThreadId &&
+        reply.citations &&
+        reply.citations.length > 0
+      ) {
+        setSelectedCitation(reply.citations[0]);
+      }
+    }, RESPONSE_DELAY_MS);
+
+    pendingTimersRef.current.set(targetThreadId, timer);
   }
 
-  function handleSubmitQuestion(rawQuestion: string) {
+  function dispatchQuestion(
+    rawQuestion: string,
+    options?: { forceNewThread?: boolean; topic?: string },
+  ) {
     const question = rawQuestion.trim();
     if (!question) return;
 
-    if (!activeThreadId) {
-      createAndOpenThread(question, "Timeline Query");
+    const timestamp = formatCurrentTime();
+    const userMessage: ChatMessage = {
+      id: `msg-user-${Date.now()}`,
+      role: "user",
+      content: question,
+      createdAt: timestamp,
+    };
+
+    const shouldCreateThread = options?.forceNewThread || !activeThreadId;
+
+    if (shouldCreateThread) {
+      const newThreadId = `conv-${Date.now()}`;
+      const newThread: ConversationThread = {
+        id: newThreadId,
+        title: buildThreadTitle(question),
+        topic: options?.topic ?? "Timeline Query",
+        updatedAt: timestamp,
+        messages: [userMessage],
+      };
+
+      setThreads((prev) => [newThread, ...prev]);
+      setActiveThreadId(newThreadId);
+      setSelectedCitation(null);
+      setActiveSection("chat");
+      setMobilePane("chat");
+      scheduleAssistantReply(newThreadId, question);
       return;
     }
 
-    const { timestamp, messages } = createExchange(question);
+    const targetThreadId = activeThreadId;
+    if (!targetThreadId || respondingThreadId === targetThreadId) return;
+
     setThreads((prev) =>
       prev.map((thread) =>
-        thread.id === activeThreadId
+        thread.id === targetThreadId
           ? {
               ...thread,
               updatedAt: timestamp,
-              messages: [...thread.messages, ...messages],
+              messages: [...thread.messages, userMessage],
             }
           : thread,
       ),
     );
     setActiveSection("chat");
     setMobilePane("chat");
+    scheduleAssistantReply(targetThreadId, question);
+  }
+
+  function handleSubmitQuestion(rawQuestion: string) {
+    dispatchQuestion(rawQuestion);
   }
 
   function handleAskFromSources(question: string) {
-    createAndOpenThread(question, "Source Inquiry");
+    dispatchQuestion(question, {
+      forceNewThread: true,
+      topic: "Source Inquiry",
+    });
   }
 
   return (
@@ -252,6 +318,8 @@ export function ChronoWorkspace() {
                   <ChatInterface
                     threadTitle={activeThread?.title ?? "New Timeline Chat"}
                     messages={activeMessages}
+                    isResponding={isActiveThreadResponding}
+                    inputFocusKey={inputFocusKey}
                     selectedCitationId={selectedCitation?.id ?? null}
                     onSelectCitation={handleSelectCitation}
                     onSubmitQuestion={handleSubmitQuestion}

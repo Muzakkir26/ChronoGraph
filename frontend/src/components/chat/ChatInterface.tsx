@@ -8,6 +8,8 @@ import { ChatMessageList } from "./ChatMessageList";
 interface ChatInterfaceProps {
   threadTitle: string;
   messages: ChatMessage[];
+  isResponding?: boolean;
+  inputFocusKey?: number;
   selectedCitationId: string | null;
   onSelectCitation: (citation: Citation | null, focusMobile?: boolean) => void;
   onSubmitQuestion: (question: string) => void;
@@ -21,6 +23,8 @@ interface ChatInterfaceProps {
 export function ChatInterface({
   threadTitle,
   messages,
+  isResponding = false,
+  inputFocusKey,
   selectedCitationId,
   onSelectCitation,
   onSubmitQuestion,
@@ -30,6 +34,7 @@ export function ChatInterface({
   const [draft, setDraft] = useState("");
 
   function handleSend(rawQuestion: string) {
+    if (isResponding) return;
     const question = rawQuestion.trim();
     if (!question) return;
     onSubmitQuestion(question);
@@ -45,14 +50,18 @@ export function ChatInterface({
         <div className="flex min-w-0 items-center gap-2.5">
           <span
             aria-hidden="true"
-            className="h-2 w-2 shrink-0 rounded-full bg-emerald-500"
+            className={`h-2 w-2 shrink-0 rounded-full ${
+              isResponding ? "animate-pulse bg-amber-500" : "bg-emerald-500"
+            }`}
           />
           <div className="min-w-0">
             <h2 className="truncate text-sm font-semibold text-foreground">
               {messages.length > 0 ? threadTitle : "New Timeline Chat"}
             </h2>
             <p className="truncate text-xs text-muted-foreground">
-              Chronological answers backed by graph triples and citations
+              {isResponding
+                ? "Retrieving dated graph triples and citations..."
+                : "Chronological answers backed by graph triples and citations"}
             </p>
           </div>
         </div>
@@ -80,6 +89,7 @@ export function ChatInterface({
 
       <ChatMessageList
         messages={messages}
+        isResponding={isResponding}
         selectedCitationId={selectedCitationId}
         onSelectCitation={(citation) => onSelectCitation(citation)}
         onSelectPrompt={handleSend}
@@ -89,6 +99,8 @@ export function ChatInterface({
         value={draft}
         onChange={setDraft}
         onSubmit={() => handleSend(draft)}
+        isSubmitting={isResponding}
+        focusKey={inputFocusKey}
       />
     </section>
   );
