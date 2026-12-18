@@ -18,6 +18,8 @@ question ──► LLM writes Cypher ──► cypher_guard (read-only, known sc
 | `chain.py` | `TemporalQAChain.ask(question)` → `QAResult`; `ChatSession` for conversations |
 | `memory.py` | Last few turns of a conversation, and the check for follow-up questions |
 | `llm.py` | Ollama (Llama 3) or OpenAI (GPT-4o), chosen by `RAG_LLM_PROVIDER` |
+| `sessions.py` | One `ChatSession` per conversation id (idle ones expire, oldest dropped past a limit) |
+| `api.py` | FastAPI routes: `POST /ask`, `DELETE /conversations/{id}` |
 | `cli.py` | `python -m rag.cli "Why did we move from AWS to GCP?"`, or `--chat` for a conversation |
 
 ## Follow-up questions
@@ -35,6 +37,27 @@ session.ask("And who pushed for the replacement?")   # resolved using the first 
 session.reset()                                       # start a new conversation
 ```
 
+## HTTP API
+
+Mount the routes in the FastAPI app:
+
+```python
+from rag.api import build_router, default_store
+app.include_router(build_router(default_store()))
+```
+
+`POST /ask` with `{"question": "Who argued against AWS?"}` starts a conversation.
+Send the returned `conversation_id` with the next question so follow-ups keep context:
+
+```json
+{"question": "Why did they?", "conversation_id": "<id from the first reply>"}
+```
+
+The reply has `answer`, `citations` (source ids used in the answer), `timeline`
+(`date`, `timestamp`, `fact`, `source_id`, `text`, oldest first), `cypher`,
+`standalone_question` and `error` (set when the generated query was rejected).
+`DELETE /conversations/{id}` clears a conversation (404 if it is not open).
+
 Cypher queries must return `fact`, `timestamp`, `source_id` and, if available, `text`.
 
 `graph/data_loader.py` stores every `timestamp` as a Neo4j DateTime, not a string,
@@ -45,7 +68,7 @@ would otherwise match nothing.
 
 ```bash
 python -m pip install -r rag/requirements.txt
-python -m pytest tests/test_rag_week1.py tests/test_rag_contract.py tests/test_rag_memory.py -v   # no Neo4j or LLM needed
+python -m pytest tests/test_rag_week1.py tests/test_rag_contract.py tests/test_rag_memory.py tests/test_rag_api.py -v   # no Neo4j or LLM needed
 
 # live check against the mock data (Neo4j running, loads data/mock first)
 RUN_NEO4J_TESTS=1 python -m pytest tests/test_rag_contract.py -k live -v
