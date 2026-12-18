@@ -1,0 +1,137 @@
+[
+  {
+    "id": "jira-ops-104-2023-01-20",
+    "source": "jira",
+    "channel_or_repo": "OPS-104",
+    "author": "ananya",
+    "timestamp": "2023-01-20T10:15:00Z",
+    "text": "OPS-104: Investigate 42% AWS RDS and NAT Gateway egress cost spike following analytics pipeline launch.",
+    "url": "https://mock-jira.local/browse/OPS-104"
+  },
+  {
+    "id": "jira-ops-112-2023-02-05",
+    "source": "jira",
+    "channel_or_repo": "OPS-112",
+    "author": "vikram",
+    "timestamp": "2023-02-05T14:20:00Z",
+    "text": "OPS-112: Benchmark GCP GKE Autopilot vs AWS EKS control-plane and cross-zone network egress costs.",
+    "url": "https://mock-jira.local/browse/OPS-112"
+  },
+  {
+    "id": "jira-arch-119-2023-02-21",
+    "source": "jira",
+    "channel_or_repo": "ARCH-119",
+    "author": "sneha",
+    "timestamp": "2023-02-21T09:40:00Z",
+    "text": "ARCH-119: Replace Memcached with Redis Cluster to stop session key evictions during peak traffic.",
+    "url": "https://mock-jira.local/browse/ARCH-119"
+  },
+  {
+    "id": "jira-sec-128-2023-03-12",
+    "source": "jira",
+    "channel_or_repo": "SEC-128",
+    "author": "priya",
+    "timestamp": "2023-03-12T11:30:00Z",
+    "text": "SEC-128: Block immediate AWS to GCP cutover until Cloud KMS and BigQuery pass SOC2 compliance audit.",
+    "url": "https://mock-jira.local/browse/SEC-128"
+  },
+  {
+    "id": "jira-sec-134-2023-03-25",
+    "source": "jira",
+    "channel_or_repo": "SEC-134",
+    "author": "priya",
+    "timestamp": "2023-03-25T16:05:00Z",
+    "text": "SEC-134: Mark GCP Cloud KMS and VPC Service Controls SOC2 review approved; lift security hold on migration.",
+    "url": "https://mock-jira.local/browse/SEC-134"
+  },
+  {
+    "id": "jira-ops-212-2023-04-06",
+    "source": "jira",
+    "channel_or_repo": "OPS-212",
+    "author": "rohan",
+    "timestamp": "2023-04-06T15:18:00Z",
+    "text": "OPS-212: Schedule phased AWS to GCP cutover across Q2 to mitigate downtime risk and allow team retraining.",
+    "url": "https://mock-jira.local/browse/OPS-212"
+  },
+  {
+    "id": "jira-arch-225-2023-04-20",
+    "source": "jira",
+    "channel_or_repo": "ARCH-225",
+    "author": "sneha",
+    "timestamp": "2023-04-20T12:10:00Z",
+    "text": "ARCH-225: Adopt FastAPI over legacy Flask for inference services requiring async streaming and Pydantic schemas.",
+    "url": "https://mock-jira.local/browse/ARCH-225"
+  },
+  {
+    "id": "jira-ops-240-2023-06-03",
+    "source": "jira",
+    "channel_or_repo": "OPS-240",
+    "author": "ananya",
+    "timestamp": "2023-06-03T09:50:00Z",
+    "text": "OPS-240: Verify zero-downtime AWS EKS to GCP GKE production cutover and decommission unused AWS NAT Gateways.",
+    "url": "https://mock-jira.local/browse/OPS-240"
+  },
+  {
+    "id": "jira-data-305-2023-07-16",
+    "source": "jira",
+    "channel_or_repo": "DATA-305",
+    "author": "rohan",
+    "timestamp": "2023-07-16T13:45:00Z",
+    "text": "DATA-305: Evaluate MongoDB vs PostgreSQL on GCP Cloud SQL; reject MongoDB due to missing strict compliance joins.",
+    "url": "https://mock-jira.local/browse/DATA-305"
+  },
+  {
+    "id": "jira-arch-318-2023-08-16",
+    "source": "jira",
+    "channel_or_repo": "ARCH-318",
+    "author": "ananya",
+    "timestamp": "2023-08-16T10:30:00Z",
+    "text": "ARCH-318: Adopt Neo4j as temporal knowledge graph store after vector RAG failed chronological engineering queries.",
+    "url": "https://mock-jira.local/browse/ARCH-318"
+  },
+  {
+    "id": "jira-sec-329-2023-09-05",
+    "source": "jira",
+    "channel_or_repo": "SEC-329",
+    "author": "priya",
+    "timestamp": "2023-09-05T15:00:00Z",
+    "text": "SEC-329: Require local Ollama with Llama 3 for Slack and Jira triple extraction to eliminate external LLM data leaks.",
+    "url": "https://mock-jira.local/browse/SEC-329"
+  },
+  {
+    "id": "jira-ai-340-2023-09-20",
+    "source": "jira",
+    "channel_or_repo": "AI-340",
+    "author": "rohan",
+    "timestamp": "2023-09-20T11:25:00Z",
+    "text": "AI-340: Implement LangChain text-to-Cypher temporal retriever ordering Neo4j subgraphs by timestamp.",
+    "url": "https://mock-jira.local/browse/AI-340"
+  },
+  {
+    "id": "jira-data-352-2023-10-12",
+    "source": "jira",
+    "channel_or_repo": "DATA-352",
+    "author": "vikram",
+    "timestamp": "2023-10-12T16:15:00Z",
+    "text": "DATA-352: Build nightly Apache Airflow DAG to clean Slack, GitHub, and Jira feeds before Neo4j ingestion.",
+    "url": "https://mock-jira.local/browse/DATA-352"
+  },
+  {
+    "id": "jira-ai-365-2023-10-25",
+    "source": "jira",
+    "channel_or_repo": "AI-365",
+    "author": "sneha",
+    "timestamp": "2023-10-25T14:10:00Z",
+    "text": "AI-365: Connect FastAPI /api/query and /api/sources endpoints to surface exact citations per timeline claim.",
+    "url": "https://mock-jira.local/browse/AI-365"
+  },
+  {
+    "id": "jira-ui-374-2023-11-04",
+    "source": "jira",
+    "channel_or_repo": "UI-374",
+    "author": "sneha",
+    "timestamp": "2023-11-04T10:55:00Z",
+    "text": "UI-374: Ship Next.js, Tailwind CSS, and React Flow forensic dashboard with interactive citation highlighting.",
+    "url": "https://mock-jira.local/browse/UI-374"
+  }
+]
