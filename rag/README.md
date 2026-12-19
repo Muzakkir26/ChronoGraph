@@ -39,12 +39,18 @@ session.reset()                                       # start a new conversation
 
 ## HTTP API
 
-Mount the routes in the FastAPI app:
+`api/main.py` mounts the routes:
 
 ```python
 from rag.api import build_router, default_store
-app.include_router(build_router(default_store()))
+app.include_router(build_router(default_store))   # factory: built on the first request
 ```
+
+Start the API with `uvicorn api.main:app --reload --port 8000`. `/health` works before
+Neo4j or the LLM is set up. If the engine cannot be built or Neo4j/the LLM cannot be
+reached, `/ask` returns **503** with the reason in `detail`. The Next.js app at
+`http://localhost:3000` may call the API from the browser; set `CORS_ORIGINS`
+(comma-separated) to allow other origins.
 
 `POST /ask` with `{"question": "Who argued against AWS?"}` starts a conversation.
 Send the returned `conversation_id` with the next question so follow-ups keep context:
@@ -68,7 +74,7 @@ would otherwise match nothing.
 
 ```bash
 python -m pip install -r rag/requirements.txt
-python -m pytest tests/test_rag_week1.py tests/test_rag_contract.py tests/test_rag_memory.py tests/test_rag_api.py -v   # no Neo4j or LLM needed
+python -m pytest tests/test_rag_week1.py tests/test_rag_contract.py tests/test_rag_memory.py tests/test_rag_api.py tests/test_api_integration.py -v   # no Neo4j or LLM needed
 
 # live check against the mock data (Neo4j running, loads data/mock first)
 RUN_NEO4J_TESTS=1 python -m pytest tests/test_rag_contract.py -k live -v
