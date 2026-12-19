@@ -55,9 +55,16 @@ export function ChatInterface({
             }`}
           />
           <div className="min-w-0">
-            <h2 className="truncate text-sm font-semibold text-foreground">
-              {messages.length > 0 ? threadTitle : "New Timeline Chat"}
-            </h2>
+            <div className="flex items-center gap-2">
+              <h2 className="truncate text-sm font-semibold text-foreground">
+                {messages.length > 0 ? threadTitle : "New Timeline Chat"}
+              </h2>
+              {messages.length > 0 && (
+                <span className="hidden rounded-md bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground sm:inline">
+                  {messages.length} msgs
+                </span>
+              )}
+            </div>
             <p className="truncate text-xs text-muted-foreground">
               {isResponding
                 ? "Retrieving dated graph triples and citations..."
@@ -67,6 +74,12 @@ export function ChatInterface({
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
+          <span
+            title="Using temporary mock responses until backend API is connected"
+            className="hidden rounded-full border border-border bg-surface-muted/70 px-2.5 py-1 text-[11px] font-medium text-muted-foreground sm:inline-flex"
+          >
+            Mock Data
+          </span>
           {messages.length === 0 ? (
             <button
               type="button"

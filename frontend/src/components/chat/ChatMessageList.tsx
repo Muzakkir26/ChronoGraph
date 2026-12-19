@@ -36,7 +36,7 @@ export function ChatMessageList({
 
   if (messages.length === 0 && !isResponding) {
     return (
-      <div className="chat-scrollbar flex flex-1 flex-col items-center justify-center overflow-y-auto px-4 py-8 sm:px-6">
+      <div className="chat-scrollbar flex flex-1 flex-col items-center justify-center overflow-y-auto bg-background/35 px-4 py-8 sm:px-6">
         <div className="w-full max-w-2xl space-y-6">
           <div className="space-y-2 text-center">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/10 text-base font-bold text-accent">
@@ -57,7 +57,7 @@ export function ChatMessageList({
                 key={prompt.id}
                 type="button"
                 onClick={() => onSelectPrompt(prompt.question)}
-                className="cursor-pointer rounded-xl border border-border bg-surface-muted/45 p-4 text-left transition-colors hover:border-accent/60 hover:bg-surface-muted"
+                className="cursor-pointer rounded-xl border border-border bg-surface p-4 text-left shadow-2xs transition-colors hover:border-accent/60 hover:bg-surface-muted/60"
               >
                 <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
                   <span className="font-semibold text-accent">{prompt.topic}</span>
@@ -75,9 +75,16 @@ export function ChatMessageList({
   }
 
   return (
-    <div className="chat-scrollbar flex-1 overflow-y-auto px-4 py-5 sm:px-6">
+    <div className="chat-scrollbar flex-1 overflow-y-auto bg-background/35 px-4 py-5 sm:px-6">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-        {messages.map((message) =>
+        <div className="flex items-center justify-center">
+          <span className="rounded-full border border-border bg-surface px-3 py-0.5 font-mono text-[11px] text-muted-foreground">
+            {messages.length} {messages.length === 1 ? "message" : "messages"} in
+            conversation
+          </span>
+        </div>
+
+        {messages.map((message, index) =>
           message.role === "user" ? (
             <UserMessage key={message.id} message={message} />
           ) : (
@@ -86,6 +93,9 @@ export function ChatMessageList({
               message={message}
               selectedCitationId={selectedCitationId}
               onSelectCitation={onSelectCitation}
+              isLatest={index === messages.length - 1}
+              isResponding={isResponding}
+              onFollowUp={onSelectPrompt}
             />
           ),
         )}

@@ -77,9 +77,13 @@ export interface ChatMessage {
   role: "user" | "assistant";
   content: string;
   createdAt: string;
+  isoTimestamp?: string;
   timeline?: TimelineEntry[];
+  highlights?: string[];
   citations?: Citation[];
+  followUps?: string[];
   triples?: Triple[];
+  isMock?: boolean;
 }
 
 export interface ConversationThread {

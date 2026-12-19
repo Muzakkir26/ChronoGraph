@@ -1,18 +1,24 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { SOURCE_BADGE_META } from "@/data/sampleConversation";
 import type { ChatMessage, Citation } from "@/data/types";
+import { useCopyFeedback } from "./useCopyFeedback";
 
 interface AssistantMessageProps {
   message: ChatMessage;
   selectedCitationId: string | null;
   onSelectCitation: (citation: Citation) => void;
+  isLatest?: boolean;
+  isResponding?: boolean;
+  onFollowUp?: (question: string) => void;
 }
 
 interface AssistantFrameProps {
   metaLabel: string;
+  isoTimestamp?: string;
+  isMock?: boolean;
   action?: ReactNode;
   children: ReactNode;
 }
@@ -26,6 +32,10 @@ function formatMessageForClipboard(message: ChatMessage): string {
     lines.push("");
   }
   lines.push(message.content);
+  if (message.highlights && message.highlights.length > 0) {
+    lines.push("");
+    lines.push(`Key takeaways: ${message.highlights.join("; ")}`);
+  }
   if (message.citations && message.citations.length > 0) {
     lines.push("");
     lines.push(
@@ -35,7 +45,13 @@ function formatMessageForClipboard(message: ChatMessage): string {
   return lines.join("\n");
 }
 
-function AssistantFrame({ metaLabel, action, children }: AssistantFrameProps) {
+function AssistantFrame({
+  metaLabel,
+  isoTimestamp,
+  isMock = false,
+  action,
+  children,
+}: AssistantFrameProps) {
   return (
     <article
       aria-label="ChronoGraph assistant message"
@@ -43,22 +59,36 @@ function AssistantFrame({ metaLabel, action, children }: AssistantFrameProps) {
     >
       <div
         aria-hidden="true"
-        className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-muted text-accent"
+        className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-accent shadow-2xs"
       >
         <BrandLogo className="h-4 w-4" />
       </div>
 
       <div className="min-w-0 flex-1 space-y-1.5">
-        <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="font-semibold text-foreground">ChronoGraph</span>
-            <span>·</span>
-            <span>{metaLabel}</span>
+            {isMock && (
+              <span
+                title="Temporary mock response until backend API is connected"
+                className="rounded-full border border-border bg-surface-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground"
+              >
+                Mock Response
+              </span>
+            )}
+            <span aria-hidden="true">·</span>
+            <time
+              dateTime={isoTimestamp}
+              title={isoTimestamp ?? metaLabel}
+              className="font-mono text-[11px]"
+            >
+              {metaLabel}
+            </time>
           </div>
           {action}
         </div>
 
-        <div className="space-y-4 rounded-2xl rounded-tl-sm border border-border bg-surface-muted/45 p-4 text-sm leading-relaxed text-foreground sm:p-5">
+        <div className="space-y-4 rounded-2xl rounded-tl-xs border border-border bg-surface p-4 text-sm leading-relaxed text-foreground shadow-2xs sm:p-5">
           {children}
         </div>
       </div>
@@ -67,29 +97,17 @@ function AssistantFrame({ metaLabel, action, children }: AssistantFrameProps) {
 }
 
 /**
- * Renders a ChronoGraph assistant response with dated timeline milestones and clickable citations.
+ * Renders a ChronoGraph assistant response with dated timeline milestones, takeaways, and citations.
  */
 export function AssistantMessage({
   message,
   selectedCitationId,
   onSelectCitation,
+  isLatest = false,
+  isResponding = false,
+  onFollowUp,
 }: AssistantMessageProps) {
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(() => setCopied(false), 2000);
-    return () => window.clearTimeout(timer);
-  }, [copied]);
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(formatMessageForClipboard(message));
-      setCopied(true);
-    } catch {
-      setCopied(false);
-    }
-  }
+  const { copied, copyText } = useCopyFeedback();
 
   const citationMap = new Map(
     (message.citations ?? []).map((citation) => [citation.id, citation]),
@@ -98,10 +116,12 @@ export function AssistantMessage({
   return (
     <AssistantFrame
       metaLabel={message.createdAt}
+      isoTimestamp={message.isoTimestamp}
+      isMock={message.isMock}
       action={
         <button
           type="button"
-          onClick={handleCopy}
+          onClick={() => copyText(formatMessageForClipboard(message))}
           aria-label="Copy assistant response"
           className="cursor-pointer rounded-md border border-transparent px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:border-border hover:bg-surface-muted hover:text-foreground"
         >
@@ -143,6 +163,22 @@ export function AssistantMessage({
         {message.content}
       </p>
 
+      {message.highlights && message.highlights.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="mr-1 text-[11px] font-medium text-muted-foreground">
+            Key takeaways:
+          </span>
+          {message.highlights.map((point) => (
+            <span
+              key={point}
+              className="rounded-md border border-border bg-surface-muted/70 px-2 py-0.5 text-[11px] text-foreground"
+            >
+              {point}
+            </span>
+          ))}
+        </div>
+      )}
+
       {message.citations && message.citations.length > 0 && (
         <div className="border-t border-border/80 pt-3">
           <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
@@ -171,6 +207,30 @@ export function AssistantMessage({
           </div>
         </div>
       )}
+
+      {isLatest &&
+        !isResponding &&
+        onFollowUp &&
+        message.followUps &&
+        message.followUps.length > 0 && (
+          <div className="border-t border-border/80 pt-3">
+            <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+              Suggested Follow-ups
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {message.followUps.map((question) => (
+                <button
+                  key={question}
+                  type="button"
+                  onClick={() => onFollowUp(question)}
+                  className="cursor-pointer rounded-lg border border-border bg-surface-muted/60 px-2.5 py-1.5 text-left text-xs font-medium text-foreground transition-colors hover:border-accent/60 hover:bg-surface-muted hover:text-accent"
+                >
+                  {question}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
     </AssistantFrame>
   );
 }
