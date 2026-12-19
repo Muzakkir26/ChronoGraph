@@ -13,7 +13,7 @@ frontend/
 │   │   ├── layout.tsx             # Root entry layout (Geist fonts, metadata, global styles)
 │   │   └── page.tsx               # Main chat page (`/`)
 │   ├── components/
-│   │   ├── chat/                  # ChatInterface, ChatMessageList, UserMessage, AssistantMessage, ChatInput
+│   │   ├── chat/                  # ChatInterface, ChatMessageList, UserMessage, AssistantMessage, ChatInput, useCopyFeedback
 │   │   ├── graph/                 # GraphContextPanel (citations & graph schema context)
 │   │   ├── layout/                # Sidebar, AppHeader, BrandLogo, SourcesView, ChronoWorkspace
 │   │   └── index.ts               # Component barrel exports

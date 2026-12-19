@@ -23,11 +23,15 @@ type MobilePane = "chat" | "context";
 
 const RESPONSE_DELAY_MS = 450;
 
-function formatCurrentTime(): string {
-  return new Date().toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+function buildTimestampMeta(): { display: string; iso: string } {
+  const now = new Date();
+  return {
+    display: now.toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    }),
+    iso: now.toISOString(),
+  };
 }
 
 function buildThreadTitle(question: string): string {
@@ -147,13 +151,23 @@ export function ChronoWorkspace() {
     setMobilePane("chat");
   }
 
-  function scheduleAssistantReply(targetThreadId: string, question: string) {
+  function scheduleAssistantReply(
+    targetThreadId: string,
+    question: string,
+    priorMessages: ChatMessage[],
+  ) {
     clearThreadTimer(targetThreadId);
     setRespondingThreadId(targetThreadId);
 
     const timer = window.setTimeout(() => {
       pendingTimersRef.current.delete(targetThreadId);
-      const reply = buildMockAssistantResponse(question, formatCurrentTime());
+      const stamp = buildTimestampMeta();
+      const reply = buildMockAssistantResponse(
+        question,
+        stamp.display,
+        priorMessages,
+        stamp.iso,
+      );
 
       setThreads((prev) =>
         prev.map((thread) =>
@@ -187,12 +201,13 @@ export function ChronoWorkspace() {
     const question = rawQuestion.trim();
     if (!question) return;
 
-    const timestamp = formatCurrentTime();
+    const stamp = buildTimestampMeta();
     const userMessage: ChatMessage = {
       id: `msg-user-${Date.now()}`,
       role: "user",
       content: question,
-      createdAt: timestamp,
+      createdAt: stamp.display,
+      isoTimestamp: stamp.iso,
     };
 
     const shouldCreateThread = options?.forceNewThread || !activeThreadId;
@@ -203,7 +218,7 @@ export function ChronoWorkspace() {
         id: newThreadId,
         title: buildThreadTitle(question),
         topic: options?.topic ?? "Timeline Query",
-        updatedAt: timestamp,
+        updatedAt: stamp.display,
         messages: [userMessage],
       };
 
@@ -212,27 +227,31 @@ export function ChronoWorkspace() {
       setSelectedCitation(null);
       setActiveSection("chat");
       setMobilePane("chat");
-      scheduleAssistantReply(newThreadId, question);
+      scheduleAssistantReply(newThreadId, question, [userMessage]);
       return;
     }
 
     const targetThreadId = activeThreadId;
     if (!targetThreadId || respondingThreadId === targetThreadId) return;
 
+    const existingMessages =
+      threads.find((thread) => thread.id === targetThreadId)?.messages ?? [];
+    const updatedMessages = [...existingMessages, userMessage];
+
     setThreads((prev) =>
       prev.map((thread) =>
         thread.id === targetThreadId
           ? {
               ...thread,
-              updatedAt: timestamp,
-              messages: [...thread.messages, userMessage],
+              updatedAt: stamp.display,
+              messages: updatedMessages,
             }
           : thread,
       ),
     );
     setActiveSection("chat");
     setMobilePane("chat");
-    scheduleAssistantReply(targetThreadId, question);
+    scheduleAssistantReply(targetThreadId, question, updatedMessages);
   }
 
   function handleSubmitQuestion(rawQuestion: string) {
