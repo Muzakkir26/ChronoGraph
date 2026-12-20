@@ -1,0 +1,461 @@
+[
+  {
+    "id": "slack-infra-2023-01-18-001",
+    "source": "slack",
+    "channel_or_repo": "#infrastructure",
+    "author": "ananya",
+    "timestamp": "2023-01-18T09:15:00Z",
+    "text": "Our AWS RDS and NAT Gateway egress bill jumped 42% this month after the analytics rollout.",
+    "url": "https://mock-slack.local/archives/C01/p1674033300"
+  },
+  {
+    "id": "slack-infra-2023-01-18-002",
+    "source": "slack",
+    "channel_or_repo": "#infrastructure",
+    "author": "rohan",
+    "timestamp": "2023-01-18T09:28:00Z",
+    "text": "Agreed, AWS cross-AZ data transfer fees are hurting us. Should we evaluate GCP or reserved instances?",
+    "url": "https://mock-slack.local/archives/C01/p1674034080"
+  },
+  {
+    "id": "jira-ops-104-2023-01-20",
+    "source": "jira",
+    "channel_or_repo": "OPS-104",
+    "author": "ananya",
+    "timestamp": "2023-01-20T10:15:00Z",
+    "text": "OPS-104: Investigate 42% AWS RDS and NAT Gateway egress cost spike following analytics pipeline launch.",
+    "url": "https://mock-jira.local/browse/OPS-104"
+  },
+  {
+    "id": "slack-infra-2023-02-03-003",
+    "source": "slack",
+    "channel_or_repo": "#infrastructure",
+    "author": "vikram",
+    "timestamp": "2023-02-03T11:05:00Z",
+    "text": "I ran a cost benchmark on GCP GKE Autopilot vs AWS EKS. GKE saves roughly 28% on control plane and egress.",
+    "url": "https://mock-slack.local/archives/C01/p1675422300"
+  },
+  {
+    "id": "slack-infra-2023-02-03-004",
+    "source": "slack",
+    "channel_or_repo": "#infrastructure",
+    "author": "priya",
+    "timestamp": "2023-02-03T11:40:00Z",
+    "text": "Careful with moving off AWS too fast. Our IAM policies and KMS key rotation pipelines are tightly coupled to AWS.",
+    "url": "https://mock-slack.local/archives/C01/p1675424400"
+  },
+  {
+    "id": "jira-ops-112-2023-02-05",
+    "source": "jira",
+    "channel_or_repo": "OPS-112",
+    "author": "vikram",
+    "timestamp": "2023-02-05T14:20:00Z",
+    "text": "OPS-112: Benchmark GCP GKE Autopilot vs AWS EKS control-plane and cross-zone network egress costs.",
+    "url": "https://mock-jira.local/browse/OPS-112"
+  },
+  {
+    "id": "github-pr-41-2023-02-08",
+    "source": "github",
+    "channel_or_repo": "infotact/cloud-benchmarks",
+    "author": "vikram",
+    "timestamp": "2023-02-08T16:20:00Z",
+    "text": "PR #41: Add load and egress benchmark scripts comparing AWS EKS against GCP GKE Autopilot.",
+    "url": "https://github.com/infotact/cloud-benchmarks/pull/41"
+  },
+  {
+    "id": "slack-arch-2023-02-20-005",
+    "source": "slack",
+    "channel_or_repo": "#architecture",
+    "author": "sneha",
+    "timestamp": "2023-02-20T14:10:00Z",
+    "text": "For the session layer, Memcached is dropping evicted keys during traffic spikes. I advocate adopting Redis instead.",
+    "url": "https://mock-slack.local/archives/C02/p1676902200"
+  },
+  {
+    "id": "jira-arch-119-2023-02-21",
+    "source": "jira",
+    "channel_or_repo": "ARCH-119",
+    "author": "sneha",
+    "timestamp": "2023-02-21T09:40:00Z",
+    "text": "ARCH-119: Replace Memcached with Redis Cluster to stop session key evictions during peak traffic.",
+    "url": "https://mock-jira.local/browse/ARCH-119"
+  },
+  {
+    "id": "slack-arch-2023-02-22-006",
+    "source": "slack",
+    "channel_or_repo": "#architecture",
+    "author": "rohan",
+    "timestamp": "2023-02-22T16:00:00Z",
+    "text": "Team approved replacing Memcached with Redis for distributed session caching and rate limiting.",
+    "url": "https://mock-slack.local/archives/C02/p1677081600"
+  },
+  {
+    "id": "github-pr-49-2023-02-25",
+    "source": "github",
+    "channel_or_repo": "infotact/auth-gateway",
+    "author": "sneha",
+    "timestamp": "2023-02-25T11:45:00Z",
+    "text": "PR #49: Replace Memcached session adapter with Redis Cluster client and TTL sliding window.",
+    "url": "https://github.com/infotact/auth-gateway/pull/49"
+  },
+  {
+    "id": "slack-infra-2023-03-10-007",
+    "source": "slack",
+    "channel_or_repo": "#infrastructure",
+    "author": "ananya",
+    "timestamp": "2023-03-10T10:30:00Z",
+    "text": "GCP offered $100k startup credits plus dedicated Cloud SQL support. I strongly advocate migrating from AWS to GCP.",
+    "url": "https://mock-slack.local/archives/C01/p1678444200"
+  },
+  {
+    "id": "slack-infra-2023-03-10-008",
+    "source": "slack",
+    "channel_or_repo": "#infrastructure",
+    "author": "priya",
+    "timestamp": "2023-03-10T10:52:00Z",
+    "text": "I argued against an immediate AWS cutover until we verify BigQuery and Cloud KMS compliance for SOC2.",
+    "url": "https://mock-slack.local/archives/C01/p1678445520"
+  },
+  {
+    "id": "jira-sec-128-2023-03-12",
+    "source": "jira",
+    "channel_or_repo": "SEC-128",
+    "author": "priya",
+    "timestamp": "2023-03-12T11:30:00Z",
+    "text": "SEC-128: Block immediate AWS to GCP cutover until Cloud KMS and BigQuery pass SOC2 compliance audit.",
+    "url": "https://mock-jira.local/browse/SEC-128"
+  },
+  {
+    "id": "github-pr-55-2023-03-18",
+    "source": "github",
+    "channel_or_repo": "infotact/security-infra",
+    "author": "priya",
+    "timestamp": "2023-03-18T14:30:00Z",
+    "text": "PR #55: Add GCP Cloud KMS envelope encryption and IAM audit bindings for SOC2 compliance verification.",
+    "url": "https://github.com/infotact/security-infra/pull/55"
+  },
+  {
+    "id": "slack-sec-2023-03-24-009",
+    "source": "slack",
+    "channel_or_repo": "#security-ops",
+    "author": "priya",
+    "timestamp": "2023-03-24T15:20:00Z",
+    "text": "Security audit passed on GCP Cloud KMS and VPC Service Controls. My SOC2 blocker on GCP is resolved.",
+    "url": "https://mock-slack.local/archives/C03/p1679671200"
+  },
+  {
+    "id": "jira-sec-134-2023-03-25",
+    "source": "jira",
+    "channel_or_repo": "SEC-134",
+    "author": "priya",
+    "timestamp": "2023-03-25T16:05:00Z",
+    "text": "SEC-134: Mark GCP Cloud KMS and VPC Service Controls SOC2 review approved; lift security hold on migration.",
+    "url": "https://mock-jira.local/browse/SEC-134"
+  },
+  {
+    "id": "slack-arch-2023-04-05-010",
+    "source": "slack",
+    "channel_or_repo": "#architecture",
+    "author": "vikram",
+    "timestamp": "2023-04-05T09:00:00Z",
+    "text": "Leadership and engineering formally decided to migrate core workloads from AWS to GCP in Q2 2023.",
+    "url": "https://mock-slack.local/archives/C02/p1680685200"
+  },
+  {
+    "id": "jira-ops-212-2023-04-06",
+    "source": "jira",
+    "channel_or_repo": "OPS-212",
+    "author": "rohan",
+    "timestamp": "2023-04-06T15:18:00Z",
+    "text": "OPS-212: Schedule phased AWS to GCP cutover across Q2 to mitigate downtime risk and allow team retraining.",
+    "url": "https://mock-jira.local/browse/OPS-212"
+  },
+  {
+    "id": "github-pr-62-2023-04-10",
+    "source": "github",
+    "channel_or_repo": "infotact/cloud-terraform",
+    "author": "vikram",
+    "timestamp": "2023-04-10T10:15:00Z",
+    "text": "PR #62: Scaffold initial GCP VPC, GKE Autopilot cluster, and Cloud NAT Terraform modules for AWS migration.",
+    "url": "https://github.com/infotact/cloud-terraform/pull/62"
+  },
+  {
+    "id": "slack-backend-2023-04-19-011",
+    "source": "slack",
+    "channel_or_repo": "#backend-eng",
+    "author": "sneha",
+    "timestamp": "2023-04-19T13:15:00Z",
+    "text": "Our legacy Flask service struggles under async LLM streaming. I recommend adopting FastAPI for the new services.",
+    "url": "https://mock-slack.local/archives/C04/p1681910100"
+  },
+  {
+    "id": "jira-arch-225-2023-04-20",
+    "source": "jira",
+    "channel_or_repo": "ARCH-225",
+    "author": "sneha",
+    "timestamp": "2023-04-20T12:10:00Z",
+    "text": "ARCH-225: Adopt FastAPI over legacy Flask for inference services requiring async streaming and Pydantic schemas.",
+    "url": "https://mock-jira.local/browse/ARCH-225"
+  },
+  {
+    "id": "slack-backend-2023-04-21-012",
+    "source": "slack",
+    "channel_or_repo": "#backend-eng",
+    "author": "rohan",
+    "timestamp": "2023-04-21T10:45:00Z",
+    "text": "Agreed. FastAPI with Pydantic gives automatic schema validation and native async support over Flask.",
+    "url": "https://mock-slack.local/archives/C04/p1682073900"
+  },
+  {
+    "id": "github-pr-68-2023-04-26",
+    "source": "github",
+    "channel_or_repo": "infotact/inference-api",
+    "author": "sneha",
+    "timestamp": "2023-04-26T17:10:00Z",
+    "text": "PR #68: Migrate legacy Flask inference endpoints to FastAPI with Pydantic v2 validation and SSE streaming.",
+    "url": "https://github.com/infotact/inference-api/pull/68"
+  },
+  {
+    "id": "slack-infra-2023-05-12-013",
+    "source": "slack",
+    "channel_or_repo": "#infrastructure",
+    "author": "vikram",
+    "timestamp": "2023-05-12T17:30:00Z",
+    "text": "Terraform modules for GCP Cloud SQL (PostgreSQL) are live in staging. Replication lag is under 12ms.",
+    "url": "https://mock-slack.local/archives/C01/p1683912600"
+  },
+  {
+    "id": "github-pr-74-2023-05-15",
+    "source": "github",
+    "channel_or_repo": "infotact/cloud-terraform",
+    "author": "ananya",
+    "timestamp": "2023-05-15T09:50:00Z",
+    "text": "PR #74: Provision GCP Cloud SQL PostgreSQL read replicas and automated failover for staging.",
+    "url": "https://github.com/infotact/cloud-terraform/pull/74"
+  },
+  {
+    "id": "github-pr-81-2023-05-28",
+    "source": "github",
+    "channel_or_repo": "infotact/cloud-terraform",
+    "author": "rohan",
+    "timestamp": "2023-05-28T19:05:00Z",
+    "text": "PR #81: Configure blue-green DNS weighted traffic cutover from AWS ALB to GCP Cloud Load Balancing.",
+    "url": "https://github.com/infotact/cloud-terraform/pull/81"
+  },
+  {
+    "id": "slack-infra-2023-06-02-014",
+    "source": "slack",
+    "channel_or_repo": "#infrastructure",
+    "author": "ananya",
+    "timestamp": "2023-06-02T08:00:00Z",
+    "text": "Production cutover from AWS EKS to GCP GKE completed with zero downtime. Monthly infra spend dropped 34%.",
+    "url": "https://mock-slack.local/archives/C01/p1685692800"
+  },
+  {
+    "id": "jira-ops-240-2023-06-03",
+    "source": "jira",
+    "channel_or_repo": "OPS-240",
+    "author": "ananya",
+    "timestamp": "2023-06-03T09:50:00Z",
+    "text": "OPS-240: Verify zero-downtime AWS EKS to GCP GKE production cutover and decommission unused AWS NAT Gateways.",
+    "url": "https://mock-jira.local/browse/OPS-240"
+  },
+  {
+    "id": "github-pr-88-2023-06-05",
+    "source": "github",
+    "channel_or_repo": "infotact/cloud-terraform",
+    "author": "ananya",
+    "timestamp": "2023-06-05T13:20:00Z",
+    "text": "PR #88: Decommission idle AWS NAT Gateways and EKS worker groups after completing production cutover to GCP.",
+    "url": "https://github.com/infotact/cloud-terraform/pull/88"
+  },
+  {
+    "id": "slack-arch-2023-07-14-015",
+    "source": "slack",
+    "channel_or_repo": "#architecture",
+    "author": "rohan",
+    "timestamp": "2023-07-14T12:20:00Z",
+    "text": "We evaluated MongoDB vs PostgreSQL for audit logs. MongoDB lacked strict relational joins for compliance reports.",
+    "url": "https://mock-slack.local/archives/C02/p1689337200"
+  },
+  {
+    "id": "jira-data-305-2023-07-16",
+    "source": "jira",
+    "channel_or_repo": "DATA-305",
+    "author": "rohan",
+    "timestamp": "2023-07-16T13:45:00Z",
+    "text": "DATA-305: Evaluate MongoDB vs PostgreSQL on GCP Cloud SQL; reject MongoDB due to missing strict compliance joins.",
+    "url": "https://mock-jira.local/browse/DATA-305"
+  },
+  {
+    "id": "slack-arch-2023-07-18-016",
+    "source": "slack",
+    "channel_or_repo": "#architecture",
+    "author": "priya",
+    "timestamp": "2023-07-18T15:50:00Z",
+    "text": "Team finalized adopting PostgreSQL on GCP Cloud SQL and rejected MongoDB for audit compliance storage.",
+    "url": "https://mock-slack.local/archives/C02/p1689695400"
+  },
+  {
+    "id": "github-pr-95-2023-07-21",
+    "source": "github",
+    "channel_or_repo": "infotact/audit-service",
+    "author": "priya",
+    "timestamp": "2023-07-21T15:40:00Z",
+    "text": "PR #95: Implement relational audit-log schema in PostgreSQL and remove experimental MongoDB connector.",
+    "url": "https://github.com/infotact/audit-service/pull/95"
+  },
+  {
+    "id": "slack-backend-2023-08-09-017",
+    "source": "slack",
+    "channel_or_repo": "#backend-eng",
+    "author": "sneha",
+    "timestamp": "2023-08-09T11:10:00Z",
+    "text": "Standard vector RAG failed timeline queries about our AWS to GCP migration; chunks returned out of order.",
+    "url": "https://mock-slack.local/archives/C04/p1691579400"
+  },
+  {
+    "id": "slack-arch-2023-08-15-018",
+    "source": "slack",
+    "channel_or_repo": "#architecture",
+    "author": "ananya",
+    "timestamp": "2023-08-15T14:40:00Z",
+    "text": "We decided to adopt Neo4j to build a temporal knowledge graph replacing plain vector search for engineering forensics.",
+    "url": "https://mock-slack.local/archives/C02/p1692110400"
+  },
+  {
+    "id": "jira-arch-318-2023-08-16",
+    "source": "jira",
+    "channel_or_repo": "ARCH-318",
+    "author": "ananya",
+    "timestamp": "2023-08-16T10:30:00Z",
+    "text": "ARCH-318: Adopt Neo4j as temporal knowledge graph store after vector RAG failed chronological engineering queries.",
+    "url": "https://mock-jira.local/browse/ARCH-318"
+  },
+  {
+    "id": "github-pr-103-2023-08-18",
+    "source": "github",
+    "channel_or_repo": "infotact/chronograph-core",
+    "author": "ananya",
+    "timestamp": "2023-08-18T12:00:00Z",
+    "text": "PR #103: Initialize Neo4j schema constraints and temporal edge indexes for person-technology decisions.",
+    "url": "https://github.com/infotact/chronograph-core/pull/103"
+  },
+  {
+    "id": "slack-sec-2023-09-04-019",
+    "source": "slack",
+    "channel_or_repo": "#security-ops",
+    "author": "priya",
+    "timestamp": "2023-09-04T09:35:00Z",
+    "text": "To prevent leaking private Slack threads to OpenAI APIs, we mandated using local Ollama with Llama 3 for extraction.",
+    "url": "https://mock-slack.local/archives/C03/p1693820100"
+  },
+  {
+    "id": "jira-sec-329-2023-09-05",
+    "source": "jira",
+    "channel_or_repo": "SEC-329",
+    "author": "priya",
+    "timestamp": "2023-09-05T15:00:00Z",
+    "text": "SEC-329: Require local Ollama with Llama 3 for Slack and Jira triple extraction to eliminate external LLM data leaks.",
+    "url": "https://mock-jira.local/browse/SEC-329"
+  },
+  {
+    "id": "github-pr-110-2023-09-09",
+    "source": "github",
+    "channel_or_repo": "infotact/chronograph-core",
+    "author": "priya",
+    "timestamp": "2023-09-09T10:25:00Z",
+    "text": "PR #110: Switch triple extraction client from OpenAI GPT-4o to local Ollama Llama 3 for internal Slack privacy.",
+    "url": "https://github.com/infotact/chronograph-core/pull/110"
+  },
+  {
+    "id": "jira-ai-340-2023-09-20",
+    "source": "jira",
+    "channel_or_repo": "AI-340",
+    "author": "rohan",
+    "timestamp": "2023-09-20T11:25:00Z",
+    "text": "AI-340: Implement LangChain text-to-Cypher temporal retriever ordering Neo4j subgraphs by timestamp.",
+    "url": "https://mock-jira.local/browse/AI-340"
+  },
+  {
+    "id": "github-pr-118-2023-09-22",
+    "source": "github",
+    "channel_or_repo": "infotact/chronograph-core",
+    "author": "rohan",
+    "timestamp": "2023-09-22T18:15:00Z",
+    "text": "PR #118: Add LangChain Cypher query generator that orders retrieved subgraphs chronologically by timestamp.",
+    "url": "https://github.com/infotact/chronograph-core/pull/118"
+  },
+  {
+    "id": "slack-backend-2023-10-11-020",
+    "source": "slack",
+    "channel_or_repo": "#backend-eng",
+    "author": "vikram",
+    "timestamp": "2023-10-11T16:25:00Z",
+    "text": "Airflow DAGs for Slack and GitHub ingestion are scheduled nightly so Neo4j stays synced with new architecture decisions.",
+    "url": "https://mock-slack.local/archives/C04/p1697041500"
+  },
+  {
+    "id": "jira-data-352-2023-10-12",
+    "source": "jira",
+    "channel_or_repo": "DATA-352",
+    "author": "vikram",
+    "timestamp": "2023-10-12T16:15:00Z",
+    "text": "DATA-352: Build nightly Apache Airflow DAG to clean Slack, GitHub, and Jira feeds before Neo4j ingestion.",
+    "url": "https://mock-jira.local/browse/DATA-352"
+  },
+  {
+    "id": "github-pr-124-2023-10-14",
+    "source": "github",
+    "channel_or_repo": "infotact/chronograph-pipelines",
+    "author": "vikram",
+    "timestamp": "2023-10-14T11:30:00Z",
+    "text": "PR #124: Add Apache Airflow nightly DAG to ingest Slack, GitHub, and Jira histories into Neo4j.",
+    "url": "https://github.com/infotact/chronograph-pipelines/pull/124"
+  },
+  {
+    "id": "jira-ai-365-2023-10-25",
+    "source": "jira",
+    "channel_or_repo": "AI-365",
+    "author": "sneha",
+    "timestamp": "2023-10-25T14:10:00Z",
+    "text": "AI-365: Connect FastAPI /api/query and /api/sources endpoints to surface exact citations per timeline claim.",
+    "url": "https://mock-jira.local/browse/AI-365"
+  },
+  {
+    "id": "github-pr-131-2023-10-27",
+    "source": "github",
+    "channel_or_repo": "infotact/chronograph-core",
+    "author": "sneha",
+    "timestamp": "2023-10-27T14:55:00Z",
+    "text": "PR #131: Expose FastAPI /api/query and /api/sources endpoints with full citation provenance.",
+    "url": "https://github.com/infotact/chronograph-core/pull/131"
+  },
+  {
+    "id": "slack-arch-2023-11-02-021",
+    "source": "slack",
+    "channel_or_repo": "#architecture",
+    "author": "sneha",
+    "timestamp": "2023-11-02T10:05:00Z",
+    "text": "Next.js with Tailwind CSS and React Flow was selected for the ChronoGraph forensic dashboard.",
+    "url": "https://mock-slack.local/archives/C02/p1698919500"
+  },
+  {
+    "id": "jira-ui-374-2023-11-04",
+    "source": "jira",
+    "channel_or_repo": "UI-374",
+    "author": "sneha",
+    "timestamp": "2023-11-04T10:55:00Z",
+    "text": "UI-374: Ship Next.js, Tailwind CSS, and React Flow forensic dashboard with interactive citation highlighting.",
+    "url": "https://mock-jira.local/browse/UI-374"
+  },
+  {
+    "id": "github-pr-138-2023-11-06",
+    "source": "github",
+    "channel_or_repo": "infotact/chronograph-ui",
+    "author": "sneha",
+    "timestamp": "2023-11-06T16:40:00Z",
+    "text": "PR #138: Build ChronoGraph forensic UI in Next.js, Tailwind CSS, and React Flow with clickable citation cards.",
+    "url": "https://github.com/infotact/chronograph-ui/pull/138"
+  }
+]
