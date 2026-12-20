@@ -55,11 +55,11 @@ function AssistantFrame({
   return (
     <article
       aria-label="ChronoGraph assistant message"
-      className="flex items-start gap-3"
+      className="flex items-start gap-2.5 sm:gap-3"
     >
       <div
         aria-hidden="true"
-        className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-accent shadow-2xs"
+        className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-elevated text-accent shadow-2xs"
       >
         <BrandLogo className="h-4 w-4" />
       </div>
@@ -80,7 +80,7 @@ function AssistantFrame({
             <time
               dateTime={isoTimestamp}
               title={isoTimestamp ?? metaLabel}
-              className="font-mono text-[11px]"
+              className="font-mono text-[11px] tabular-nums"
             >
               {metaLabel}
             </time>
@@ -88,7 +88,7 @@ function AssistantFrame({
           {action}
         </div>
 
-        <div className="space-y-4 rounded-2xl rounded-tl-xs border border-border bg-surface p-4 text-sm leading-relaxed text-foreground shadow-2xs sm:p-5">
+        <div className="space-y-4 rounded-2xl rounded-tl-xs border border-border bg-surface-elevated p-4 text-sm leading-relaxed text-foreground shadow-2xs sm:p-5">
           {children}
         </div>
       </div>
@@ -123,14 +123,14 @@ export function AssistantMessage({
           type="button"
           onClick={() => copyText(formatMessageForClipboard(message))}
           aria-label="Copy assistant response"
-          className="cursor-pointer rounded-md border border-transparent px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:border-border hover:bg-surface-muted hover:text-foreground"
+          className="cursor-pointer rounded-md border border-transparent px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:border-border hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           {copied ? "Copied" : "Copy"}
         </button>
       }
     >
       {message.timeline && message.timeline.length > 0 && (
-        <ol className="space-y-2.5 border-l-2 border-accent/30 pl-3.5">
+        <ol className="space-y-3 border-l-2 border-accent/30 pl-3.5">
           {message.timeline.map((item) => {
             const linkedCitation = item.citationId
               ? citationMap.get(item.citationId)
@@ -139,20 +139,22 @@ export function AssistantMessage({
             return (
               <li key={`${item.date}-${item.summary}`} className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded bg-accent-soft px-2 py-0.5 font-mono text-xs font-semibold text-accent">
+                  <span className="rounded bg-accent-soft px-2 py-0.5 font-mono text-xs font-semibold tabular-nums text-accent">
                     {item.date}
                   </span>
                   {linkedCitation && (
                     <button
                       type="button"
                       onClick={() => onSelectCitation(linkedCitation)}
-                      className={`cursor-pointer rounded-full border px-2 py-0.5 text-[11px] font-medium transition-opacity hover:opacity-85 ${SOURCE_BADGE_META[linkedCitation.source].badgeClass}`}
+                      className={`cursor-pointer rounded-full border px-2 py-0.5 text-[11px] font-medium transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${SOURCE_BADGE_META[linkedCitation.source].badgeClass}`}
                     >
                       {linkedCitation.label}
                     </button>
                   )}
                 </div>
-                <p className="text-sm text-foreground">{item.summary}</p>
+                <p className="text-sm leading-6 text-foreground">
+                  {item.summary}
+                </p>
               </li>
             );
           })}
@@ -194,7 +196,7 @@ export function AssistantMessage({
                   key={citation.id}
                   type="button"
                   onClick={() => onSelectCitation(citation)}
-                  className={`cursor-pointer rounded-full border px-2.5 py-1 text-xs font-medium transition-all ${meta.badgeClass} ${
+                  className={`cursor-pointer rounded-full border px-2.5 py-1 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${meta.badgeClass} ${
                     isSelected
                       ? "ring-2 ring-accent ring-offset-1 ring-offset-surface"
                       : "hover:opacity-85"
@@ -223,7 +225,7 @@ export function AssistantMessage({
                   key={question}
                   type="button"
                   onClick={() => onFollowUp(question)}
-                  className="cursor-pointer rounded-lg border border-border bg-surface-muted/60 px-2.5 py-1.5 text-left text-xs font-medium text-foreground transition-colors hover:border-accent/60 hover:bg-surface-muted hover:text-accent"
+                  className="cursor-pointer rounded-lg border border-border bg-surface-muted/60 px-2.5 py-1.5 text-left text-xs font-medium text-foreground transition-colors hover:border-accent/60 hover:bg-surface-muted hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   {question}
                 </button>
@@ -236,22 +238,43 @@ export function AssistantMessage({
 }
 
 /**
- * Displays an inline thinking indicator while ChronoGraph prepares a response.
+ * Displays an inline loading indicator while ChronoGraph prepares a response.
  */
 export function AssistantTypingBubble() {
   return (
-    <AssistantFrame metaLabel="Searching graph...">
+    <AssistantFrame metaLabel="Generating...">
       <div
         role="status"
         aria-live="polite"
-        className="flex items-center gap-2.5 text-sm text-muted-foreground"
+        className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground"
       >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          className="h-4 w-4 shrink-0 animate-spin text-accent"
+        >
+          <circle
+            cx="12"
+            cy="12"
+            r="9"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            className="opacity-25"
+          />
+          <path
+            fill="currentColor"
+            d="M12 3a9 9 0 0 1 9 9h-2.5A6.5 6.5 0 0 0 12 5.5V3Z"
+          />
+        </svg>
+
+        <span>Querying temporal graph &amp; citations...</span>
+
         <span className="flex items-center gap-1" aria-hidden="true">
           <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-accent [animation-delay:-0.2s]" />
           <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-accent [animation-delay:-0.1s]" />
           <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-accent" />
         </span>
-        <span>Querying temporal graph &amp; citations...</span>
       </div>
     </AssistantFrame>
   );

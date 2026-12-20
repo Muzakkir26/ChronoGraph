@@ -86,6 +86,12 @@ export interface ChatMessage {
   isMock?: boolean;
 }
 
+export interface ChatErrorState {
+  threadId: string | null;
+  message: string;
+  failedQuestion: string;
+}
+
 export interface ConversationThread {
   id: string;
   title: string;

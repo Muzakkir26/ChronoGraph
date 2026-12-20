@@ -10,6 +10,7 @@ import {
   INITIAL_CONVERSATION_THREADS,
 } from "@/data/sampleConversation";
 import type {
+  ChatErrorState,
   ChatMessage,
   Citation,
   ConversationThread,
@@ -21,7 +22,18 @@ import { SourcesView } from "./SourcesView";
 
 type MobilePane = "chat" | "context";
 
-const RESPONSE_DELAY_MS = 450;
+export type ResponseGenerator = (
+  question: string,
+  previousMessages: ChatMessage[],
+) => ChatMessage | Promise<ChatMessage>;
+
+interface ChronoWorkspaceProps {
+  initialThreads?: ConversationThread[];
+  responseDelayMs?: number;
+  onGenerateResponse?: ResponseGenerator;
+}
+
+const DEFAULT_RESPONSE_DELAY_MS = 450;
 
 function buildTimestampMeta(): { display: string; iso: string } {
   const now = new Date();
@@ -43,15 +55,17 @@ function buildThreadTitle(question: string): string {
 /**
  * Coordinates sidebar navigation, conversation history, active chat messages, and graph context.
  */
-export function ChronoWorkspace() {
-  const [threads, setThreads] = useState<ConversationThread[]>(
-    INITIAL_CONVERSATION_THREADS,
-  );
+export function ChronoWorkspace({
+  initialThreads = INITIAL_CONVERSATION_THREADS,
+  responseDelayMs = DEFAULT_RESPONSE_DELAY_MS,
+  onGenerateResponse,
+}: ChronoWorkspaceProps = {}) {
+  const [threads, setThreads] = useState<ConversationThread[]>(initialThreads);
   const [activeThreadId, setActiveThreadId] = useState<string | null>(
-    INITIAL_CONVERSATION_THREADS[0]?.id ?? null,
+    initialThreads[0]?.id ?? null,
   );
   const [selectedCitation, setSelectedCitation] = useState<Citation | null>(
-    getFirstCitation(INITIAL_CONVERSATION_THREADS[0]?.messages ?? []),
+    getFirstCitation(initialThreads[0]?.messages ?? []),
   );
   const [activeSection, setActiveSection] = useState<NavSectionId>("chat");
   const [mobilePane, setMobilePane] = useState<MobilePane>("chat");
@@ -60,10 +74,12 @@ export function ChronoWorkspace() {
   const [respondingThreadId, setRespondingThreadId] = useState<string | null>(
     null,
   );
+  const [chatError, setChatError] = useState<ChatErrorState | null>(null);
   const [inputFocusKey, setInputFocusKey] = useState(0);
 
   const activeThreadIdRef = useRef(activeThreadId);
   const pendingTimersRef = useRef<Map<string, number>>(new Map());
+  const requestSeqRef = useRef<Map<string, number>>(new Map());
 
   useEffect(() => {
     activeThreadIdRef.current = activeThreadId;
@@ -71,11 +87,13 @@ export function ChronoWorkspace() {
 
   useEffect(() => {
     const timers = pendingTimersRef.current;
+    const sequences = requestSeqRef.current;
     return () => {
       for (const timer of timers.values()) {
         window.clearTimeout(timer);
       }
       timers.clear();
+      sequences.clear();
     };
   }, []);
 
@@ -85,6 +103,8 @@ export function ChronoWorkspace() {
   const activeThreadCitations = collectThreadCitations(activeMessages);
   const isActiveThreadResponding =
     activeThreadId !== null && respondingThreadId === activeThreadId;
+  const activeThreadError =
+    chatError && chatError.threadId === activeThreadId ? chatError : null;
 
   function clearThreadTimer(threadId: string) {
     const existing = pendingTimersRef.current.get(threadId);
@@ -107,6 +127,7 @@ export function ChronoWorkspace() {
   function handleNewChat() {
     setActiveThreadId(null);
     setSelectedCitation(null);
+    setChatError(null);
     setActiveSection("chat");
     setMobilePane("chat");
     setInputFocusKey((prev) => prev + 1);
@@ -123,7 +144,9 @@ export function ChronoWorkspace() {
 
   function handleDeleteThread(threadId: string) {
     clearThreadTimer(threadId);
+    requestSeqRef.current.delete(threadId);
     setRespondingThreadId((prev) => (prev === threadId ? null : prev));
+    setChatError((prev) => (prev?.threadId === threadId ? null : prev));
 
     const remaining = threads.filter((thread) => thread.id !== threadId);
     setThreads(remaining);
@@ -147,27 +170,37 @@ export function ChronoWorkspace() {
     }
     setActiveThreadId(defaultSample.id);
     setSelectedCitation(getFirstCitation(defaultSample.messages));
+    setChatError(null);
     setActiveSection("chat");
     setMobilePane("chat");
   }
 
-  function scheduleAssistantReply(
+  async function resolveAssistantReply(
     targetThreadId: string,
     question: string,
     priorMessages: ChatMessage[],
+    seq: number,
   ) {
-    clearThreadTimer(targetThreadId);
-    setRespondingThreadId(targetThreadId);
+    try {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        throw new Error(
+          "You appear to be offline. Reconnect and retry your question.",
+        );
+      }
 
-    const timer = window.setTimeout(() => {
-      pendingTimersRef.current.delete(targetThreadId);
       const stamp = buildTimestampMeta();
-      const reply = buildMockAssistantResponse(
-        question,
-        stamp.display,
-        priorMessages,
-        stamp.iso,
-      );
+      const reply = onGenerateResponse
+        ? await onGenerateResponse(question, priorMessages)
+        : buildMockAssistantResponse(
+            question,
+            stamp.display,
+            priorMessages,
+            stamp.iso,
+          );
+
+      if (requestSeqRef.current.get(targetThreadId) !== seq) {
+        return;
+      }
 
       setThreads((prev) =>
         prev.map((thread) =>
@@ -189,7 +222,41 @@ export function ChronoWorkspace() {
       ) {
         setSelectedCitation(reply.citations[0]);
       }
-    }, RESPONSE_DELAY_MS);
+    } catch (err) {
+      if (requestSeqRef.current.get(targetThreadId) !== seq) {
+        return;
+      }
+
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : "Something went wrong while querying ChronoGraph.";
+
+      setRespondingThreadId((prev) => (prev === targetThreadId ? null : prev));
+      setChatError({
+        threadId: targetThreadId,
+        message,
+        failedQuestion: question,
+      });
+    }
+  }
+
+  function scheduleAssistantReply(
+    targetThreadId: string,
+    question: string,
+    priorMessages: ChatMessage[],
+  ) {
+    clearThreadTimer(targetThreadId);
+    const nextSeq = (requestSeqRef.current.get(targetThreadId) ?? 0) + 1;
+    requestSeqRef.current.set(targetThreadId, nextSeq);
+
+    setChatError((prev) => (prev?.threadId === targetThreadId ? null : prev));
+    setRespondingThreadId(targetThreadId);
+
+    const timer = window.setTimeout(() => {
+      pendingTimersRef.current.delete(targetThreadId);
+      void resolveAssistantReply(targetThreadId, question, priorMessages, nextSeq);
+    }, responseDelayMs);
 
     pendingTimersRef.current.set(targetThreadId, timer);
   }
@@ -254,6 +321,18 @@ export function ChronoWorkspace() {
     scheduleAssistantReply(targetThreadId, question, updatedMessages);
   }
 
+  function handleRetryError() {
+    if (!activeThreadError || !activeThreadId) return;
+    const thread = threads.find((item) => item.id === activeThreadId);
+    if (!thread) return;
+
+    scheduleAssistantReply(
+      activeThreadId,
+      activeThreadError.failedQuestion,
+      thread.messages,
+    );
+  }
+
   function handleSubmitQuestion(rawQuestion: string) {
     dispatchQuestion(rawQuestion);
   }
@@ -266,7 +345,7 @@ export function ChronoWorkspace() {
   }
 
   return (
-    <div className="flex min-h-dvh w-full bg-background text-foreground lg:h-dvh lg:overflow-hidden">
+    <div className="flex h-dvh w-full overflow-hidden bg-background text-foreground">
       <Sidebar
         activeSection={activeSection}
         onSelectSection={(section) => {
@@ -286,28 +365,29 @@ export function ChronoWorkspace() {
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <AppHeader
           activeSection={activeSection}
           activeThreadTitle={activeThread?.title ?? "New Timeline Chat"}
+          isMobileSidebarOpen={isMobileSidebarOpen}
           onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)}
           onNewChat={handleNewChat}
         />
 
-        <main className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-5">
+        <main className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col gap-3 px-3 py-3 sm:gap-4 sm:px-6 sm:py-5">
           {activeSection === "chat" && (
             <>
               <div
                 role="tablist"
                 aria-label="Workspace view"
-                className="grid grid-cols-2 gap-1 rounded-xl border border-border bg-surface p-1 lg:hidden"
+                className="grid shrink-0 grid-cols-2 gap-1 rounded-xl border border-border bg-surface p-1 lg:hidden"
               >
                 <button
                   type="button"
                   role="tab"
                   aria-selected={mobilePane === "chat"}
                   onClick={() => setMobilePane("chat")}
-                  className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                     mobilePane === "chat"
                       ? "bg-accent text-accent-foreground"
                       : "text-muted-foreground hover:text-foreground"
@@ -320,7 +400,7 @@ export function ChronoWorkspace() {
                   role="tab"
                   aria-selected={mobilePane === "context"}
                   onClick={() => setMobilePane("context")}
-                  className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                     mobilePane === "context"
                       ? "bg-accent text-accent-foreground"
                       : "text-muted-foreground hover:text-foreground"
@@ -338,12 +418,15 @@ export function ChronoWorkspace() {
                     threadTitle={activeThread?.title ?? "New Timeline Chat"}
                     messages={activeMessages}
                     isResponding={isActiveThreadResponding}
+                    error={activeThreadError}
                     inputFocusKey={inputFocusKey}
                     selectedCitationId={selectedCitation?.id ?? null}
                     onSelectCitation={handleSelectCitation}
                     onSubmitQuestion={handleSubmitQuestion}
                     onNewChat={handleNewChat}
                     onLoadSampleThread={handleLoadSampleThread}
+                    onRetryError={handleRetryError}
+                    onDismissError={() => setChatError(null)}
                   />
                 </div>
                 <div

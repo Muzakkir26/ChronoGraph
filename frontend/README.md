@@ -8,9 +8,10 @@ Next.js (App Router) + React + TypeScript + Tailwind CSS v4 interface for Chrono
 frontend/
 ├── public/                        # Static assets
 ├── src/
+│   ├── __tests__/                 # Vitest + Testing Library component & workspace tests
 │   ├── app/
 │   │   ├── favicon.ico
-│   │   ├── layout.tsx             # Root entry layout (Geist fonts, metadata, global styles)
+│   │   ├── layout.tsx             # Root entry layout (Geist fonts, metadata, viewport, styles)
 │   │   └── page.tsx               # Main chat page (`/`)
 │   ├── components/
 │   │   ├── chat/                  # ChatInterface, ChatMessageList, UserMessage, AssistantMessage, ChatInput, useCopyFeedback
@@ -23,8 +24,10 @@ frontend/
 │   │   ├── samplePrompts.ts       # Starter queries, graph schema metadata, and source channels
 │   │   └── types.ts               # TypeScript contracts aligned with graph/models.py
 │   └── styles/
-│       └── globals.css            # Tailwind CSS v4 (`@import "tailwindcss"`) + theme tokens
+│       └── globals.css            # Tailwind CSS v4 (`@import "tailwindcss"`) + semantic theme tokens
 ├── next.config.ts                 # Next.js + @tailwindcss/turbopack configuration
+├── vitest.config.ts               # Vitest configuration
+├── vitest.setup.ts                # Testing Library & DOM test setup
 └── package.json
 ```
 
@@ -34,6 +37,7 @@ Run from `ChronoGraph/frontend/`:
 
 ```bash
 npm run dev     # Start Next.js dev server on http://localhost:3000
+npm test        # Run frontend component tests with Vitest
 npm run build   # Production build & TypeScript/Tailwind verification
 npm run lint    # Run ESLint
 ```

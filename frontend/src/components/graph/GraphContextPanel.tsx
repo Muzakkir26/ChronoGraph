@@ -27,12 +27,12 @@ export function GraphContextPanel({
   return (
     <aside
       aria-label="Knowledge Graph and Source Evidence"
-      className="chat-scrollbar flex flex-1 flex-col justify-between gap-5 overflow-y-auto rounded-2xl border border-border bg-surface p-5 shadow-sm"
+      className="chat-scrollbar flex min-h-0 flex-1 flex-col justify-between gap-5 overflow-y-auto rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-5"
     >
       <div className="space-y-5">
-        <div className="flex items-start justify-between gap-3 border-b border-border pb-4">
-          <div>
-            <h2 className="text-base font-semibold text-foreground">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-base font-semibold tracking-tight text-foreground">
               Graph &amp; Source Context
             </h2>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">
@@ -45,7 +45,7 @@ export function GraphContextPanel({
               <button
                 type="button"
                 onClick={onBackToChat}
-                className="cursor-pointer rounded-lg border border-border bg-surface-muted px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-accent/50"
+                className="cursor-pointer rounded-lg border border-border bg-surface-muted px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 Back to Chat
               </button>
@@ -64,24 +64,24 @@ export function GraphContextPanel({
             <div className="space-y-2.5 rounded-xl border border-border bg-surface-muted/45 p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span
-                  className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${sourceMeta.badgeClass}`}
+                  className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${sourceMeta.badgeClass}`}
                 >
                   {selectedCitation.label}
                 </span>
-                <span className="font-mono text-[11px] text-muted-foreground">
+                <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
                   {selectedCitation.timestamp}
                 </span>
               </div>
               <p className="text-sm leading-relaxed text-foreground">
                 &ldquo;{selectedCitation.excerpt}&rdquo;
               </p>
-              <div className="flex items-center justify-between border-t border-border/70 pt-2 text-xs text-muted-foreground">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-2 text-xs text-muted-foreground">
                 <span>Author: {selectedCitation.author}</span>
                 <span className="font-mono">{selectedCitation.channelOrRepo}</span>
               </div>
             </div>
           ) : (
-            <div className="rounded-xl border border-dashed border-border bg-surface-muted/25 p-4 text-xs text-muted-foreground">
+            <div className="rounded-xl border border-dashed border-border bg-surface-muted/25 p-4 text-xs leading-5 text-muted-foreground">
               Click any citation pill in the conversation to view the original
               Slack, Jira, or GitHub message.
             </div>
@@ -103,7 +103,7 @@ export function GraphContextPanel({
                     key={citation.id}
                     type="button"
                     onClick={() => onSelectCitation(citation)}
-                    className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-all ${badge} ${
+                    className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${badge} ${
                       isSelected
                         ? "ring-2 ring-accent ring-offset-1 ring-offset-surface"
                         : "hover:opacity-85"
@@ -117,11 +117,7 @@ export function GraphContextPanel({
           </div>
         )}
 
-        <div
-          className={
-            expanded ? "grid gap-5 md:grid-cols-2" : "space-y-5"
-          }
-        >
+        <div className={expanded ? "grid gap-5 md:grid-cols-2" : "space-y-5"}>
           <div className="space-y-2.5">
             <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
               Graph Entity Model

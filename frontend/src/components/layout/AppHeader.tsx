@@ -4,6 +4,7 @@ import { BrandLogo } from "./BrandLogo";
 interface AppHeaderProps {
   activeSection: NavSectionId;
   activeThreadTitle: string;
+  isMobileSidebarOpen?: boolean;
   onOpenMobileSidebar: () => void;
   onNewChat: () => void;
 }
@@ -20,18 +21,21 @@ const SECTION_LABELS: Record<NavSectionId, string> = {
 export function AppHeader({
   activeSection,
   activeThreadTitle,
+  isMobileSidebarOpen = false,
   onOpenMobileSidebar,
   onNewChat,
 }: AppHeaderProps) {
   return (
     <header className="shrink-0 border-b border-border bg-surface/95 backdrop-blur">
-      <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <div className="flex min-w-0 items-center gap-3">
+      <div className="flex items-center justify-between gap-3 px-4 py-2.5 sm:px-6 sm:py-3">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={onOpenMobileSidebar}
             aria-label="Open navigation sidebar"
-            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-border bg-surface-muted/70 text-foreground transition-colors hover:border-accent/50 lg:hidden"
+            aria-expanded={isMobileSidebarOpen}
+            aria-controls="primary-sidebar"
+            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-border bg-surface-muted/70 text-foreground transition-colors hover:border-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent lg:hidden"
           >
             <svg
               aria-hidden="true"
@@ -60,7 +64,7 @@ export function AppHeader({
               <h1 className="text-base font-semibold tracking-tight text-foreground lg:hidden">
                 ChronoGraph
               </h1>
-              <span className="hidden text-sm font-semibold text-foreground lg:inline">
+              <span className="hidden text-sm font-semibold tracking-tight text-foreground lg:inline">
                 {SECTION_LABELS[activeSection]}
               </span>
               {activeSection === "chat" && (
@@ -80,14 +84,14 @@ export function AppHeader({
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2.5">
-          <span className="hidden text-xs text-muted-foreground sm:inline">
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="hidden text-xs text-muted-foreground md:inline">
             Slack · GitHub · Jira
           </span>
           <button
             type="button"
             onClick={onNewChat}
-            className="cursor-pointer rounded-lg border border-border bg-surface-muted px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-accent/50 lg:hidden"
+            className="cursor-pointer rounded-lg border border-border bg-surface-muted px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent lg:hidden"
           >
             New Chat
           </button>

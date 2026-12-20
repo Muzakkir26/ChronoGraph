@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import type { ConversationThread, NavSectionId } from "@/data/types";
 import { BrandLogo } from "./BrandLogo";
 
@@ -104,6 +104,19 @@ export function Sidebar({
   isMobileOpen,
   onCloseMobile,
 }: SidebarProps) {
+  useEffect(() => {
+    if (!isMobileOpen) return;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        onCloseMobile();
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isMobileOpen, onCloseMobile]);
+
   function handleNavClick(section: NavSectionId) {
     onSelectSection(section);
     onCloseMobile();
@@ -125,14 +138,17 @@ export function Sidebar({
         <div
           aria-hidden="true"
           onClick={onCloseMobile}
-          className="fixed inset-0 z-30 bg-slate-950/45 backdrop-blur-[1px] lg:hidden"
+          className="fixed inset-0 z-30 bg-slate-950/50 backdrop-blur-[2px] lg:hidden"
         />
       )}
 
       <aside
+        id="primary-sidebar"
         aria-label="Primary Sidebar"
         className={`fixed inset-y-0 left-0 z-40 flex flex-col border-r border-border bg-surface transition-all duration-200 lg:static lg:z-auto ${
-          isMobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+          isMobileOpen
+            ? "translate-x-0 shadow-xl lg:shadow-none"
+            : "-translate-x-full lg:translate-x-0"
         } ${isCollapsed ? "w-72 lg:w-[74px]" : "w-72"}`}
       >
         <div
@@ -164,7 +180,7 @@ export function Sidebar({
               onClick={onToggleCollapse}
               title="Expand sidebar"
               aria-label="Expand sidebar"
-              className="hidden h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-accent text-accent-foreground shadow-sm transition-opacity hover:opacity-90 lg:flex"
+              className="hidden h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-accent text-accent-foreground shadow-sm transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface lg:flex"
             >
               <BrandLogo />
             </button>
@@ -176,7 +192,7 @@ export function Sidebar({
               onClick={onToggleCollapse}
               title="Collapse sidebar"
               aria-label="Collapse sidebar"
-              className="hidden h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface-muted/60 text-muted-foreground transition-colors hover:text-foreground lg:flex"
+              className="hidden h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface-muted/60 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent lg:flex"
             >
               <svg
                 aria-hidden="true"
@@ -199,7 +215,7 @@ export function Sidebar({
             type="button"
             onClick={onCloseMobile}
             aria-label="Close navigation menu"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface-muted/60 text-muted-foreground transition-colors hover:text-foreground lg:hidden"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface-muted/60 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent lg:hidden"
           >
             <svg
               aria-hidden="true"
@@ -224,7 +240,7 @@ export function Sidebar({
             onClick={handleNewChatClick}
             title="New Chat"
             aria-label="Start a new chat"
-            className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-accent px-3 py-2.5 text-xs font-semibold text-accent-foreground shadow-sm transition-opacity hover:opacity-90 ${
+            className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-accent px-3 py-2.5 text-xs font-semibold text-accent-foreground shadow-sm transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
               isCollapsed ? "lg:px-0" : ""
             }`}
           >
@@ -263,8 +279,9 @@ export function Sidebar({
                     type="button"
                     onClick={() => handleNavClick(item.id)}
                     title={item.label}
+                    aria-label={item.label}
                     aria-current={isActive ? "page" : undefined}
-                    className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left transition-colors ${
+                    className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                       isCollapsed ? "lg:justify-center lg:px-0" : ""
                     } ${
                       isActive
@@ -301,7 +318,7 @@ export function Sidebar({
             <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
               Conversation History
             </p>
-            <span className="rounded-full bg-surface-muted px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
+            <span className="rounded-full bg-surface-muted px-2 py-0.5 font-mono text-[10px] tabular-nums text-muted-foreground">
               {threads.length}
             </span>
           </div>
@@ -323,7 +340,7 @@ export function Sidebar({
                       type="button"
                       onClick={() => handleThreadClick(thread.id)}
                       aria-current={isSelected ? "true" : undefined}
-                      className={`w-full cursor-pointer rounded-xl border px-3 py-2.5 pr-8 text-left transition-colors ${
+                      className={`w-full cursor-pointer rounded-xl border px-3 py-2.5 pr-9 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                         isSelected
                           ? "border-accent/40 bg-surface-muted text-foreground"
                           : "border-transparent text-muted-foreground hover:border-border hover:bg-surface-muted/50 hover:text-foreground"
@@ -336,7 +353,7 @@ export function Sidebar({
                         <span className="truncate font-medium text-accent">
                           {thread.topic}
                         </span>
-                        <span className="shrink-0 font-mono">
+                        <span className="shrink-0 font-mono tabular-nums">
                           {thread.updatedAt}
                         </span>
                       </div>
@@ -350,7 +367,7 @@ export function Sidebar({
                       }}
                       title={`Remove ${thread.title}`}
                       aria-label={`Remove ${thread.title}`}
-                      className="absolute top-2 right-2 flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:bg-background hover:text-foreground focus:opacity-100 group-hover:opacity-100"
+                      className="absolute top-2 right-2 flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground opacity-75 transition-opacity hover:bg-background hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent lg:opacity-0 lg:group-hover:opacity-100"
                     >
                       <svg
                         aria-hidden="true"
@@ -381,7 +398,7 @@ export function Sidebar({
               onClick={onToggleCollapse}
               title="Expand sidebar"
               aria-label="Expand sidebar"
-              className="hidden h-9 w-full cursor-pointer items-center justify-center rounded-xl border border-border bg-surface-muted/60 text-muted-foreground transition-colors hover:text-foreground lg:flex"
+              className="hidden h-9 w-full cursor-pointer items-center justify-center rounded-xl border border-border bg-surface-muted/60 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent lg:flex"
             >
               <svg
                 aria-hidden="true"
@@ -402,7 +419,7 @@ export function Sidebar({
             <div className="rounded-xl border border-border bg-surface-muted/40 px-3 py-2.5">
               <div className="flex items-center justify-between text-[11px] font-medium text-foreground">
                 <span>Engineering History</span>
-                <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                <span className="inline-flex items-center gap-1 text-success">
                   <span className="h-1.5 w-1.5 rounded-full bg-current" />
                   Ready
                 </span>
