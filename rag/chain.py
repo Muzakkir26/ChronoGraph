@@ -1,5 +1,14 @@
 """The temporal QA chain: question -> Cypher -> rows -> timeline -> cited answer.
 
+Retrieval tries, in order:
+
+1. ``generated``: the LLM writes Cypher from the question.
+2. ``repaired``: if the guard rejects that query for a schema mistake, or Neo4j
+   refuses it, the LLM gets the query and the error and writes it again
+   (``max_repairs`` times). Unsafe queries (writes, procedures) are never repaired.
+3. ``fallback``: if nothing was found, a keyword query built in code
+   (rag/fallback.py) looks up the people and technologies the question names.
+
 `ChatSession` adds memory on top, so follow-up questions are rewritten into
 standalone ones before Cypher is generated.
 """
@@ -13,16 +22,35 @@ from typing import Optional
 from langchain_core.language_models import BaseChatModel
 from langchain_core.output_parsers import StrOutputParser
 
-from rag.cypher_guard import CypherValidationError, validate_cypher
-from rag.graph_client import GraphReader
+from rag.citations import AnswerSegment, CitedSource, cited_sources, clean_answer, segment_answer
+from rag.cypher_guard import CypherValidationError, UnsafeCypherError, clean_cypher, validate_cypher
+from rag.fallback import fallback_cypher
+from rag.graph_client import GraphReader, QueryError
 from rag.memory import ConversationMemory, looks_like_follow_up
-from rag.prompts import answer_prompt, condense_prompt, cypher_prompt
+from rag.prompts import answer_prompt, condense_prompt, cypher_prompt, repair_prompt
 from rag.schema import schema_text
 from rag.timeline import TimelineFact, build_timeline, format_timeline
 
 _CITATION = re.compile(r"\[([A-Za-z0-9._-]+)\]")
 
 NO_FACTS_ANSWER = "I could not find anything in the engineering history that answers this question."
+
+
+@dataclass(frozen=True)
+class RetrievalAttempt:
+    strategy: str  # "generated", "repaired" or "fallback"
+    cypher: Optional[str]
+    rows: int = 0
+    error: Optional[str] = None
+
+
+@dataclass
+class Retrieval:
+    cypher: Optional[str]
+    facts: list[TimelineFact]
+    strategy: Optional[str]
+    attempts: list[RetrievalAttempt]
+    error: Optional[str] = None
 
 
 @dataclass
@@ -34,6 +62,10 @@ class QAResult:
     citations: list[str] = field(default_factory=list)
     error: Optional[str] = None
     standalone_question: Optional[str] = None
+    retrieval: Optional[str] = None  # strategy that found the facts
+    attempts: list[RetrievalAttempt] = field(default_factory=list)
+    segments: list[AnswerSegment] = field(default_factory=list)
+    sources: list[CitedSource] = field(default_factory=list)
 
 
 def extract_citations(answer: str, facts: list[TimelineFact]) -> list[str]:
@@ -47,10 +79,22 @@ def extract_citations(answer: str, facts: list[TimelineFact]) -> list[str]:
 
 
 class TemporalQAChain:
-    def __init__(self, llm: BaseChatModel, graph: GraphReader, max_rows: int = 50) -> None:
+    def __init__(
+        self,
+        llm: BaseChatModel,
+        graph: GraphReader,
+        max_rows: int = 50,
+        max_repairs: int = 1,
+        use_fallback: bool = True,
+    ) -> None:
+        if max_repairs < 0:
+            raise ValueError("max_repairs must be 0 or more")
         self.graph = graph
         self.max_rows = max_rows
+        self.max_repairs = max_repairs
+        self.use_fallback = use_fallback
         self._cypher_chain = cypher_prompt() | llm | StrOutputParser()
+        self._repair_chain = repair_prompt() | llm | StrOutputParser()
         self._answer_chain = answer_prompt() | llm | StrOutputParser()
         self._condense_chain = condense_prompt() | llm | StrOutputParser()
 
@@ -74,20 +118,101 @@ class TemporalQAChain:
         )
         return validate_cypher(raw, max_rows=self.max_rows)
 
-    def ask(self, question: str) -> QAResult:
+    def _repair(self, question: str, query: str, error: str) -> str:
+        return self._repair_chain.invoke(
+            {
+                "question": question,
+                "schema": schema_text(),
+                "max_rows": self.max_rows,
+                "query": query,
+                "error": error,
+            }
+        )
+
+    def retrieve(self, question: str) -> Retrieval:
+        """Find dated facts for the question: generated, then repaired, then fallback Cypher."""
+        attempts: list[RetrievalAttempt] = []
+        cypher: Optional[str] = None
+        error: Optional[str] = None
+
+        raw = self._cypher_chain.invoke(
+            {"question": question, "schema": schema_text(), "max_rows": self.max_rows}
+        )
+        for attempt in range(self.max_repairs + 1):
+            strategy = "generated" if attempt == 0 else "repaired"
+            if attempt:
+                raw = self._repair(question, clean_cypher(raw), error or "")
+            try:
+                query = validate_cypher(raw, max_rows=self.max_rows)
+            except UnsafeCypherError as exc:
+                # Never repaired or replaced: the question may be asking for a write.
+                error = f"Rejected query: {exc}"
+                attempts.append(RetrievalAttempt(strategy, None, error=error))
+                return Retrieval(None, [], None, attempts, error)
+            except CypherValidationError as exc:
+                error = f"Rejected query: {exc}"
+                attempts.append(RetrievalAttempt(strategy, None, error=error))
+                continue
+
+            try:
+                rows = self.graph.run(query)
+            except QueryError as exc:
+                error = f"Query failed: {exc}"
+                attempts.append(RetrievalAttempt(strategy, query, error=error))
+                continue
+
+            cypher, error = query, None
+            facts = build_timeline(rows)
+            attempts.append(RetrievalAttempt(strategy, query, rows=len(facts)))
+            if facts:
+                return Retrieval(query, facts, strategy, attempts)
+            break  # a valid query that finds nothing is not repaired; try the fallback
+
+        if self.use_fallback:
+            found = self._fallback(question, attempts)
+            if found is not None:
+                return found
+        return Retrieval(cypher, [], None, attempts, error)
+
+    def _fallback(self, question: str, attempts: list[RetrievalAttempt]) -> Optional[Retrieval]:
+        raw = fallback_cypher(question, self.max_rows)
+        if raw is None:
+            return None
         try:
-            cypher = self.generate_cypher(question)
-        except CypherValidationError as exc:
-            return QAResult(question, None, NO_FACTS_ANSWER, error=f"Rejected query: {exc}")
-
-        facts = build_timeline(self.graph.run(cypher))
+            query = validate_cypher(raw, max_rows=self.max_rows)
+            facts = build_timeline(self.graph.run(query))
+        except (CypherValidationError, QueryError) as exc:
+            attempts.append(RetrievalAttempt("fallback", None, error=str(exc)))
+            return None
+        attempts.append(RetrievalAttempt("fallback", query, rows=len(facts)))
         if not facts:
-            return QAResult(question, cypher, NO_FACTS_ANSWER)
+            return None
+        return Retrieval(query, facts, "fallback", attempts)
 
-        answer = self._answer_chain.invoke(
+    def ask(self, question: str) -> QAResult:
+        found = self.retrieve(question)
+        if not found.facts:
+            return QAResult(
+                question, found.cypher, NO_FACTS_ANSWER, error=found.error, attempts=found.attempts
+            )
+
+        facts = found.facts
+        raw_answer = self._answer_chain.invoke(
             {"question": question, "timeline": format_timeline(facts)}
         )
-        return QAResult(question, cypher, answer, facts, extract_citations(answer, facts))
+        answer = clean_answer(raw_answer, facts)
+        citations = extract_citations(answer, facts)
+        return QAResult(
+            question,
+            found.cypher,
+            answer,
+            facts,
+            citations,
+            retrieval=found.strategy,
+            attempts=found.attempts,
+            segments=segment_answer(answer, citations),
+            sources=cited_sources(answer, facts, citations),
+        )
 
 
 class ChatSession:

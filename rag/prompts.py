@@ -95,3 +95,18 @@ Standalone question:"""
 
 def condense_prompt() -> ChatPromptTemplate:
     return ChatPromptTemplate.from_messages([("system", CONDENSE_SYSTEM), ("human", CONDENSE_HUMAN)])
+
+
+REPAIR_HUMAN = """Question: {question}
+
+This Cypher query did not work:
+{query}
+
+Problem: {error}
+
+Write a corrected query that follows every rule above. Output only the Cypher query."""
+
+
+def repair_prompt() -> ChatPromptTemplate:
+    """Second try at the Cypher query, with the first query and the reason it failed."""
+    return ChatPromptTemplate.from_messages([("system", CYPHER_SYSTEM), ("human", REPAIR_HUMAN)])
