@@ -19,7 +19,8 @@ from typing import Callable, Optional, Union
 from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel, Field
 
-from rag.chain import ChatSession, QAResult, TemporalQAChain
+from rag.chain import ChatSession, QAResult, RetrievalAttempt, TemporalQAChain
+from rag.citations import AnswerSegment, CitedSource, citation_numbers
 from rag.sessions import InvalidConversationId, SessionStore
 from rag.timeline import TimelineFact
 
@@ -40,6 +41,39 @@ class TimelineItem(BaseModel):
     fact: str
     source_id: Optional[str]
     text: Optional[str]
+    citation_number: Optional[int] = Field(
+        default=None, description="Number of the citation in the answer, if this fact was cited."
+    )
+
+
+class AnswerSegmentItem(BaseModel):
+    text: str
+    source_id: Optional[str] = Field(default=None, description="Set when the segment is a citation.")
+    number: Optional[int] = None
+
+
+class HighlightItem(BaseModel):
+    start: int
+    end: int
+
+
+class SourceItem(BaseModel):
+    number: int
+    source_id: str
+    date: str
+    timestamp: Optional[datetime]
+    text: Optional[str]
+    facts: list[str]
+    highlights: list[HighlightItem] = Field(
+        description="Character spans of `text` that the answer relies on, for highlighting."
+    )
+
+
+class AttemptItem(BaseModel):
+    strategy: str
+    cypher: Optional[str]
+    rows: int
+    error: Optional[str]
 
 
 class AskResponse(BaseModel):
@@ -51,28 +85,62 @@ class AskResponse(BaseModel):
     timeline: list[TimelineItem]
     cypher: Optional[str]
     error: Optional[str]
+    answer_segments: list[AnswerSegmentItem] = Field(default_factory=list)
+    sources: list[SourceItem] = Field(default_factory=list)
+    retrieval: Optional[str] = Field(
+        default=None, description="How the facts were found: generated, repaired or fallback."
+    )
+    attempts: list[AttemptItem] = Field(default_factory=list)
 
 
-def _timeline_item(fact: TimelineFact) -> TimelineItem:
+def _timeline_item(fact: TimelineFact, numbers: dict[str, int]) -> TimelineItem:
     return TimelineItem(
         date=fact.date,
         timestamp=fact.timestamp,
         fact=fact.fact,
         source_id=fact.source_id,
         text=fact.text,
+        citation_number=numbers.get(fact.source_id) if fact.source_id else None,
+    )
+
+
+def _segment_item(segment: AnswerSegment) -> AnswerSegmentItem:
+    return AnswerSegmentItem(text=segment.text, source_id=segment.source_id, number=segment.number)
+
+
+def _source_item(source: CitedSource) -> SourceItem:
+    return SourceItem(
+        number=source.number,
+        source_id=source.source_id,
+        date=source.date,
+        timestamp=source.timestamp,
+        text=source.text,
+        facts=list(source.facts),
+        highlights=[HighlightItem(start=h.start, end=h.end) for h in source.highlights],
+    )
+
+
+def _attempt_item(attempt: RetrievalAttempt) -> AttemptItem:
+    return AttemptItem(
+        strategy=attempt.strategy, cypher=attempt.cypher, rows=attempt.rows, error=attempt.error
     )
 
 
 def to_response(conversation_id: str, result: QAResult) -> AskResponse:
+    numbers = citation_numbers(result.citations)
     return AskResponse(
         conversation_id=conversation_id,
         question=result.question,
         standalone_question=result.standalone_question,
         answer=result.answer,
         citations=list(result.citations),
-        timeline=[_timeline_item(f) for f in result.timeline],
+        timeline=[_timeline_item(f, numbers) for f in result.timeline],
         cypher=result.cypher,
         error=result.error,
+        answer_segments=[_segment_item(s) for s in result.segments],
+        sources=[_source_item(s) for s in result.sources],
+        retrieval=result.retrieval,
+        attempts=[_attempt_item(a) for a in result.attempts],
     )
 
 
