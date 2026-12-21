@@ -10,6 +10,8 @@ question ──► LLM writes Cypher ──► cypher_guard (read-only, known sc
                │  nothing found      ──► keyword fallback query (built in code)
          ──► LLM writes answer with [source_id] citations ──► unknown ids dropped
          ──► answer segments + cited sources with highlight spans
+
+overview question ──► community summaries (written once per topic) ──► cited answer
 ```
 
 | File | What it does |
@@ -19,12 +21,13 @@ question ──► LLM writes Cypher ──► cypher_guard (read-only, known sc
 | `cypher_guard.py` | Rejects writes, procedure calls, extra statements (`UnsafeCypherError`), unknown labels/relations; caps LIMIT |
 | `fallback.py` | Keyword query for the people/technologies/years a question names, used when nothing else finds facts |
 | `citations.py` | Removes made-up citations, splits the answer into segments, finds highlight spans in each cited message |
+| `communities.py` | Splits the graph into topics (communities), summarizes each one with citations, answers overview questions from them |
 | `timeline.py` | Converts result rows into dated facts in time order |
 | `chain.py` | `TemporalQAChain.ask(question)` → `QAResult` (generated → repaired → fallback retrieval); `ChatSession` for conversations |
 | `memory.py` | Last few turns of a conversation, and the check for follow-up questions |
 | `llm.py` | Ollama (Llama 3) or OpenAI (GPT-4o), chosen by `RAG_LLM_PROVIDER` |
 | `sessions.py` | One `ChatSession` per conversation id (idle ones expire, oldest dropped past a limit) |
-| `api.py` | FastAPI routes: `POST /ask`, `DELETE /conversations/{id}` |
+| `api.py` | FastAPI routes: `POST /ask`, `DELETE /conversations/{id}`, `GET /communities`, `GET /communities/{id}` |
 | `cli.py` | `python -m rag.cli "Why did we move from AWS to GCP?"`, or `--chat` for a conversation |
 
 ## Retrieval: repair and fallback
@@ -54,6 +57,42 @@ the result carries what the chat UI needs to show and highlight it:
   the character spans of the message text that match the words of the sentences citing it
   (e.g. "AWS bill doubled" in "Our AWS bill doubled after the migration")
 - each timeline item's `citation_number`, so the timeline can mark cited facts
+
+## Community summaries
+
+Broad questions ("Give me an overview of the main changes", "Summarize the history of
+the cache layer") need more than one Cypher query can return. `rag/communities.py`
+handles them in the GraphRAG way:
+
+1. One fixed read-only query (`EDGES_QUERY`, checked by the guard) loads every dated claim:
+   `ADVOCATED_FOR`, `ARGUED_AGAINST`, `AFFECTS`, `MADE`, `SUPERSEDES`, with its source message.
+2. People, technologies and decisions linked by those claims form communities: connected
+   components, with any component over 12 nodes split by weighted label propagation.
+   Each node is in one community, the result is the same on every run, and communities
+   with fewer than 2 facts are skipped. A fact that links two communities is kept in both.
+3. The LLM writes a 3–5 sentence summary of each community's timeline, citing sources.
+   Made-up citations are removed, as for normal answers.
+4. `CommunityIndex.relevant(question)` picks the communities whose members the question
+   names, or the largest ones when it names none.
+
+`TemporalQAChain(..., communities=index)` answers questions that ask for an overview,
+summary, key decisions or "what happened" from the chosen summaries, without writing
+Cypher. `retrieval` is then `communities`, and `timeline`, `sources` and `segments` come
+from the cited facts as usual. Without an index, or for specific questions, the normal
+generated → repaired → fallback retrieval runs.
+
+```python
+index = CommunityIndex.build(reader, llm)             # one LLM call per community
+chain = TemporalQAChain(llm, reader, communities=index)
+chain.ask("Give me an overview of the main changes")  # retrieval == "communities"
+```
+
+Over HTTP, `GET /communities` lists each community's `id`, `title`, `start_date`,
+`end_date`, `fact_count`, `members` (`id`, `label`, `name`, `degree`), `summary` and
+`citations`. `GET /communities/{id}` adds its `timeline`, and returns 404 for an unknown id.
+The summaries are written on the first `GET /communities` and kept. From then on the
+shared chain behind `/ask` uses them for overview questions. If the LLM or Neo4j
+is not available, the route returns 503.
 
 ## Follow-up questions
 
@@ -126,8 +165,8 @@ would otherwise match nothing.
 
 ```bash
 python -m pip install -r rag/requirements.txt
-python -m pytest tests/test_rag_week1.py tests/test_rag_contract.py tests/test_rag_memory.py tests/test_rag_api.py tests/test_api_integration.py tests/test_rag_week3.py -v   # no Neo4j or LLM needed
+python -m pytest tests/test_rag_week1.py tests/test_rag_contract.py tests/test_rag_memory.py tests/test_rag_api.py tests/test_api_integration.py tests/test_rag_week3.py tests/test_rag_communities.py -v   # no Neo4j or LLM needed
 
 # live check against the mock data (Neo4j running, loads data/mock first)
-RUN_NEO4J_TESTS=1 python -m pytest tests/test_rag_contract.py tests/test_rag_week3.py -k live -v
+RUN_NEO4J_TESTS=1 python -m pytest tests/test_rag_contract.py tests/test_rag_week3.py tests/test_rag_communities.py -k live -v
 ```

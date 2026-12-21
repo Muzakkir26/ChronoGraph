@@ -3,7 +3,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from rag.api import build_router, default_store
+from rag.api import build_router, default_communities, default_store
 
 # Load environment variables from .env without exposing secrets in code
 load_dotenv()
@@ -29,9 +29,9 @@ app.add_middleware(
     allow_headers=["Content-Type"],
 )
 
-# POST /ask and DELETE /conversations/{id}. The store (LLM + Neo4j) is built on the
+# POST /ask, DELETE /conversations/{id} and GET /communities. The store (LLM + Neo4j) is built on the
 # first request, so the app starts and /health works before they are set up.
-app.include_router(build_router(default_store))
+app.include_router(build_router(default_store, default_communities))
 
 
 @app.get("/health")

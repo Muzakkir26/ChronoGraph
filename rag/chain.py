@@ -9,6 +9,10 @@ Retrieval tries, in order:
 3. ``fallback``: if nothing was found, a keyword query built in code
    (rag/fallback.py) looks up the people and technologies the question names.
 
+Broad questions ("Give me an overview of our database history") are answered
+from community summaries (rag/communities.py) when an index is given; the
+result's ``retrieval`` is then ``communities``.
+
 `ChatSession` adds memory on top, so follow-up questions are rewritten into
 standalone ones before Cypher is generated.
 """
@@ -16,18 +20,20 @@ standalone ones before Cypher is generated.
 from __future__ import annotations
 
 import re
+from datetime import datetime, timezone
 from dataclasses import dataclass, field
 from typing import Optional
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.output_parsers import StrOutputParser
 
+from rag.communities import CommunityIndex, community_context, looks_like_overview
 from rag.citations import AnswerSegment, CitedSource, cited_sources, clean_answer, segment_answer
 from rag.cypher_guard import CypherValidationError, UnsafeCypherError, clean_cypher, validate_cypher
 from rag.fallback import fallback_cypher
 from rag.graph_client import GraphReader, QueryError
 from rag.memory import ConversationMemory, looks_like_follow_up
-from rag.prompts import answer_prompt, condense_prompt, cypher_prompt, repair_prompt
+from rag.prompts import answer_prompt, condense_prompt, cypher_prompt, overview_prompt, repair_prompt
 from rag.schema import schema_text
 from rag.timeline import TimelineFact, build_timeline, format_timeline
 
@@ -38,7 +44,7 @@ NO_FACTS_ANSWER = "I could not find anything in the engineering history that ans
 
 @dataclass(frozen=True)
 class RetrievalAttempt:
-    strategy: str  # "generated", "repaired" or "fallback"
+    strategy: str  # "generated", "repaired", "fallback" or "communities"
     cypher: Optional[str]
     rows: int = 0
     error: Optional[str] = None
@@ -86,17 +92,21 @@ class TemporalQAChain:
         max_rows: int = 50,
         max_repairs: int = 1,
         use_fallback: bool = True,
+        communities: Optional[CommunityIndex] = None,
     ) -> None:
         if max_repairs < 0:
             raise ValueError("max_repairs must be 0 or more")
+        self.llm = llm
         self.graph = graph
         self.max_rows = max_rows
         self.max_repairs = max_repairs
         self.use_fallback = use_fallback
+        self.communities = communities
         self._cypher_chain = cypher_prompt() | llm | StrOutputParser()
         self._repair_chain = repair_prompt() | llm | StrOutputParser()
         self._answer_chain = answer_prompt() | llm | StrOutputParser()
         self._condense_chain = condense_prompt() | llm | StrOutputParser()
+        self._overview_chain = overview_prompt() | llm | StrOutputParser()
 
     def condense(self, question: str, history: str) -> str:
         """Rewrite a follow-up as a standalone question; fall back to the original."""
@@ -189,7 +199,36 @@ class TemporalQAChain:
             return None
         return Retrieval(query, facts, "fallback", attempts)
 
+    def answer_overview(self, question: str) -> Optional[QAResult]:
+        """Answer a broad question from community summaries, or None without an index."""
+        if not self.communities or not len(self.communities):
+            return None
+        chosen = self.communities.relevant(question)
+        summaries, facts = community_context(chosen)
+        raw_answer = self._overview_chain.invoke({"question": question, "summaries": summaries})
+        answer = clean_answer(raw_answer, facts)
+        citations = extract_citations(answer, facts)
+        # Keep the timeline to what the answer used, so the UI shows its evidence.
+        used = [f for f in facts if f.source_id in set(citations)] or facts
+        timeline = sorted(used, key=lambda f: f.timestamp or datetime.max.replace(tzinfo=timezone.utc))
+        attempt = RetrievalAttempt("communities", None, rows=len(timeline))
+        return QAResult(
+            question,
+            None,
+            answer,
+            timeline,
+            citations,
+            retrieval="communities",
+            attempts=[attempt],
+            segments=segment_answer(answer, citations),
+            sources=cited_sources(answer, facts, citations),
+        )
+
     def ask(self, question: str) -> QAResult:
+        if looks_like_overview(question):
+            overview = self.answer_overview(question)
+            if overview is not None:
+                return overview
         found = self.retrieve(question)
         if not found.facts:
             return QAResult(
