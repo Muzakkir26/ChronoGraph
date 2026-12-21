@@ -121,6 +121,7 @@ def test_ask_returns_cited_answer_and_timeline() -> None:
         "fact": "Engineer_A raised AWS cost",
         "source_id": "slack-1042",
         "text": "Our AWS bill doubled",
+        "citation_number": 1,
     }]
 
 
