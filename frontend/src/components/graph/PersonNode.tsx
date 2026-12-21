@@ -16,34 +16,35 @@ function getInitials(label: string): string {
 }
 
 /**
- * Custom React Flow node representing a Person entity in ChronoGraph.
+ * Custom React Flow node representing a Person entity with violet pill styling and avatar badge.
  */
 export function PersonNode({ data, selected }: NodeProps<PersonFlowNode>) {
   return (
     <div
       data-testid={`person-node-${data.label}`}
-      className={`min-w-[178px] rounded-2xl border bg-surface-elevated px-3.5 py-2.5 text-left transition-all ${
+      data-entity-type="Person"
+      className={`min-w-[186px] rounded-full border-2 bg-gradient-to-r from-person-soft/70 via-surface-elevated to-surface-elevated px-3 py-2 text-left transition-all ${
         selected
           ? "border-person-accent ring-2 ring-person-accent/35 shadow-md"
-          : "border-person-border/75 shadow-xs hover:border-person-accent"
+          : "border-person-border/85 shadow-xs hover:border-person-accent"
       }`}
     >
       <Handle
         type="target"
         position={Position.Left}
-        className="!h-2.5 !w-2.5 !border-2 !border-surface !bg-person-accent"
+        className="!h-2.5 !w-2.5 !rounded-full !border-2 !border-surface !bg-person-accent"
       />
 
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-2.5 pr-1">
         <div
           aria-hidden="true"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-person-border bg-person-soft text-xs font-bold text-person-accent"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-person-border bg-person-soft text-xs font-bold text-person-accent shadow-2xs"
         >
           {getInitials(data.label)}
         </div>
 
         <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-1.5">
+          <div className="flex items-center gap-1.5">
             <span className="inline-flex items-center gap-1 rounded-full bg-person-soft px-2 py-0.5 font-mono text-[10px] font-semibold text-person-accent">
               <svg
                 aria-hidden="true"
@@ -57,7 +58,7 @@ export function PersonNode({ data, selected }: NodeProps<PersonFlowNode>) {
             </span>
           </div>
 
-          <p className="mt-1 truncate text-xs font-semibold tracking-tight text-foreground">
+          <p className="mt-0.5 truncate text-xs font-semibold tracking-tight text-foreground">
             {data.label}
           </p>
           <p className="truncate text-[11px] text-muted-foreground">
@@ -69,7 +70,7 @@ export function PersonNode({ data, selected }: NodeProps<PersonFlowNode>) {
       <Handle
         type="source"
         position={Position.Right}
-        className="!h-2.5 !w-2.5 !border-2 !border-surface !bg-person-accent"
+        className="!h-2.5 !w-2.5 !rounded-full !border-2 !border-surface !bg-person-accent"
       />
     </div>
   );

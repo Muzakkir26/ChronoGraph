@@ -14,11 +14,20 @@ describe("KnowledgeGraphCanvas", () => {
     expect(screen.getByTestId("graph-canvas-container")).toBeInTheDocument();
     expect(screen.getByText("3 People · 3 Tech")).toBeInTheDocument();
 
-    expect(screen.getByTestId("person-node-Engineer_A")).toBeInTheDocument();
+    const engineerNode = screen.getByTestId("person-node-Engineer_A");
+    const awsNode = screen.getByTestId("technology-node-AWS");
+    const gcpNode = screen.getByTestId("technology-node-GCP");
+
+    expect(engineerNode).toHaveAttribute("data-entity-type", "Person");
+    expect(engineerNode.className).toContain("rounded-full");
     expect(screen.getByTestId("person-node-Engineer_B")).toBeInTheDocument();
     expect(screen.getByTestId("person-node-Engineer_C")).toBeInTheDocument();
-    expect(screen.getByTestId("technology-node-AWS")).toBeInTheDocument();
-    expect(screen.getByTestId("technology-node-GCP")).toBeInTheDocument();
+
+    expect(awsNode).toHaveAttribute("data-entity-type", "Technology");
+    expect(awsNode).toHaveAttribute("data-tech-status", "replaced");
+    expect(awsNode.className).toContain("rounded-lg");
+    expect(gcpNode).toHaveAttribute("data-entity-type", "Technology");
+    expect(gcpNode).toHaveAttribute("data-tech-status", "adopted");
     expect(screen.getByTestId("technology-node-Terraform")).toBeInTheDocument();
   });
 

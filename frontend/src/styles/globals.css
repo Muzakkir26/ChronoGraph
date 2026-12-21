@@ -149,3 +149,8 @@ body {
   border-radius: 0.75rem;
   overflow: hidden;
 }
+
+.chronograph-flow .react-flow__edge-textbg {
+  stroke: var(--border);
+  stroke-width: 1px;
+}

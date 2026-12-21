@@ -5,28 +5,41 @@ import type { TechnologyFlowNode, TechnologyStatus } from "@/data/types";
 
 const STATUS_STYLE: Record<
   TechnologyStatus,
-  { label: string; badgeClass: string }
+  {
+    label: string;
+    badgeClass: string;
+    cardBorderClass: string;
+    topStripeClass: string;
+  }
 > = {
   adopted: {
     label: "Adopted",
-    badgeClass: "bg-success-soft text-success border-success/30",
+    badgeClass: "bg-success-soft text-success border-success/35",
+    cardBorderClass: "border-success/55 hover:border-success",
+    topStripeClass: "bg-success",
   },
   replaced: {
     label: "Replaced",
-    badgeClass: "bg-warning-soft text-warning border-warning/30",
+    badgeClass: "bg-warning-soft text-warning border-warning/35",
+    cardBorderClass: "border-warning/55 hover:border-warning",
+    topStripeClass: "bg-warning",
   },
   evaluated: {
     label: "Evaluated",
     badgeClass: "bg-surface-muted text-muted-foreground border-border",
+    cardBorderClass: "border-border hover:border-tech-accent",
+    topStripeClass: "bg-muted-foreground/60",
   },
   active: {
     label: "Active",
     badgeClass: "bg-tech-soft text-tech-accent border-tech-border/60",
+    cardBorderClass: "border-tech-border/80 hover:border-tech-accent",
+    topStripeClass: "bg-tech-accent",
   },
 };
 
 /**
- * Custom React Flow node representing a Technology entity in ChronoGraph.
+ * Custom React Flow node representing a Technology entity with status-coded technical card styling.
  */
 export function TechnologyNode({
   data,
@@ -37,22 +50,26 @@ export function TechnologyNode({
   return (
     <div
       data-testid={`technology-node-${data.label}`}
-      className={`min-w-[186px] rounded-xl border-2 bg-surface-elevated px-3.5 py-2.5 text-left transition-all ${
+      data-entity-type="Technology"
+      data-tech-status={data.status}
+      className={`min-w-[192px] overflow-hidden rounded-lg border-2 bg-surface-elevated text-left transition-all ${
         selected
           ? "border-tech-accent ring-2 ring-tech-accent/35 shadow-md"
-          : "border-tech-border/80 shadow-xs hover:border-tech-accent"
+          : `${statusMeta.cardBorderClass} shadow-xs`
       }`}
     >
+      <div aria-hidden="true" className={`h-1 w-full ${statusMeta.topStripeClass}`} />
+
       <Handle
         type="target"
         position={Position.Left}
         className="!h-2.5 !w-2.5 !rounded-xs !border-2 !border-surface !bg-tech-accent"
       />
 
-      <div className="flex items-start gap-2.5">
+      <div className="flex items-start gap-2.5 px-3 py-2.5">
         <div
           aria-hidden="true"
-          className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-tech-border bg-tech-soft text-tech-accent"
+          className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-tech-border bg-tech-soft text-tech-accent"
         >
           <svg
             viewBox="0 0 20 20"
