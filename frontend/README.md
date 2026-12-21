@@ -1,6 +1,6 @@
 # ChronoGraph Frontend
 
-Next.js (App Router) + React + TypeScript + Tailwind CSS v4 interface for ChronoGraph, a Temporal GraphRAG assistant for engineering history.
+Next.js (App Router) + React + TypeScript + Tailwind CSS v4 + React Flow interface for ChronoGraph, a Temporal GraphRAG assistant for engineering history.
 
 ## Folder Structure
 
@@ -15,18 +15,19 @@ frontend/
 │   │   └── page.tsx               # Main chat page (`/`)
 │   ├── components/
 │   │   ├── chat/                  # ChatInterface, ChatMessageList, UserMessage, AssistantMessage, ChatInput, useCopyFeedback
-│   │   ├── graph/                 # GraphContextPanel (citations & graph schema context)
+│   │   ├── graph/                 # KnowledgeGraphCanvas, PersonNode, TechnologyNode, GraphContextPanel
 │   │   ├── layout/                # Sidebar, AppHeader, BrandLogo, SourcesView, ChronoWorkspace
 │   │   └── index.ts               # Component barrel exports
 │   ├── data/
+│   │   ├── graphData.ts           # Person/Technology graph datasets and thread mapping helpers
 │   │   ├── mockResponder.ts       # Topic-aware timeline & citation response builder
 │   │   ├── sampleConversation.ts  # Conversation history threads and source citation fixtures
 │   │   ├── samplePrompts.ts       # Starter queries, graph schema metadata, and source channels
 │   │   └── types.ts               # TypeScript contracts aligned with graph/models.py
 │   └── styles/
-│       └── globals.css            # Tailwind CSS v4 (`@import "tailwindcss"`) + semantic theme tokens
+│       └── globals.css            # Tailwind CSS v4 + React Flow styles & semantic theme tokens
 ├── next.config.ts                 # Next.js + @tailwindcss/turbopack configuration
-├── vitest.config.ts               # Vitest configuration
+├── vitest.config.mts              # Vitest configuration
 ├── vitest.setup.ts                # Testing Library & DOM test setup
 └── package.json
 ```

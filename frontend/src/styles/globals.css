@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
 
 :root {
   --background: #f8fafc;
@@ -18,6 +19,12 @@
   --danger: #dc2626;
   --danger-soft: #fef2f2;
   --danger-border: #fecaca;
+  --person-accent: #7c3aed;
+  --person-soft: #f5f3ff;
+  --person-border: #c4b5fd;
+  --tech-accent: #0284c7;
+  --tech-soft: #f0f9ff;
+  --tech-border: #7dd3fc;
 }
 
 @theme inline {
@@ -38,6 +45,12 @@
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-danger-border: var(--danger-border);
+  --color-person-accent: var(--person-accent);
+  --color-person-soft: var(--person-soft);
+  --color-person-border: var(--person-border);
+  --color-tech-accent: var(--tech-accent);
+  --color-tech-soft: var(--tech-soft);
+  --color-tech-border: var(--tech-border);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -61,6 +74,12 @@
     --danger: #f87171;
     --danger-soft: #450a0a;
     --danger-border: #7f1d1d;
+    --person-accent: #a78bfa;
+    --person-soft: #2e1065;
+    --person-border: #6d28d9;
+    --tech-accent: #38bdf8;
+    --tech-soft: #082f49;
+    --tech-border: #0369a1;
   }
 }
 
@@ -94,4 +113,39 @@ body {
 .chat-scrollbar::-webkit-scrollbar-thumb {
   background: var(--border);
   border-radius: 9999px;
+}
+
+.chronograph-flow.react-flow {
+  --xy-background-color: transparent;
+  --xy-background-pattern-dots-color: color-mix(
+    in oklab,
+    var(--muted-foreground) 32%,
+    transparent
+  );
+  --xy-controls-button-background-color: var(--surface-elevated);
+  --xy-controls-button-background-color-hover: var(--surface-muted);
+  --xy-controls-button-color: var(--foreground);
+  --xy-controls-button-color-hover: var(--accent);
+  --xy-controls-button-border-color: var(--border);
+  --xy-minimap-background-color: var(--surface);
+  --xy-minimap-mask-background-color: color-mix(
+    in oklab,
+    var(--background) 70%,
+    transparent
+  );
+  --xy-edge-label-background-color: var(--surface-elevated);
+  --xy-edge-label-color: var(--foreground);
+}
+
+.chronograph-flow .react-flow__controls {
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.chronograph-flow .react-flow__minimap {
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  overflow: hidden;
 }

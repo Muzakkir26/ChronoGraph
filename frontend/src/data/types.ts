@@ -3,6 +3,8 @@
  * Aligned with backend/graph contracts in `graph/contracts/triple_contract.json`.
  */
 
+import type { Edge, Node } from "@xyflow/react";
+
 export type NodeLabel = "Person" | "Technology" | "Decision" | "Message";
 
 export type RelationType =
@@ -113,4 +115,43 @@ export interface SourceChannelInfo {
   name: string;
   summary: string;
   sampleQuestion: string;
+}
+
+export type TechnologyStatus = "adopted" | "replaced" | "evaluated" | "active";
+
+export interface PersonNodeData extends Record<string, unknown> {
+  entityType: "Person";
+  label: string;
+  role: string;
+  summary: string;
+  citationId?: string;
+}
+
+export interface TechnologyNodeData extends Record<string, unknown> {
+  entityType: "Technology";
+  label: string;
+  category: string;
+  status: TechnologyStatus;
+  summary: string;
+  citationId?: string;
+}
+
+export type PersonFlowNode = Node<PersonNodeData, "person">;
+export type TechnologyFlowNode = Node<TechnologyNodeData, "technology">;
+export type ChronoGraphNode = PersonFlowNode | TechnologyFlowNode;
+
+export interface GraphEdgeData extends Record<string, unknown> {
+  relation: string;
+  dateLabel?: string;
+  sentiment?: "positive" | "negative" | "neutral";
+}
+
+export type ChronoGraphEdge = Edge<GraphEdgeData>;
+
+export interface GraphDataset {
+  id: string;
+  title: string;
+  subtitle: string;
+  nodes: ChronoGraphNode[];
+  edges: ChronoGraphEdge[];
 }

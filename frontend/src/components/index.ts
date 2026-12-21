@@ -12,3 +12,6 @@ export {
 } from "./chat/AssistantMessage";
 export { ChatInput } from "./chat/ChatInput";
 export { GraphContextPanel } from "./graph/GraphContextPanel";
+export { KnowledgeGraphCanvas } from "./graph/KnowledgeGraphCanvas";
+export { PersonNode } from "./graph/PersonNode";
+export { TechnologyNode } from "./graph/TechnologyNode";

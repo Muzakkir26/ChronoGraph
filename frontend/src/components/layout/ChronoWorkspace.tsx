@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ChatInterface } from "@/components/chat/ChatInterface";
 import { GraphContextPanel } from "@/components/graph/GraphContextPanel";
+import { getGraphDatasetForThread } from "@/data/graphData";
 import { buildMockAssistantResponse } from "@/data/mockResponder";
 import {
   collectThreadCitations,
@@ -101,10 +102,31 @@ export function ChronoWorkspace({
     threads.find((thread) => thread.id === activeThreadId) ?? null;
   const activeMessages = activeThread?.messages ?? [];
   const activeThreadCitations = collectThreadCitations(activeMessages);
+  const activeGraphDataset = getGraphDatasetForThread(
+    activeThreadId,
+    activeMessages,
+  );
   const isActiveThreadResponding =
     activeThreadId !== null && respondingThreadId === activeThreadId;
   const activeThreadError =
     chatError && chatError.threadId === activeThreadId ? chatError : null;
+
+  function handleSelectCitationById(citationId: string) {
+    const inThread = activeThreadCitations.find((c) => c.id === citationId);
+    if (inThread) {
+      setSelectedCitation(inThread);
+      return;
+    }
+    for (const thread of threads) {
+      const match = collectThreadCitations(thread.messages).find(
+        (c) => c.id === citationId,
+      );
+      if (match) {
+        setSelectedCitation(match);
+        return;
+      }
+    }
+  }
 
   function clearThreadTimer(threadId: string) {
     const existing = pendingTimersRef.current.get(threadId);
@@ -432,7 +454,13 @@ export function ChronoWorkspace({
                 <div
                   className={`${mobilePane === "context" ? "flex" : "hidden"} min-h-0 flex-col lg:col-span-4 lg:flex`}
                 >
-                  <GraphContextPanel selectedCitation={selectedCitation} />
+                  <GraphContextPanel
+                    selectedCitation={selectedCitation}
+                    graphDataset={activeGraphDataset}
+                    threadCitations={activeThreadCitations}
+                    onSelectCitationId={handleSelectCitationById}
+                    onExpandGraph={() => setActiveSection("graph")}
+                  />
                 </div>
               </div>
             </>
@@ -441,8 +469,10 @@ export function ChronoWorkspace({
           {activeSection === "graph" && (
             <GraphContextPanel
               selectedCitation={selectedCitation}
+              graphDataset={activeGraphDataset}
               threadCitations={activeThreadCitations}
               onSelectCitation={(citation) => setSelectedCitation(citation)}
+              onSelectCitationId={handleSelectCitationById}
               expanded
               onBackToChat={() => setActiveSection("chat")}
             />

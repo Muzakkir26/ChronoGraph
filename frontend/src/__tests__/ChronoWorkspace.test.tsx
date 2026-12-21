@@ -15,12 +15,27 @@ describe("ChronoWorkspace and Home page", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("4 messages in conversation")).toBeInTheDocument();
     expect(screen.getByText("Author: Engineer_A")).toBeInTheDocument();
+    expect(screen.getByTestId("person-node-Engineer_A")).toBeInTheDocument();
+    expect(screen.getByTestId("technology-node-AWS")).toBeInTheDocument();
+    expect(screen.getByTestId("technology-node-GCP")).toBeInTheDocument();
   });
 
   it("supports starting a new chat, loading indicator, submitting a question, and updating citations", async () => {
     const user = userEvent.setup();
+    let resolveReply!: (value: ReturnType<typeof buildMockAssistantResponse>) => void;
+    const onGenerateResponse = vi.fn(
+      () =>
+        new Promise<ReturnType<typeof buildMockAssistantResponse>>((resolve) => {
+          resolveReply = resolve;
+        }),
+    );
 
-    render(<ChronoWorkspace responseDelayMs={150} />);
+    render(
+      <ChronoWorkspace
+        responseDelayMs={10}
+        onGenerateResponse={onGenerateResponse}
+      />,
+    );
 
     const newChatButtons = screen.getAllByRole("button", {
       name: /New Chat|Start a new chat/i,
@@ -38,8 +53,17 @@ describe("ChronoWorkspace and Home page", () => {
     expect(
       within(chatLog).getByText("Why did we replace Memcached with Redis?"),
     ).toBeInTheDocument();
-    expect(within(chatLog).getByRole("status")).toHaveTextContent(
-      "Querying temporal graph & citations...",
+    await waitFor(() => {
+      expect(within(chatLog).getByRole("status")).toHaveTextContent(
+        "Querying temporal graph & citations...",
+      );
+    });
+
+    resolveReply(
+      buildMockAssistantResponse(
+        "Why did we replace Memcached with Redis?",
+        "10:25 AM",
+      ),
     );
 
     await waitFor(() => {
@@ -52,6 +76,8 @@ describe("ChronoWorkspace and Home page", () => {
 
     expect(screen.getByText("2 messages in conversation")).toBeInTheDocument();
     expect(screen.getByText("Author: sneha")).toBeInTheDocument();
+    expect(screen.getByTestId("technology-node-Redis")).toBeInTheDocument();
+    expect(screen.getByTestId("technology-node-Memcached")).toBeInTheDocument();
   });
 
   it("displays an error alert on failed response and recovers cleanly on Retry", async () => {

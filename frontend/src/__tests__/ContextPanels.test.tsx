@@ -18,7 +18,8 @@ describe("GraphContextPanel and SourcesView", () => {
     expect(
       screen.getByText(/Click any citation pill in the conversation/i),
     ).toBeInTheDocument();
-    expect(screen.getByText(":Person")).toBeInTheDocument();
+    expect(screen.getByTestId("person-node-Engineer_A")).toBeInTheDocument();
+    expect(screen.getByTestId("technology-node-AWS")).toBeInTheDocument();
     expect(screen.getByText(":Decision")).toBeInTheDocument();
 
     rerender(
