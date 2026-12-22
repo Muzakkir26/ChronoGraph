@@ -15,14 +15,16 @@ frontend/
 │   │   └── page.tsx               # Main chat page (`/`)
 │   ├── components/
 │   │   ├── chat/                  # ChatInterface, ChatMessageList, UserMessage, AssistantMessage, ChatInput, useCopyFeedback
-│   │   ├── graph/                 # KnowledgeGraphCanvas, PersonNode, TechnologyNode, GraphContextPanel
+│   │   ├── graph/                 # KnowledgeGraphCanvas, PersonNode, TechnologyNode, RelationEdge, GraphContextPanel
 │   │   ├── layout/                # Sidebar, AppHeader, BrandLogo, SourcesView, ChronoWorkspace
+│   │   ├── timeline/              # DecisionTimeline (chronological engineering decision timeline)
 │   │   └── index.ts               # Component barrel exports
 │   ├── data/
-│   │   ├── graphData.ts           # Person/Technology graph datasets and thread mapping helpers
+│   │   ├── graphData.ts           # Person/Technology graph datasets and directional edge builders
 │   │   ├── mockResponder.ts       # Topic-aware timeline & citation response builder
 │   │   ├── sampleConversation.ts  # Conversation history threads and source citation fixtures
 │   │   ├── samplePrompts.ts       # Starter queries, graph schema metadata, and source channels
+│   │   ├── timelineData.ts        # Chronological timeline datasets and date sorting helpers
 │   │   └── types.ts               # TypeScript contracts aligned with graph/models.py
 │   └── styles/
 │       └── globals.css            # Tailwind CSS v4 + React Flow styles & semantic theme tokens

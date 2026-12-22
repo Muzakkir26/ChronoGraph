@@ -12,6 +12,7 @@ interface AppHeaderProps {
 const SECTION_LABELS: Record<NavSectionId, string> = {
   chat: "Timeline Chat",
   graph: "Knowledge Graph",
+  timeline: "Decision Timeline",
   sources: "Data Sources",
 };
 

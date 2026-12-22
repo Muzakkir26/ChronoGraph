@@ -43,6 +43,28 @@ describe("GraphContextPanel and SourcesView", () => {
     expect(onBackToChat).toHaveBeenCalledTimes(1);
   });
 
+  it("switches between Graph and Timeline tabs inside GraphContextPanel", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <GraphContextPanel
+        selectedCitation={INITIAL_CITATIONS[0]}
+        threadCitations={INITIAL_CITATIONS}
+      />,
+    );
+
+    const timelineTab = screen.getByRole("tab", { name: "Timeline" });
+    await user.click(timelineTab);
+
+    expect(timelineTab).toHaveAttribute("aria-selected", "true");
+    expect(
+      screen.getByRole("region", { name: "Engineering Decision Timeline" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("14 Mar 2023")).toBeInTheDocument();
+    expect(screen.getByText("06 Apr 2023")).toBeInTheDocument();
+    expect(screen.getByText("11 Jun 2023")).toBeInTheDocument();
+  });
+
   it("renders indexed sources and runs source prompts", async () => {
     const user = userEvent.setup();
     const onAskSourceQuestion = vi.fn();

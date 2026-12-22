@@ -21,7 +21,7 @@ export type DecisionAction = "adopted" | "replaced" | "rejected" | "evaluated";
 
 export type MessageSource = "slack" | "github" | "jira";
 
-export type NavSectionId = "chat" | "graph" | "sources";
+export type NavSectionId = "chat" | "graph" | "timeline" | "sources";
 
 export interface MessageRecord {
   id: string;
@@ -72,6 +72,35 @@ export interface TimelineEntry {
   date: string;
   summary: string;
   citationId?: string;
+}
+
+export type TimelineEventAction =
+  | "ADVOCATED_FOR"
+  | "ARGUED_AGAINST"
+  | "ADOPTED"
+  | "REPLACED"
+  | "EVALUATED";
+
+export interface TimelineEvent {
+  id: string;
+  date: string;
+  displayDate: string;
+  monthLabel: string;
+  person: string;
+  personRole: string;
+  event: string;
+  technologies: string[];
+  relation: TimelineEventAction;
+  source: MessageSource;
+  sourceLabel: string;
+  citationId?: string;
+}
+
+export interface TimelineDataset {
+  id: string;
+  title: string;
+  subtitle: string;
+  events: TimelineEvent[];
 }
 
 export interface ChatMessage {
@@ -140,13 +169,18 @@ export type PersonFlowNode = Node<PersonNodeData, "person">;
 export type TechnologyFlowNode = Node<TechnologyNodeData, "technology">;
 export type ChronoGraphNode = PersonFlowNode | TechnologyFlowNode;
 
+export type GraphRelationSentiment = "positive" | "negative" | "neutral";
+
 export interface GraphEdgeData extends Record<string, unknown> {
   relation: string;
   dateLabel?: string;
-  sentiment?: "positive" | "negative" | "neutral";
+  sentiment?: GraphRelationSentiment;
+  summary?: string;
+  citationId?: string;
+  labelOffsetY?: number;
 }
 
-export type ChronoGraphEdge = Edge<GraphEdgeData>;
+export type ChronoGraphEdge = Edge<GraphEdgeData, "relation">;
 
 export interface GraphDataset {
   id: string;

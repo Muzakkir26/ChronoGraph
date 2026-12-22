@@ -4,12 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import { ChatInterface } from "@/components/chat/ChatInterface";
 import { GraphContextPanel } from "@/components/graph/GraphContextPanel";
 import { getGraphDatasetForThread } from "@/data/graphData";
-import { buildMockAssistantResponse } from "@/data/mockResponder";
+import {
+  buildMockAssistantResponse,
+  MOCK_TOPIC_CITATIONS,
+} from "@/data/mockResponder";
 import {
   collectThreadCitations,
   getFirstCitation,
   INITIAL_CONVERSATION_THREADS,
 } from "@/data/sampleConversation";
+import { getTimelineDatasetForThread } from "@/data/timelineData";
 import type {
   ChatErrorState,
   ChatMessage,
@@ -106,6 +110,10 @@ export function ChronoWorkspace({
     activeThreadId,
     activeMessages,
   );
+  const activeTimelineDataset = getTimelineDatasetForThread(
+    activeThreadId,
+    activeMessages,
+  );
   const isActiveThreadResponding =
     activeThreadId !== null && respondingThreadId === activeThreadId;
   const activeThreadError =
@@ -125,6 +133,12 @@ export function ChronoWorkspace({
         setSelectedCitation(match);
         return;
       }
+    }
+    const fallbackMatch = MOCK_TOPIC_CITATIONS.find(
+      (citation) => citation.id === citationId,
+    );
+    if (fallbackMatch) {
+      setSelectedCitation(fallbackMatch);
     }
   }
 
@@ -457,9 +471,11 @@ export function ChronoWorkspace({
                   <GraphContextPanel
                     selectedCitation={selectedCitation}
                     graphDataset={activeGraphDataset}
+                    timelineDataset={activeTimelineDataset}
                     threadCitations={activeThreadCitations}
                     onSelectCitationId={handleSelectCitationById}
                     onExpandGraph={() => setActiveSection("graph")}
+                    onExpandTimeline={() => setActiveSection("timeline")}
                   />
                 </div>
               </div>
@@ -470,10 +486,26 @@ export function ChronoWorkspace({
             <GraphContextPanel
               selectedCitation={selectedCitation}
               graphDataset={activeGraphDataset}
+              timelineDataset={activeTimelineDataset}
               threadCitations={activeThreadCitations}
               onSelectCitation={(citation) => setSelectedCitation(citation)}
               onSelectCitationId={handleSelectCitationById}
               expanded
+              initialTab="graph"
+              onBackToChat={() => setActiveSection("chat")}
+            />
+          )}
+
+          {activeSection === "timeline" && (
+            <GraphContextPanel
+              selectedCitation={selectedCitation}
+              graphDataset={activeGraphDataset}
+              timelineDataset={activeTimelineDataset}
+              threadCitations={activeThreadCitations}
+              onSelectCitation={(citation) => setSelectedCitation(citation)}
+              onSelectCitationId={handleSelectCitationById}
+              expanded
+              initialTab="timeline"
               onBackToChat={() => setActiveSection("chat")}
             />
           )}

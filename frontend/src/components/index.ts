@@ -15,3 +15,5 @@ export { GraphContextPanel } from "./graph/GraphContextPanel";
 export { KnowledgeGraphCanvas } from "./graph/KnowledgeGraphCanvas";
 export { PersonNode } from "./graph/PersonNode";
 export { TechnologyNode } from "./graph/TechnologyNode";
+export { RelationEdge } from "./graph/RelationEdge";
+export { DecisionTimeline } from "./timeline/DecisionTimeline";

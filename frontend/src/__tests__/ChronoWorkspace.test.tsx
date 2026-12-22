@@ -122,12 +122,18 @@ describe("ChronoWorkspace and Home page", () => {
     ).toHaveLength(1);
   });
 
-  it("navigates between Chat, Knowledge Graph, Data Sources, and mobile view tabs", async () => {
+  it("navigates between Chat, Knowledge Graph, Decision Timeline, Data Sources, and mobile view tabs", async () => {
     const user = userEvent.setup();
     render(<ChronoWorkspace responseDelayMs={10} />);
 
     await user.click(screen.getByRole("button", { name: "Knowledge Graph" }));
     expect(screen.getByText("Temporal Relationships")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Decision Timeline" }));
+    expect(
+      screen.getByRole("region", { name: "Engineering Decision Timeline" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("11 Jun 2023")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Data Sources" }));
     expect(
