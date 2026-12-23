@@ -22,6 +22,7 @@ overview question ──► community summaries (written once per topic) ──�
 | `fallback.py` | Keyword query for the people/technologies/years a question names, used when nothing else finds facts |
 | `citations.py` | Removes made-up citations, splits the answer into segments, finds highlight spans in each cited message |
 | `communities.py` | Splits the graph into topics (communities), summarizes each one with citations, answers overview questions from them |
+| `ingest.py` | Fills the graph: cleaned messages → triples → Neo4j (`python -m rag.ingest`) |
 | `timeline.py` | Converts result rows into dated facts in time order |
 | `chain.py` | `TemporalQAChain.ask(question)` → `QAResult` (generated → repaired → fallback retrieval); `ChatSession` for conversations |
 | `memory.py` | Last few turns of a conversation, and the check for follow-up questions |
@@ -29,6 +30,19 @@ overview question ──► community summaries (written once per topic) ──�
 | `sessions.py` | One `ChatSession` per conversation id (idle ones expire, oldest dropped past a limit) |
 | `api.py` | FastAPI routes: `POST /ask`, `DELETE /conversations/{id}`, `GET /communities`, `GET /communities/{id}` |
 | `cli.py` | `python -m rag.cli "Why did we move from AWS to GCP?"`, or `--chat` for a conversation |
+
+## Loading the graph
+
+```bash
+python -m rag.ingest --dry-run   # extract and validate only, prints the counts
+python -m rag.ingest             # and write to Neo4j (creates the constraints and indexes)
+python -m rag.cli "Why did we move from AWS to GCP in 2023, and what were the main concerns?"
+```
+
+`rag/ingest.py` reads `ingestion/data/cleaned_messages.json`, extracts triples with
+`extraction/triple_extractor.py` and writes them with `graph/data_loader.py`. It uses Llama 3
+when Ollama is running and the rule-based extractor otherwise (`--no-llm` forces the rules).
+Loading again replaces the relationships of each message, so nothing is duplicated.
 
 ## Retrieval: repair and fallback
 
@@ -165,8 +179,8 @@ would otherwise match nothing.
 
 ```bash
 python -m pip install -r rag/requirements.txt
-python -m pytest tests/test_rag_week1.py tests/test_rag_contract.py tests/test_rag_memory.py tests/test_rag_api.py tests/test_api_integration.py tests/test_rag_week3.py tests/test_rag_communities.py -v   # no Neo4j or LLM needed
+python -m pytest tests/test_rag_week1.py tests/test_rag_contract.py tests/test_rag_memory.py tests/test_rag_api.py tests/test_api_integration.py tests/test_rag_week3.py tests/test_rag_communities.py tests/test_rag_ingest.py -v   # no Neo4j or LLM needed
 
-# live check against the mock data (Neo4j running, loads data/mock first)
-RUN_NEO4J_TESTS=1 python -m pytest tests/test_rag_contract.py tests/test_rag_week3.py tests/test_rag_communities.py -k live -v
+# live check (Neo4j running; loads data/mock and the 2023 messages first)
+RUN_NEO4J_TESTS=1 python -m pytest tests/test_rag_contract.py tests/test_rag_week3.py tests/test_rag_communities.py tests/test_rag_ingest.py -k live -v
 ```

@@ -47,6 +47,16 @@ CYPHER_EXAMPLES = [
         "r.source_id AS source_id, m.text AS text\n"
         "ORDER BY timestamp LIMIT 25",
     ),
+    (
+        "Why did we move from AWS to GCP in 2023, and what were the main concerns?",
+        "MATCH (a)-[r:ADVOCATED_FOR|ARGUED_AGAINST|AFFECTS]->(t:Technology)\n"
+        "WHERE t.id IN ['aws', 'gcp'] AND r.timestamp.year = 2023\n"
+        "OPTIONAL MATCH (m:Message {id: r.source_id})\n"
+        "RETURN coalesce(a.name, a.summary) + ' ' + toLower(replace(type(r), '_', ' ')) + ' ' + t.name "
+        "+ coalesce(' (' + r.action + ')', '') AS fact, r.timestamp AS timestamp, "
+        "r.source_id AS source_id, m.text AS text\n"
+        "ORDER BY timestamp LIMIT 50",
+    ),
 ]
 
 
