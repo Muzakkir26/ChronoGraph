@@ -17,12 +17,19 @@ from rag.llm import build_chat_model
 def print_result(result: QAResult) -> None:
     if result.standalone_question and result.standalone_question != result.question:
         print(f"(Understood as: {result.standalone_question})\n")
-    print(f"Cypher:\n{result.cypher}\n")
+    for attempt in result.attempts:
+        if attempt.error:
+            print(f"({attempt.strategy} query failed: {attempt.error})")
+    how = f" ({result.retrieval})" if result.retrieval else ""
+    print(f"Cypher{how}:\n{result.cypher}\n")
     if result.error:
         print(f"Error: {result.error}\n")
     print(result.answer)
     if result.citations:
         print("\nSources: " + ", ".join(result.citations))
+    for source in result.sources:
+        if source.text:
+            print(f"  [{source.number}] {source.date} {source.source_id}: {source.text}")
 
 
 def chat_loop(session: ChatSession, read=input) -> None:

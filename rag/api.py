@@ -1,9 +1,9 @@
-"""HTTP routes for the RAG engine: POST /ask and DELETE /conversations/{id}.
+"""HTTP routes for the RAG engine: POST /ask, DELETE /conversations/{id} and GET /communities.
 
 The FastAPI app mounts them with:
 
-    from rag.api import build_router, default_store
-    app.include_router(build_router(default_store))
+    from rag.api import build_router, default_communities, default_store
+    app.include_router(build_router(default_store, default_communities))
 
 Pass the factory itself (not its result) and the store is built on the first
 request, so the app starts and /health answers even when Neo4j or the LLM is
@@ -19,7 +19,9 @@ from typing import Callable, Optional, Union
 from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel, Field
 
-from rag.chain import ChatSession, QAResult, TemporalQAChain
+from rag.chain import ChatSession, QAResult, RetrievalAttempt, TemporalQAChain
+from rag.citations import AnswerSegment, CitedSource, citation_numbers
+from rag.communities import CommunityIndex, CommunitySummary
 from rag.sessions import InvalidConversationId, SessionStore
 from rag.timeline import TimelineFact
 
@@ -40,6 +42,39 @@ class TimelineItem(BaseModel):
     fact: str
     source_id: Optional[str]
     text: Optional[str]
+    citation_number: Optional[int] = Field(
+        default=None, description="Number of the citation in the answer, if this fact was cited."
+    )
+
+
+class AnswerSegmentItem(BaseModel):
+    text: str
+    source_id: Optional[str] = Field(default=None, description="Set when the segment is a citation.")
+    number: Optional[int] = None
+
+
+class HighlightItem(BaseModel):
+    start: int
+    end: int
+
+
+class SourceItem(BaseModel):
+    number: int
+    source_id: str
+    date: str
+    timestamp: Optional[datetime]
+    text: Optional[str]
+    facts: list[str]
+    highlights: list[HighlightItem] = Field(
+        description="Character spans of `text` that the answer relies on, for highlighting."
+    )
+
+
+class AttemptItem(BaseModel):
+    strategy: str
+    cypher: Optional[str]
+    rows: int
+    error: Optional[str]
 
 
 class AskResponse(BaseModel):
@@ -51,28 +86,114 @@ class AskResponse(BaseModel):
     timeline: list[TimelineItem]
     cypher: Optional[str]
     error: Optional[str]
+    answer_segments: list[AnswerSegmentItem] = Field(default_factory=list)
+    sources: list[SourceItem] = Field(default_factory=list)
+    retrieval: Optional[str] = Field(
+        default=None,
+        description="How the facts were found: generated, repaired, fallback or communities.",
+    )
+    attempts: list[AttemptItem] = Field(default_factory=list)
 
 
-def _timeline_item(fact: TimelineFact) -> TimelineItem:
+class CommunityMemberItem(BaseModel):
+    id: str
+    label: str
+    name: str
+    degree: int = Field(description="Number of facts in the community that involve this member.")
+
+
+class CommunityItem(BaseModel):
+    id: str
+    title: str
+    start_date: str
+    end_date: str
+    fact_count: int
+    members: list[CommunityMemberItem]
+    summary: str
+    citations: list[str]
+
+
+class CommunityDetail(CommunityItem):
+    timeline: list[TimelineItem]
+
+
+class CommunityList(BaseModel):
+    communities: list[CommunityItem]
+
+
+def _community_item(summary: CommunitySummary) -> CommunityItem:
+    c = summary.community
+    return CommunityItem(
+        id=c.id,
+        title=c.title,
+        start_date=c.start_date,
+        end_date=c.end_date,
+        fact_count=len(c.facts),
+        members=[
+            CommunityMemberItem(id=m.key.split(":", 1)[1], label=m.label, name=m.name, degree=m.degree)
+            for m in c.members
+        ],
+        summary=summary.summary,
+        citations=list(summary.citations),
+    )
+
+
+def _community_detail(summary: CommunitySummary) -> CommunityDetail:
+    numbers = citation_numbers(summary.citations)
+    return CommunityDetail(
+        **_community_item(summary).model_dump(),
+        timeline=[_timeline_item(f, numbers) for f in summary.community.facts],
+    )
+
+
+def _timeline_item(fact: TimelineFact, numbers: dict[str, int]) -> TimelineItem:
     return TimelineItem(
         date=fact.date,
         timestamp=fact.timestamp,
         fact=fact.fact,
         source_id=fact.source_id,
         text=fact.text,
+        citation_number=numbers.get(fact.source_id) if fact.source_id else None,
+    )
+
+
+def _segment_item(segment: AnswerSegment) -> AnswerSegmentItem:
+    return AnswerSegmentItem(text=segment.text, source_id=segment.source_id, number=segment.number)
+
+
+def _source_item(source: CitedSource) -> SourceItem:
+    return SourceItem(
+        number=source.number,
+        source_id=source.source_id,
+        date=source.date,
+        timestamp=source.timestamp,
+        text=source.text,
+        facts=list(source.facts),
+        highlights=[HighlightItem(start=h.start, end=h.end) for h in source.highlights],
+    )
+
+
+def _attempt_item(attempt: RetrievalAttempt) -> AttemptItem:
+    return AttemptItem(
+        strategy=attempt.strategy, cypher=attempt.cypher, rows=attempt.rows, error=attempt.error
     )
 
 
 def to_response(conversation_id: str, result: QAResult) -> AskResponse:
+    numbers = citation_numbers(result.citations)
     return AskResponse(
         conversation_id=conversation_id,
         question=result.question,
         standalone_question=result.standalone_question,
         answer=result.answer,
         citations=list(result.citations),
-        timeline=[_timeline_item(f) for f in result.timeline],
+        timeline=[_timeline_item(f, numbers) for f in result.timeline],
         cypher=result.cypher,
         error=result.error,
+        answer_segments=[_segment_item(s) for s in result.segments],
+        sources=[_source_item(s) for s in result.sources],
+        retrieval=result.retrieval,
+        attempts=[_attempt_item(a) for a in result.attempts],
     )
 
 
@@ -117,10 +238,55 @@ def _store_getter(source: StoreSource) -> Callable[[], SessionStore]:
     return get
 
 
-def build_router(store: StoreSource) -> APIRouter:
-    """Routes over a ready store, or over a factory called on first use."""
+CommunitySource = Union[CommunityIndex, Callable[[], CommunityIndex]]
+
+
+def _community_getter(source: Optional[CommunitySource]) -> Callable[[], CommunityIndex]:
+    if source is None:
+        return lambda: CommunityIndex([])
+    if isinstance(source, CommunityIndex):
+        return lambda: source
+
+    def get() -> CommunityIndex:
+        try:
+            return source()
+        except _BACKEND_ERRORS:
+            raise
+        except Exception as exc:
+            raise EngineUnavailable(f"Community summaries are not available: {exc}") from exc
+
+    return get
+
+
+def build_router(store: StoreSource, communities: Optional[CommunitySource] = None) -> APIRouter:
+    """Routes over a ready store, or over a factory called on first use.
+
+    `communities` is an index or a factory for one; without it GET /communities is empty.
+    """
     router = APIRouter(tags=["rag"])
     get_store = _store_getter(store)
+    get_communities = _community_getter(communities)
+
+    def community_index() -> CommunityIndex:
+        try:
+            return get_communities()
+        except EngineUnavailable as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        except _BACKEND_ERRORS as exc:
+            raise HTTPException(
+                status_code=503, detail=f"RAG backend unreachable ({type(exc).__name__})"
+            ) from exc
+
+    @router.get("/communities", response_model=CommunityList)
+    def list_communities() -> CommunityList:
+        return CommunityList(communities=[_community_item(s) for s in community_index().summaries])
+
+    @router.get("/communities/{community_id}", response_model=CommunityDetail)
+    def get_community(community_id: str) -> CommunityDetail:
+        summary = community_index().get(community_id)
+        if summary is None:
+            raise HTTPException(status_code=404, detail="community not found")
+        return _community_detail(summary)
 
     # Plain `def` handlers: FastAPI runs them in a worker thread, so the
     # blocking LLM and Neo4j calls do not stall the event loop.
@@ -156,12 +322,30 @@ def build_router(store: StoreSource) -> APIRouter:
 
 
 @lru_cache(maxsize=1)
-def default_store() -> SessionStore:
-    """One store backed by the real LLM and Neo4j, built from environment settings."""
+def default_chain() -> TemporalQAChain:
+    """One chain backed by the real LLM and Neo4j, built from environment settings."""
     from rag.config import RagSettings
     from rag.graph_client import Neo4jReader
     from rag.llm import build_chat_model
 
     settings = RagSettings.from_env()
-    chain = TemporalQAChain(build_chat_model(settings), Neo4jReader(settings), settings.max_rows)
+    return TemporalQAChain(build_chat_model(settings), Neo4jReader(settings), settings.max_rows)
+
+
+@lru_cache(maxsize=1)
+def default_store() -> SessionStore:
+    chain = default_chain()
     return SessionStore(lambda: ChatSession(chain))
+
+
+@lru_cache(maxsize=1)
+def default_communities() -> CommunityIndex:
+    """Summaries of the loaded graph, written once on first use (one LLM call per community).
+
+    The index is also given to the shared chain, so overview questions sent to
+    /ask after this are answered from the summaries.
+    """
+    chain = default_chain()
+    index = CommunityIndex.build(chain.graph, chain.llm)
+    chain.communities = index
+    return index

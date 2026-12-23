@@ -6,21 +6,107 @@ results in date order and asks the LLM for an answer that cites its sources.
 ```
 question ──► LLM writes Cypher ──► cypher_guard (read-only, known schema, LIMIT)
          ──► Neo4j (READ session) ──► timeline (sorted, deduped, dated)
+               │  rejected / refused ──► LLM repairs the query (once)
+               │  nothing found      ──► keyword fallback query (built in code)
          ──► LLM writes answer with [source_id] citations ──► unknown ids dropped
+         ──► answer segments + cited sources with highlight spans
+
+overview question ──► community summaries (written once per topic) ──► cited answer
 ```
 
 | File | What it does |
 |---|---|
 | `schema.py` | Schema text for the prompt, built from `graph/models.py` |
 | `prompts.py` | Question → Cypher prompt (with examples) and the answer prompt |
-| `cypher_guard.py` | Rejects writes, procedure calls, extra statements, unknown labels/relations; caps LIMIT |
+| `cypher_guard.py` | Rejects writes, procedure calls, extra statements (`UnsafeCypherError`), unknown labels/relations; caps LIMIT |
+| `fallback.py` | Keyword query for the people/technologies/years a question names, used when nothing else finds facts |
+| `citations.py` | Removes made-up citations, splits the answer into segments, finds highlight spans in each cited message |
+| `communities.py` | Splits the graph into topics (communities), summarizes each one with citations, answers overview questions from them |
+| `ingest.py` | Fills the graph: cleaned messages → triples → Neo4j (`python -m rag.ingest`) |
 | `timeline.py` | Converts result rows into dated facts in time order |
-| `chain.py` | `TemporalQAChain.ask(question)` → `QAResult`; `ChatSession` for conversations |
+| `chain.py` | `TemporalQAChain.ask(question)` → `QAResult` (generated → repaired → fallback retrieval); `ChatSession` for conversations |
 | `memory.py` | Last few turns of a conversation, and the check for follow-up questions |
 | `llm.py` | Ollama (Llama 3) or OpenAI (GPT-4o), chosen by `RAG_LLM_PROVIDER` |
 | `sessions.py` | One `ChatSession` per conversation id (idle ones expire, oldest dropped past a limit) |
-| `api.py` | FastAPI routes: `POST /ask`, `DELETE /conversations/{id}` |
+| `api.py` | FastAPI routes: `POST /ask`, `DELETE /conversations/{id}`, `GET /communities`, `GET /communities/{id}` |
 | `cli.py` | `python -m rag.cli "Why did we move from AWS to GCP?"`, or `--chat` for a conversation |
+
+## Loading the graph
+
+```bash
+python -m rag.ingest --dry-run   # extract and validate only, prints the counts
+python -m rag.ingest             # and write to Neo4j (creates the constraints and indexes)
+python -m rag.cli "Why did we move from AWS to GCP in 2023, and what were the main concerns?"
+```
+
+`rag/ingest.py` reads `ingestion/data/cleaned_messages.json`, extracts triples with
+`extraction/triple_extractor.py` and writes them with `graph/data_loader.py`. It uses Llama 3
+when Ollama is running and the rule-based extractor otherwise (`--no-llm` forces the rules).
+Loading again replaces the relationships of each message, so nothing is duplicated.
+
+## Retrieval: repair and fallback
+
+`TemporalQAChain.retrieve()` tries up to three ways to find facts, and
+`QAResult.retrieval` says which one worked:
+
+| Strategy | When |
+|---|---|
+| `generated` | The LLM's Cypher passed the guard and found rows. |
+| `repaired` | The guard rejected the query for a schema mistake (unknown label, no RETURN, ...) or Neo4j refused it (`Neo.ClientError.Statement.*`, raised as `QueryError`). The LLM gets the query and the error and writes it again, `max_repairs` times (default 1). |
+| `fallback` | No rows, or every repair failed. `rag/fallback.py` builds a query from the names, technologies and years in the question (`"Why did we replace Memcached in 2025?"` → terms `['memcached']`, year 2025) and returns every dated relationship that touches them. |
+
+Unsafe queries (writes, `CALL`, several statements) raise `UnsafeCypherError` and are never
+repaired or replaced, so the graph is not touched. Connection and auth errors are not
+`QueryError`s and still reach the API as 503. `QAResult.attempts` lists each try with its
+query, row count and error. Turn the fallback off with `TemporalQAChain(..., use_fallback=False)`.
+
+## Citation highlighting
+
+Citations in the answer that look like source ids (`[slack-9999-001]`) but are not in the
+timeline are removed from the answer. Each real source gets a number in order of first use, and
+the result carries what the chat UI needs to show and highlight it:
+
+- `segments`: the answer split into text and citation pieces; joined, they give the answer back
+- `sources`: per cited message, its number, date, text, the facts it supports and `highlights`,
+  the character spans of the message text that match the words of the sentences citing it
+  (e.g. "AWS bill doubled" in "Our AWS bill doubled after the migration")
+- each timeline item's `citation_number`, so the timeline can mark cited facts
+
+## Community summaries
+
+Broad questions ("Give me an overview of the main changes", "Summarize the history of
+the cache layer") need more than one Cypher query can return. `rag/communities.py`
+handles them in the GraphRAG way:
+
+1. One fixed read-only query (`EDGES_QUERY`, checked by the guard) loads every dated claim:
+   `ADVOCATED_FOR`, `ARGUED_AGAINST`, `AFFECTS`, `MADE`, `SUPERSEDES`, with its source message.
+2. People, technologies and decisions linked by those claims form communities: connected
+   components, with any component over 12 nodes split by weighted label propagation.
+   Each node is in one community, the result is the same on every run, and communities
+   with fewer than 2 facts are skipped. A fact that links two communities is kept in both.
+3. The LLM writes a 3–5 sentence summary of each community's timeline, citing sources.
+   Made-up citations are removed, as for normal answers.
+4. `CommunityIndex.relevant(question)` picks the communities whose members the question
+   names, or the largest ones when it names none.
+
+`TemporalQAChain(..., communities=index)` answers questions that ask for an overview,
+summary, key decisions or "what happened" from the chosen summaries, without writing
+Cypher. `retrieval` is then `communities`, and `timeline`, `sources` and `segments` come
+from the cited facts as usual. Without an index, or for specific questions, the normal
+generated → repaired → fallback retrieval runs.
+
+```python
+index = CommunityIndex.build(reader, llm)             # one LLM call per community
+chain = TemporalQAChain(llm, reader, communities=index)
+chain.ask("Give me an overview of the main changes")  # retrieval == "communities"
+```
+
+Over HTTP, `GET /communities` lists each community's `id`, `title`, `start_date`,
+`end_date`, `fact_count`, `members` (`id`, `label`, `name`, `degree`), `summary` and
+`citations`. `GET /communities/{id}` adds its `timeline`, and returns 404 for an unknown id.
+The summaries are written on the first `GET /communities` and kept. From then on the
+shared chain behind `/ask` uses them for overview questions. If the LLM or Neo4j
+is not available, the route returns 503.
 
 ## Follow-up questions
 
@@ -60,8 +146,27 @@ Send the returned `conversation_id` with the next question so follow-ups keep co
 ```
 
 The reply has `answer`, `citations` (source ids used in the answer), `timeline`
-(`date`, `timestamp`, `fact`, `source_id`, `text`, oldest first), `cypher`,
-`standalone_question` and `error` (set when the generated query was rejected).
+(`date`, `timestamp`, `fact`, `source_id`, `text`, `citation_number`, oldest first), `cypher`,
+`standalone_question` and `error` (set when no query could be run). For citation highlighting
+it also has `answer_segments` (`text`, `source_id`, `number`) and `sources` (`number`,
+`source_id`, `date`, `timestamp`, `text`, `facts`, `highlights: [{start, end}]`). `retrieval`
+(`generated`, `repaired` or `fallback`) and `attempts` (`strategy`, `cypher`, `rows`, `error`)
+show how the facts were found.
+
+```json
+{
+  "answer": "In March 2023 Engineer_A said the AWS bill doubled [slack-1042].",
+  "answer_segments": [
+    {"text": "In March 2023 Engineer_A said the AWS bill doubled ", "source_id": null, "number": null},
+    {"text": "[slack-1042]", "source_id": "slack-1042", "number": 1},
+    {"text": ".", "source_id": null, "number": null}
+  ],
+  "sources": [{"number": 1, "source_id": "slack-1042", "date": "2023-03-14",
+               "text": "Our AWS bill doubled after the migration to EKS.",
+               "facts": ["Engineer_A argued against AWS"], "highlights": [{"start": 4, "end": 20}]}],
+  "retrieval": "generated"
+}
+```
 `DELETE /conversations/{id}` clears a conversation (404 if it is not open).
 
 Cypher queries must return `fact`, `timestamp`, `source_id` and, if available, `text`.
@@ -74,8 +179,8 @@ would otherwise match nothing.
 
 ```bash
 python -m pip install -r rag/requirements.txt
-python -m pytest tests/test_rag_week1.py tests/test_rag_contract.py tests/test_rag_memory.py tests/test_rag_api.py tests/test_api_integration.py -v   # no Neo4j or LLM needed
+python -m pytest tests/test_rag_week1.py tests/test_rag_contract.py tests/test_rag_memory.py tests/test_rag_api.py tests/test_api_integration.py tests/test_rag_week3.py tests/test_rag_communities.py tests/test_rag_ingest.py -v   # no Neo4j or LLM needed
 
-# live check against the mock data (Neo4j running, loads data/mock first)
-RUN_NEO4J_TESTS=1 python -m pytest tests/test_rag_contract.py -k live -v
+# live check (Neo4j running; loads data/mock and the 2023 messages first)
+RUN_NEO4J_TESTS=1 python -m pytest tests/test_rag_contract.py tests/test_rag_week3.py tests/test_rag_communities.py tests/test_rag_ingest.py -k live -v
 ```

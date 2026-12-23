@@ -47,6 +47,16 @@ CYPHER_EXAMPLES = [
         "r.source_id AS source_id, m.text AS text\n"
         "ORDER BY timestamp LIMIT 25",
     ),
+    (
+        "Why did we move from AWS to GCP in 2023, and what were the main concerns?",
+        "MATCH (a)-[r:ADVOCATED_FOR|ARGUED_AGAINST|AFFECTS]->(t:Technology)\n"
+        "WHERE t.id IN ['aws', 'gcp'] AND r.timestamp.year = 2023\n"
+        "OPTIONAL MATCH (m:Message {id: r.source_id})\n"
+        "RETURN coalesce(a.name, a.summary) + ' ' + toLower(replace(type(r), '_', ' ')) + ' ' + t.name "
+        "+ coalesce(' (' + r.action + ')', '') AS fact, r.timestamp AS timestamp, "
+        "r.source_id AS source_id, m.text AS text\n"
+        "ORDER BY timestamp LIMIT 50",
+    ),
 ]
 
 
@@ -95,3 +105,57 @@ Standalone question:"""
 
 def condense_prompt() -> ChatPromptTemplate:
     return ChatPromptTemplate.from_messages([("system", CONDENSE_SYSTEM), ("human", CONDENSE_HUMAN)])
+
+
+REPAIR_HUMAN = """Question: {question}
+
+This Cypher query did not work:
+{query}
+
+Problem: {error}
+
+Write a corrected query that follows every rule above. Output only the Cypher query."""
+
+
+def repair_prompt() -> ChatPromptTemplate:
+    """Second try at the Cypher query, with the first query and the reason it failed."""
+    return ChatPromptTemplate.from_messages([("system", CYPHER_SYSTEM), ("human", REPAIR_HUMAN)])
+
+
+COMMUNITY_SYSTEM = """You summarize one topic from a company's engineering history: a group of people, technologies and decisions that appear together.
+
+Rules:
+- Write 3 to 5 sentences in date order: what changed, who pushed for or against it, and why.
+- After every claim, cite its source in square brackets, e.g. [slack-arch-2025-02-14-001].
+- Cite only source ids that appear in the facts.
+- Use only the facts given. Do not guess."""
+
+COMMUNITY_HUMAN = """Members: {members}
+Period: {period}
+
+Facts in date order:
+{timeline}"""
+
+
+def community_prompt() -> ChatPromptTemplate:
+    """Summary of one community of the graph, written once and reused."""
+    return ChatPromptTemplate.from_messages([("system", COMMUNITY_SYSTEM), ("human", COMMUNITY_HUMAN)])
+
+
+OVERVIEW_SYSTEM = """You answer broad questions about a company's engineering history from topic summaries.
+
+Rules:
+- Use ONLY the topic summaries given. Keep the story in date order.
+- Keep the [source_id] citations from the summaries next to the claims they support.
+- Cite only source ids that appear in the summaries.
+- If the summaries do not answer the question, say so plainly. Do not guess."""
+
+OVERVIEW_HUMAN = """Question: {question}
+
+Topic summaries:
+{summaries}"""
+
+
+def overview_prompt() -> ChatPromptTemplate:
+    """Answer to an overview question, built from community summaries."""
+    return ChatPromptTemplate.from_messages([("system", OVERVIEW_SYSTEM), ("human", OVERVIEW_HUMAN)])

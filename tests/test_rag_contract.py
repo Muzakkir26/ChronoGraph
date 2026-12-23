@@ -213,7 +213,9 @@ def test_live_examples_return_dated_cited_rows() -> None:
 
     redis = results["What decisions affected Redis in 2025?"]
     memcached = results["Why did we replace Memcached?"]
+    # The 2023 history (rag/ingest.py) may be loaded too, so only the year filter pins the year.
     assert redis and memcached
-    for fact in redis + memcached:
-        assert fact.timestamp is not None and fact.timestamp.year == 2025
-        assert fact.source_id == "slack-arch-2025-02-14-001"
+    assert {fact.timestamp.year for fact in redis} == {2025}
+    for facts in (redis, memcached):
+        assert all(fact.timestamp is not None for fact in facts)
+        assert "slack-arch-2025-02-14-001" in {fact.source_id for fact in facts}

@@ -30,6 +30,13 @@ class CypherValidationError(ValueError):
     """Raised when generated Cypher is unsafe or does not match the schema."""
 
 
+class UnsafeCypherError(CypherValidationError):
+    """The query tries to write, call procedures or run several statements.
+
+    Unlike a schema mistake, this is never sent back to the LLM for repair.
+    """
+
+
 def clean_cypher(raw: str) -> str:
     """Strip code fences, surrounding whitespace and a trailing semicolon."""
     text = _FENCE.sub("", raw.strip()).strip()
@@ -63,11 +70,11 @@ def validate_cypher(raw: str, max_rows: int = 50) -> str:
     code = _STRING_LITERAL.sub("''", query)
 
     if ";" in code:
-        raise CypherValidationError("Only one statement is allowed")
+        raise UnsafeCypherError("Only one statement is allowed")
 
     for keyword in WRITE_KEYWORDS:
         if re.search(rf"\b{keyword}\b", code, re.IGNORECASE):
-            raise CypherValidationError(f"Write or procedure keyword not allowed: {keyword}")
+            raise UnsafeCypherError(f"Write or procedure keyword not allowed: {keyword}")
 
     if not re.search(r"\b(MATCH|RETURN)\b", code, re.IGNORECASE):
         raise CypherValidationError("Query must MATCH and RETURN data")
