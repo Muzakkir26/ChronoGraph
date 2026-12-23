@@ -11,6 +11,7 @@ import {
   useEdgesState,
   useNodesState,
   useReactFlow,
+  useViewport,
   type EdgeTypes,
   type NodeTypes,
 } from "@xyflow/react";
@@ -31,6 +32,7 @@ interface KnowledgeGraphCanvasProps {
   dataset?: GraphDataset;
   expanded?: boolean;
   onSelectCitationId?: (citationId: string) => void;
+  highlightedNodeId?: string | null;
 }
 
 const NODE_TYPES = {
@@ -78,12 +80,19 @@ function InnerKnowledgeGraphCanvas({
   dataset = DEFAULT_GRAPH_DATASET,
   expanded = false,
   onSelectCitationId,
+  highlightedNodeId = null,
 }: KnowledgeGraphCanvasProps) {
   const [entityFilter, setEntityFilter] = useState<EntityFilter>("all");
   const [relationFilter, setRelationFilter] = useState<RelationFilter>("all");
-  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(
+    highlightedNodeId,
+  );
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
-  const { fitView } = useReactFlow<ChronoGraphNode, ChronoGraphEdge>();
+  const { fitView, zoomIn, zoomOut } = useReactFlow<
+    ChronoGraphNode,
+    ChronoGraphEdge
+  >();
+  const { zoom } = useViewport();
 
   const [nodes, setNodes, onNodesChange] = useNodesState<ChronoGraphNode>(
     dataset.nodes,
@@ -101,9 +110,16 @@ function InnerKnowledgeGraphCanvas({
     [dataset.nodes],
   );
 
+  const effectiveSelectedNodeId =
+    selectedNodeId && nodes.some((node) => node.id === selectedNodeId)
+      ? selectedNodeId
+      : highlightedNodeId && nodes.some((node) => node.id === highlightedNodeId)
+        ? highlightedNodeId
+        : null;
+
   const selectedNode = useMemo(
-    () => nodes.find((node) => node.id === selectedNodeId) ?? null,
-    [nodes, selectedNodeId],
+    () => nodes.find((node) => node.id === effectiveSelectedNodeId) ?? null,
+    [nodes, effectiveSelectedNodeId],
   );
 
   const selectedEdge = useMemo(
@@ -129,14 +145,17 @@ function InnerKnowledgeGraphCanvas({
           edge.source === selectedNode.id || edge.target === selectedNode.id,
       )
       .map((edge) => {
-        const peerId =
-          edge.source === selectedNode.id ? edge.target : edge.source;
+        const isOutgoing = edge.source === selectedNode.id;
+        const peerId = isOutgoing ? edge.target : edge.source;
         const peerNode = dataset.nodes.find((n) => n.id === peerId);
         return {
           id: edge.id,
+          peerId,
+          direction: isOutgoing ? "outgoing" : "incoming",
           relation: edge.data?.relation ?? "RELATED_TO",
           dateLabel: edge.data?.dateLabel,
           peerLabel: peerNode?.data.label ?? peerId,
+          citationId: edge.data?.citationId,
         };
       });
   }, [selectedNode, dataset.edges, dataset.nodes]);
@@ -170,6 +189,31 @@ function InnerKnowledgeGraphCanvas({
     void fitView({ padding: 0.18, duration: 200 });
   }
 
+  function handleSelectNodeById(nodeId: string) {
+    const targetNode = dataset.nodes.find((node) => node.id === nodeId);
+    if (!targetNode) return;
+    if (!nodes.some((node) => node.id === nodeId)) {
+      updateFilters("all", "all");
+    }
+    setSelectedEdgeId(null);
+    setSelectedNodeId(nodeId);
+    if (targetNode.data.citationId && onSelectCitationId) {
+      onSelectCitationId(targetNode.data.citationId);
+    }
+  }
+
+  function handleZoomIn() {
+    void zoomIn({ duration: 180 });
+  }
+
+  function handleZoomOut() {
+    void zoomOut({ duration: 180 });
+  }
+
+  function handleFitView() {
+    void fitView({ padding: 0.18, duration: 220 });
+  }
+
   function handleResetGraph() {
     setEntityFilter("all");
     setRelationFilter("all");
@@ -180,12 +224,14 @@ function InnerKnowledgeGraphCanvas({
     void fitView({ padding: 0.18, duration: 250 });
   }
 
+  const zoomPercent = Math.round((Number.isFinite(zoom) ? zoom : 1) * 100);
+
   return (
     <section
       aria-label="Interactive Knowledge Graph"
       className="flex flex-col overflow-hidden rounded-xl border border-border bg-surface-muted/30"
     >
-      <div className="flex flex-col gap-2 border-b border-border bg-surface px-3.5 py-2.5">
+      <div className="flex flex-col gap-2.5 border-b border-border bg-surface px-3 py-2.5 sm:px-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -205,33 +251,42 @@ function InnerKnowledgeGraphCanvas({
           <div className="flex flex-wrap items-center gap-1.5">
             <div
               role="group"
-              aria-label="Filter graph entities"
-              className="inline-flex rounded-lg border border-border bg-surface-muted p-0.5"
+              aria-label="Graph zoom and view controls"
+              className="inline-flex items-center rounded-lg border border-border bg-surface-muted p-0.5"
             >
-              {(
-                [
-                  { id: "all", label: "All" },
-                  { id: "person", label: "People" },
-                  { id: "technology", label: "Tech" },
-                ] as const
-              ).map((item) => {
-                const active = entityFilter === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => updateFilters(item.id, relationFilter)}
-                    className={`cursor-pointer rounded-md px-2 py-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                      active
-                        ? "bg-surface text-foreground shadow-2xs"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
+              <button
+                type="button"
+                onClick={handleZoomOut}
+                title="Zoom out"
+                aria-label="Zoom out graph"
+                className="cursor-pointer rounded-md px-2 py-1 font-mono text-[11px] font-semibold text-foreground transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                −
+              </button>
+              <span
+                aria-label="Current zoom level"
+                className="min-w-[40px] px-1 text-center font-mono text-[10px] tabular-nums text-muted-foreground"
+              >
+                {zoomPercent}%
+              </span>
+              <button
+                type="button"
+                onClick={handleZoomIn}
+                title="Zoom in"
+                aria-label="Zoom in graph"
+                className="cursor-pointer rounded-md px-2 py-1 font-mono text-[11px] font-semibold text-foreground transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                +
+              </button>
+              <button
+                type="button"
+                onClick={handleFitView}
+                title="Fit graph to view"
+                aria-label="Fit graph to view"
+                className="cursor-pointer rounded-md px-2 py-1 text-[11px] font-medium text-foreground transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                Fit
+              </button>
             </div>
 
             <button
@@ -246,45 +301,78 @@ function InnerKnowledgeGraphCanvas({
           </div>
         </div>
 
-        <div
-          role="group"
-          aria-label="Filter graph relationships"
-          className="flex flex-wrap items-center gap-1.5"
-        >
-          <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-            Relationships:
-          </span>
-          {(
-            [
-              { id: "all", label: "All Edges" },
-              { id: "ADVOCATED_FOR", label: "ADVOCATED_FOR" },
-              { id: "ARGUED_AGAINST", label: "ARGUED_AGAINST" },
-            ] as const
-          ).map((item) => {
-            const active = relationFilter === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => updateFilters(entityFilter, item.id)}
-                className={`cursor-pointer rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                  active
-                    ? "border-accent bg-accent-soft text-accent"
-                    : "border-border bg-surface-muted/60 text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div
+            role="group"
+            aria-label="Filter graph entities"
+            className="inline-flex rounded-lg border border-border bg-surface-muted p-0.5"
+          >
+            {(
+              [
+                { id: "all", label: "All" },
+                { id: "person", label: "People" },
+                { id: "technology", label: "Tech" },
+              ] as const
+            ).map((item) => {
+              const active = entityFilter === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => updateFilters(item.id, relationFilter)}
+                  className={`cursor-pointer rounded-md px-2 py-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                    active
+                      ? "bg-surface text-foreground shadow-2xs"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            role="group"
+            aria-label="Filter graph relationships"
+            className="flex flex-wrap items-center gap-1.5"
+          >
+            <span className="hidden text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:inline">
+              Relationships:
+            </span>
+            {(
+              [
+                { id: "all", label: "All Edges" },
+                { id: "ADVOCATED_FOR", label: "ADVOCATED_FOR" },
+                { id: "ARGUED_AGAINST", label: "ARGUED_AGAINST" },
+              ] as const
+            ).map((item) => {
+              const active = relationFilter === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => updateFilters(entityFilter, item.id)}
+                  className={`cursor-pointer rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                    active
+                      ? "border-accent bg-accent-soft text-accent"
+                      : "border-border bg-surface-muted/60 text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
       <div
         data-testid="graph-canvas-container"
         className={`relative w-full bg-background/50 ${
-          expanded ? "h-[380px] sm:h-[440px]" : "h-[280px] sm:h-[320px]"
+          expanded ? "h-[360px] sm:h-[440px]" : "h-[270px] sm:h-[320px]"
         }`}
       >
         <ReactFlow<ChronoGraphNode, ChronoGraphEdge>
@@ -313,6 +401,10 @@ function InnerKnowledgeGraphCanvas({
             setSelectedNodeId(null);
             setSelectedEdgeId(null);
           }}
+          nodesDraggable
+          panOnDrag
+          zoomOnScroll
+          zoomOnPinch
           fitView
           fitViewOptions={{ padding: 0.18 }}
           minZoom={0.45}
@@ -373,13 +465,17 @@ function InnerKnowledgeGraphCanvas({
           {selectedConnections.length > 0 && (
             <div className="flex flex-wrap gap-1.5 pt-0.5">
               {selectedConnections.map((conn) => (
-                <span
+                <button
                   key={conn.id}
-                  className="rounded-md border border-border bg-surface-muted px-2 py-0.5 font-mono text-[10px] text-foreground"
+                  type="button"
+                  onClick={() => handleSelectNodeById(conn.peerId)}
+                  className="cursor-pointer rounded-md border border-border bg-surface-muted px-2 py-0.5 font-mono text-[10px] text-foreground transition-colors hover:border-accent/60 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
-                  {conn.relation} → {conn.peerLabel}
+                  {conn.direction === "outgoing"
+                    ? `${conn.relation} → ${conn.peerLabel}`
+                    : `${conn.peerLabel} → ${conn.relation}`}
                   {conn.dateLabel ? ` (${conn.dateLabel})` : ""}
-                </span>
+                </button>
               ))}
             </div>
           )}
@@ -410,6 +506,22 @@ function InnerKnowledgeGraphCanvas({
               {selectedEdge.data.summary}
             </p>
           )}
+          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+            <button
+              type="button"
+              onClick={() => handleSelectNodeById(selectedEdge.source)}
+              className="cursor-pointer rounded-md border border-border bg-surface-muted px-2 py-0.5 text-[10px] font-medium text-foreground transition-colors hover:border-accent/50"
+            >
+              Inspect {selectedEdgeEndpoints.sourceLabel}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSelectNodeById(selectedEdge.target)}
+              className="cursor-pointer rounded-md border border-border bg-surface-muted px-2 py-0.5 text-[10px] font-medium text-foreground transition-colors hover:border-accent/50"
+            >
+              Inspect {selectedEdgeEndpoints.targetLabel}
+            </button>
+          </div>
         </div>
       )}
 
@@ -432,7 +544,7 @@ function InnerKnowledgeGraphCanvas({
             ARGUED_AGAINST
           </span>
         </div>
-        <span>Click any node or edge to inspect</span>
+        <span>Drag nodes to move · Pan &amp; zoom canvas</span>
       </div>
     </section>
   );

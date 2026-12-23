@@ -29,28 +29,27 @@ if (typeof window !== "undefined") {
     observe(target: Element) {
       const width = target.classList?.contains("react-flow__node") ? 192 : 640;
       const height = target.classList?.contains("react-flow__node") ? 72 : 360;
-      this.callback(
-        [
-          {
-            target,
-            contentRect: {
-              width,
-              height,
-              top: 0,
-              left: 0,
-              bottom: height,
-              right: width,
-              x: 0,
-              y: 0,
-              toJSON: () => ({}),
-            },
-            borderBoxSize: [],
-            contentBoxSize: [],
-            devicePixelContentBoxSize: [],
-          } as ResizeObserverEntry,
-        ],
-        this,
-      );
+      const entry = {
+        target,
+        contentRect: {
+          width,
+          height,
+          top: 0,
+          left: 0,
+          bottom: height,
+          right: width,
+          x: 0,
+          y: 0,
+          toJSON: () => ({}),
+        },
+        borderBoxSize: [],
+        contentBoxSize: [],
+        devicePixelContentBoxSize: [],
+      } as ResizeObserverEntry;
+      // Defer delivery until parent effects finish mounting refs (e.g. React Flow domNode).
+      queueMicrotask(() => {
+        this.callback([entry], this);
+      });
     }
     unobserve() {}
     disconnect() {}
