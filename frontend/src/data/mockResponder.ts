@@ -328,6 +328,10 @@ function buildContextualFollowUp(
   };
 }
 
+export const MOCK_TOPIC_CITATIONS: Citation[] = TOPIC_TEMPLATES.flatMap(
+  (topic) => topic.citations,
+);
+
 /**
  * Generates a temporary mock assistant reply using indexed fixtures and active thread context.
  */

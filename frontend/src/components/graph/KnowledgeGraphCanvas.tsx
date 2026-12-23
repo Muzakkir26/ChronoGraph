@@ -11,6 +11,7 @@ import {
   useEdgesState,
   useNodesState,
   useReactFlow,
+  type EdgeTypes,
   type NodeTypes,
 } from "@xyflow/react";
 import { DEFAULT_GRAPH_DATASET } from "@/data/graphData";
@@ -20,9 +21,11 @@ import type {
   GraphDataset,
 } from "@/data/types";
 import { PersonNode } from "./PersonNode";
+import { RelationEdge } from "./RelationEdge";
 import { TechnologyNode } from "./TechnologyNode";
 
 type EntityFilter = "all" | "person" | "technology";
+type RelationFilter = "all" | "ADVOCATED_FOR" | "ARGUED_AGAINST";
 
 interface KnowledgeGraphCanvasProps {
   dataset?: GraphDataset;
@@ -35,18 +38,37 @@ const NODE_TYPES = {
   technology: TechnologyNode,
 } as unknown as NodeTypes;
 
-function filterDataset(
+const EDGE_TYPES = {
+  relation: RelationEdge,
+} as unknown as EdgeTypes;
+
+function applyGraphFilters(
   dataset: GraphDataset,
-  filter: EntityFilter,
+  entityFilter: EntityFilter,
+  relationFilter: RelationFilter,
 ): { nodes: ChronoGraphNode[]; edges: ChronoGraphEdge[] } {
-  if (filter === "all") {
-    return { nodes: dataset.nodes, edges: dataset.edges };
+  let visibleEdges =
+    relationFilter === "all"
+      ? dataset.edges
+      : dataset.edges.filter((edge) => edge.data?.relation === relationFilter);
+
+  let visibleNodes =
+    entityFilter === "all"
+      ? dataset.nodes
+      : dataset.nodes.filter((node) => node.type === entityFilter);
+
+  if (relationFilter !== "all" && entityFilter === "all") {
+    const connectedIds = new Set<string>();
+    for (const edge of visibleEdges) {
+      connectedIds.add(edge.source);
+      connectedIds.add(edge.target);
+    }
+    visibleNodes = visibleNodes.filter((node) => connectedIds.has(node.id));
   }
 
-  const visibleNodes = dataset.nodes.filter((node) => node.type === filter);
-  const visibleIds = new Set(visibleNodes.map((node) => node.id));
-  const visibleEdges = dataset.edges.filter(
-    (edge) => visibleIds.has(edge.source) && visibleIds.has(edge.target),
+  const visibleNodeIds = new Set(visibleNodes.map((node) => node.id));
+  visibleEdges = visibleEdges.filter(
+    (edge) => visibleNodeIds.has(edge.source) && visibleNodeIds.has(edge.target),
   );
 
   return { nodes: visibleNodes, edges: visibleEdges };
@@ -57,8 +79,10 @@ function InnerKnowledgeGraphCanvas({
   expanded = false,
   onSelectCitationId,
 }: KnowledgeGraphCanvasProps) {
-  const [filter, setFilter] = useState<EntityFilter>("all");
+  const [entityFilter, setEntityFilter] = useState<EntityFilter>("all");
+  const [relationFilter, setRelationFilter] = useState<RelationFilter>("all");
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
   const { fitView } = useReactFlow<ChronoGraphNode, ChronoGraphEdge>();
 
   const [nodes, setNodes, onNodesChange] = useNodesState<ChronoGraphNode>(
@@ -82,6 +106,21 @@ function InnerKnowledgeGraphCanvas({
     [nodes, selectedNodeId],
   );
 
+  const selectedEdge = useMemo(
+    () => edges.find((edge) => edge.id === selectedEdgeId) ?? null,
+    [edges, selectedEdgeId],
+  );
+
+  const selectedEdgeEndpoints = useMemo(() => {
+    if (!selectedEdge) return null;
+    const sourceNode = dataset.nodes.find((n) => n.id === selectedEdge.source);
+    const targetNode = dataset.nodes.find((n) => n.id === selectedEdge.target);
+    return {
+      sourceLabel: sourceNode?.data.label ?? selectedEdge.source,
+      targetLabel: targetNode?.data.label ?? selectedEdge.target,
+    };
+  }, [selectedEdge, dataset.nodes]);
+
   const selectedConnections = useMemo(() => {
     if (!selectedNode) return [];
     return dataset.edges
@@ -102,23 +141,40 @@ function InnerKnowledgeGraphCanvas({
       });
   }, [selectedNode, dataset.edges, dataset.nodes]);
 
-  function handleFilterChange(nextFilter: EntityFilter) {
-    const next = filterDataset(dataset, nextFilter);
-    setFilter(nextFilter);
+  function updateFilters(
+    nextEntityFilter: EntityFilter,
+    nextRelationFilter: RelationFilter,
+  ) {
+    const next = applyGraphFilters(
+      dataset,
+      nextEntityFilter,
+      nextRelationFilter,
+    );
+    setEntityFilter(nextEntityFilter);
+    setRelationFilter(nextRelationFilter);
     setNodes(next.nodes);
     setEdges(next.edges);
+
     if (
       selectedNodeId &&
       !next.nodes.some((node) => node.id === selectedNodeId)
     ) {
       setSelectedNodeId(null);
     }
+    if (
+      selectedEdgeId &&
+      !next.edges.some((edge) => edge.id === selectedEdgeId)
+    ) {
+      setSelectedEdgeId(null);
+    }
     void fitView({ padding: 0.18, duration: 200 });
   }
 
   function handleResetGraph() {
-    setFilter("all");
+    setEntityFilter("all");
+    setRelationFilter("all");
     setSelectedNodeId(null);
+    setSelectedEdgeId(null);
     setNodes(dataset.nodes);
     setEdges(dataset.edges);
     void fitView({ padding: 0.18, duration: 250 });
@@ -129,69 +185,106 @@ function InnerKnowledgeGraphCanvas({
       aria-label="Interactive Knowledge Graph"
       className="flex flex-col overflow-hidden rounded-xl border border-border bg-surface-muted/30"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface px-3.5 py-2.5">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="truncate text-xs font-semibold text-foreground">
-              {dataset.title}
-            </h3>
-            <span className="rounded-full border border-border bg-surface-muted px-2 py-0.5 font-mono text-[10px] tabular-nums text-muted-foreground">
-              {peopleCount} People · {techCount} Tech
-            </span>
+      <div className="flex flex-col gap-2 border-b border-border bg-surface px-3.5 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="truncate text-xs font-semibold text-foreground">
+                {dataset.title}
+              </h3>
+              <span className="rounded-full border border-border bg-surface-muted px-2 py-0.5 font-mono text-[10px] tabular-nums text-muted-foreground">
+                {peopleCount} People · {techCount} Tech · {dataset.edges.length}{" "}
+                Edges
+              </span>
+            </div>
+            <p className="truncate text-[11px] text-muted-foreground">
+              {dataset.subtitle}
+            </p>
           </div>
-          <p className="truncate text-[11px] text-muted-foreground">
-            {dataset.subtitle}
-          </p>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <div
+              role="group"
+              aria-label="Filter graph entities"
+              className="inline-flex rounded-lg border border-border bg-surface-muted p-0.5"
+            >
+              {(
+                [
+                  { id: "all", label: "All" },
+                  { id: "person", label: "People" },
+                  { id: "technology", label: "Tech" },
+                ] as const
+              ).map((item) => {
+                const active = entityFilter === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => updateFilters(item.id, relationFilter)}
+                    className={`cursor-pointer rounded-md px-2 py-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                      active
+                        ? "bg-surface text-foreground shadow-2xs"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleResetGraph}
+              title="Fit and reset graph layout"
+              aria-label="Reset graph view"
+              className="cursor-pointer rounded-lg border border-border bg-surface-muted px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors hover:border-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              Reset
+            </button>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          <div
-            role="group"
-            aria-label="Filter graph entities"
-            className="inline-flex rounded-lg border border-border bg-surface-muted p-0.5"
-          >
-            {(
-              [
-                { id: "all", label: "All" },
-                { id: "person", label: "People" },
-                { id: "technology", label: "Tech" },
-              ] as const
-            ).map((item) => {
-              const active = filter === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => handleFilterChange(item.id)}
-                  className={`cursor-pointer rounded-md px-2 py-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                    active
-                      ? "bg-surface text-foreground shadow-2xs"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            onClick={handleResetGraph}
-            title="Fit and reset graph layout"
-            aria-label="Reset graph view"
-            className="cursor-pointer rounded-lg border border-border bg-surface-muted px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors hover:border-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-          >
-            Reset
-          </button>
+        <div
+          role="group"
+          aria-label="Filter graph relationships"
+          className="flex flex-wrap items-center gap-1.5"
+        >
+          <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+            Relationships:
+          </span>
+          {(
+            [
+              { id: "all", label: "All Edges" },
+              { id: "ADVOCATED_FOR", label: "ADVOCATED_FOR" },
+              { id: "ARGUED_AGAINST", label: "ARGUED_AGAINST" },
+            ] as const
+          ).map((item) => {
+            const active = relationFilter === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => updateFilters(entityFilter, item.id)}
+                className={`cursor-pointer rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  active
+                    ? "border-accent bg-accent-soft text-accent"
+                    : "border-border bg-surface-muted/60 text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
       <div
         data-testid="graph-canvas-container"
         className={`relative w-full bg-background/50 ${
-          expanded ? "h-[380px] sm:h-[440px]" : "h-[280px] sm:h-[310px]"
+          expanded ? "h-[380px] sm:h-[440px]" : "h-[280px] sm:h-[320px]"
         }`}
       >
         <ReactFlow<ChronoGraphNode, ChronoGraphEdge>
@@ -199,15 +292,27 @@ function InnerKnowledgeGraphCanvas({
           nodes={nodes}
           edges={edges}
           nodeTypes={NODE_TYPES}
+          edgeTypes={EDGE_TYPES}
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
           onNodeClick={(_event, node) => {
+            setSelectedEdgeId(null);
             setSelectedNodeId(node.id);
             if (node.data.citationId && onSelectCitationId) {
               onSelectCitationId(node.data.citationId);
             }
           }}
-          onPaneClick={() => setSelectedNodeId(null)}
+          onEdgeClick={(_event, edge) => {
+            setSelectedNodeId(null);
+            setSelectedEdgeId(edge.id);
+            if (edge.data?.citationId && onSelectCitationId) {
+              onSelectCitationId(edge.data.citationId);
+            }
+          }}
+          onPaneClick={() => {
+            setSelectedNodeId(null);
+            setSelectedEdgeId(null);
+          }}
           fitView
           fitViewOptions={{ padding: 0.18 }}
           minZoom={0.45}
@@ -281,6 +386,33 @@ function InnerKnowledgeGraphCanvas({
         </div>
       )}
 
+      {selectedEdge && selectedEdgeEndpoints && (
+        <div
+          aria-label="Selected relationship details"
+          className="space-y-1.5 border-t border-border bg-surface px-3.5 py-2.5 text-xs"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono text-[11px] font-semibold text-foreground">
+              {selectedEdgeEndpoints.sourceLabel} →{" "}
+              <span className="text-accent">
+                {selectedEdge.data?.relation ?? "RELATED_TO"}
+              </span>{" "}
+              → {selectedEdgeEndpoints.targetLabel}
+            </span>
+            {selectedEdge.data?.dateLabel && (
+              <span className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                {selectedEdge.data.dateLabel}
+              </span>
+            )}
+          </div>
+          {selectedEdge.data?.summary && (
+            <p className="text-xs leading-5 text-muted-foreground">
+              {selectedEdge.data.summary}
+            </p>
+          )}
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-surface/90 px-3.5 py-2 text-[11px] text-muted-foreground">
         <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-1.5">
@@ -291,15 +423,23 @@ function InnerKnowledgeGraphCanvas({
             <span className="h-2.5 w-2.5 rounded-xs bg-tech-accent" />
             Technology
           </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-0.5 w-3.5 bg-success" />
+            ADVOCATED_FOR
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-0.5 w-3.5 border-t-2 border-dashed border-warning" />
+            ARGUED_AGAINST
+          </span>
         </div>
-        <span>Drag nodes or click an entity to inspect</span>
+        <span>Click any node or edge to inspect</span>
       </div>
     </section>
   );
 }
 
 /**
- * Interactive React Flow knowledge graph showing Person and Technology entities.
+ * Interactive React Flow knowledge graph showing Person, Technology, and directional relationships.
  */
 export function KnowledgeGraphCanvas(props: KnowledgeGraphCanvasProps) {
   const activeDataset = props.dataset ?? DEFAULT_GRAPH_DATASET;
@@ -308,7 +448,7 @@ export function KnowledgeGraphCanvas(props: KnowledgeGraphCanvasProps) {
     <ReactFlowProvider
       key={activeDataset.id}
       initialWidth={640}
-      initialHeight={props.expanded ? 420 : 300}
+      initialHeight={props.expanded ? 420 : 310}
       initialNodes={activeDataset.nodes}
       initialEdges={activeDataset.edges}
       fitView

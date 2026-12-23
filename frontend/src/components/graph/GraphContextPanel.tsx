@@ -1,33 +1,49 @@
+"use client";
+
+import { useState } from "react";
+import { DecisionTimeline } from "@/components/timeline/DecisionTimeline";
 import { DEFAULT_GRAPH_DATASET } from "@/data/graphData";
 import { SOURCE_BADGE_META } from "@/data/sampleConversation";
 import { GRAPH_NODE_LABELS, GRAPH_RELATIONS } from "@/data/samplePrompts";
-import type { Citation, GraphDataset } from "@/data/types";
+import { DEFAULT_TIMELINE_DATASET } from "@/data/timelineData";
+import type { Citation, GraphDataset, TimelineDataset } from "@/data/types";
 import { KnowledgeGraphCanvas } from "./KnowledgeGraphCanvas";
+
+type ContextTab = "graph" | "timeline";
 
 interface GraphContextPanelProps {
   selectedCitation: Citation | null;
   graphDataset?: GraphDataset;
+  timelineDataset?: TimelineDataset;
   threadCitations?: Citation[];
   onSelectCitation?: (citation: Citation) => void;
   onSelectCitationId?: (citationId: string) => void;
   onExpandGraph?: () => void;
+  onExpandTimeline?: () => void;
   expanded?: boolean;
+  initialTab?: ContextTab;
   onBackToChat?: () => void;
 }
 
 /**
- * Companion panel displaying interactive Knowledge Graph visualization, citation evidence, and schema.
+ * Companion panel displaying interactive Knowledge Graph, Decision Timeline, citation evidence, and schema.
  */
 export function GraphContextPanel({
   selectedCitation,
   graphDataset = DEFAULT_GRAPH_DATASET,
+  timelineDataset = DEFAULT_TIMELINE_DATASET,
   threadCitations = [],
   onSelectCitation,
   onSelectCitationId,
   onExpandGraph,
+  onExpandTimeline,
   expanded = false,
+  initialTab = "graph",
   onBackToChat,
 }: GraphContextPanelProps) {
+  const [activeTab, setActiveTab] = useState<ContextTab>(initialTab);
+  const currentTab = expanded ? initialTab : activeTab;
+
   const sourceMeta = selectedCitation
     ? SOURCE_BADGE_META[selectedCitation.source]
     : null;
@@ -55,21 +71,34 @@ export function GraphContextPanel({
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
         <div className="min-w-0 flex-1">
           <h2 className="text-base font-semibold tracking-tight text-foreground">
-            Graph &amp; Source Context
+            {currentTab === "timeline"
+              ? "Decision Timeline & Evidence"
+              : "Graph & Source Context"}
           </h2>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">
-            Explore people, technologies, and cited source messages from the
-            temporal graph.
+            {currentTab === "timeline"
+              ? "Trace engineering decisions chronologically across people, technologies, and citations."
+              : "Explore people, technologies, directional relationships, and cited source messages."}
           </p>
         </div>
+
         <div className="flex shrink-0 items-center gap-2">
-          {!expanded && onExpandGraph && (
+          {!expanded && currentTab === "graph" && onExpandGraph && (
             <button
               type="button"
               onClick={onExpandGraph}
               className="cursor-pointer rounded-lg border border-border bg-surface-muted px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               Expand Graph
+            </button>
+          )}
+          {!expanded && currentTab === "timeline" && onExpandTimeline && (
+            <button
+              type="button"
+              onClick={onExpandTimeline}
+              className="cursor-pointer rounded-lg border border-border bg-surface-muted px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              Expand Timeline
             </button>
           )}
           {expanded && onBackToChat && (
@@ -82,16 +111,60 @@ export function GraphContextPanel({
             </button>
           )}
           <span className="rounded-md bg-surface-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
-            Knowledge Graph
+            {currentTab === "timeline" ? "Timeline" : "Knowledge Graph"}
           </span>
         </div>
       </div>
 
-      <KnowledgeGraphCanvas
-        dataset={graphDataset}
-        expanded={expanded}
-        onSelectCitationId={handleSelectCitationById}
-      />
+      {!expanded && (
+        <div
+          role="tablist"
+          aria-label="Context view mode"
+          className="grid grid-cols-2 gap-1 rounded-xl border border-border bg-surface-muted/60 p-1"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={currentTab === "graph"}
+            onClick={() => setActiveTab("graph")}
+            className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+              currentTab === "graph"
+                ? "bg-surface text-foreground shadow-2xs"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            Graph
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={currentTab === "timeline"}
+            onClick={() => setActiveTab("timeline")}
+            className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+              currentTab === "timeline"
+                ? "bg-surface text-foreground shadow-2xs"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            Timeline
+          </button>
+        </div>
+      )}
+
+      {currentTab === "graph" ? (
+        <KnowledgeGraphCanvas
+          dataset={graphDataset}
+          expanded={expanded}
+          onSelectCitationId={handleSelectCitationById}
+        />
+      ) : (
+        <DecisionTimeline
+          dataset={timelineDataset}
+          selectedCitationId={selectedCitation?.id ?? null}
+          onSelectCitationId={handleSelectCitationById}
+          expanded={expanded}
+        />
+      )}
 
       <div className="space-y-2.5">
         <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">

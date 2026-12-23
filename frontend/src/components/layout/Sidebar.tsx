@@ -68,6 +68,24 @@ const NAV_ITEMS: NavItemConfig[] = [
     ),
   },
   {
+    id: "timeline",
+    label: "Decision Timeline",
+    hint: "Chronological events",
+    icon: (
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        className="h-4 w-4 shrink-0"
+      >
+        <circle cx="10" cy="10" r="6.5" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M10 6.5V10l2.5 1.5" />
+      </svg>
+    ),
+  },
+  {
     id: "sources",
     label: "Data Sources",
     hint: "Slack · GitHub · Jira",

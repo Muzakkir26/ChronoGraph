@@ -4,16 +4,32 @@ import type {
   ChronoGraphEdge,
   ChronoGraphNode,
   GraphDataset,
+  GraphRelationSentiment,
 } from "./types";
 
-function buildEdge(
-  id: string,
-  source: string,
-  target: string,
-  relation: string,
-  dateLabel: string,
-  sentiment: "positive" | "negative" | "neutral" = "neutral",
-): ChronoGraphEdge {
+interface EdgeOptions {
+  id: string;
+  source: string;
+  target: string;
+  relation: string;
+  dateLabel: string;
+  sentiment?: GraphRelationSentiment;
+  summary?: string;
+  citationId?: string;
+  labelOffsetY?: number;
+}
+
+function buildEdge({
+  id,
+  source,
+  target,
+  relation,
+  dateLabel,
+  sentiment = "neutral",
+  summary,
+  citationId,
+  labelOffsetY = 0,
+}: EdgeOptions): ChronoGraphEdge {
   const stroke =
     sentiment === "positive"
       ? "#059669"
@@ -23,25 +39,29 @@ function buildEdge(
 
   return {
     id,
+    type: "relation",
     source,
     target,
-    type: "smoothstep",
     animated: sentiment === "positive",
     label: `${relation} · ${dateLabel}`,
-    data: { relation, dateLabel, sentiment },
-    style: { stroke, strokeWidth: 1.75 },
-    labelStyle: {
-      fontSize: 10,
-      fontWeight: 600,
-      fontFamily: "var(--font-geist-mono), monospace",
+    data: {
+      relation,
+      dateLabel,
+      sentiment,
+      summary,
+      citationId,
+      labelOffsetY,
     },
-    labelBgPadding: [6, 3],
-    labelBgBorderRadius: 6,
+    style: {
+      stroke,
+      strokeWidth: 1.85,
+      strokeDasharray: sentiment === "negative" ? "6 3" : undefined,
+    },
     markerEnd: {
       type: MarkerType.ArrowClosed,
       color: stroke,
-      width: 16,
-      height: 16,
+      width: 18,
+      height: 18,
     },
   };
 }
@@ -50,7 +70,7 @@ const AWS_GCP_NODES: ChronoGraphNode[] = [
   {
     id: "person-engineer-a",
     type: "person",
-    position: { x: 20, y: 20 },
+    position: { x: 20, y: 15 },
     data: {
       entityType: "Person",
       label: "Engineer_A",
@@ -63,7 +83,7 @@ const AWS_GCP_NODES: ChronoGraphNode[] = [
   {
     id: "person-engineer-b",
     type: "person",
-    position: { x: 20, y: 155 },
+    position: { x: 20, y: 175 },
     data: {
       entityType: "Person",
       label: "Engineer_B",
@@ -76,7 +96,7 @@ const AWS_GCP_NODES: ChronoGraphNode[] = [
   {
     id: "person-engineer-c",
     type: "person",
-    position: { x: 20, y: 290 },
+    position: { x: 20, y: 335 },
     data: {
       entityType: "Person",
       label: "Engineer_C",
@@ -89,7 +109,7 @@ const AWS_GCP_NODES: ChronoGraphNode[] = [
   {
     id: "tech-aws",
     type: "technology",
-    position: { x: 350, y: 30 },
+    position: { x: 420, y: 15 },
     data: {
       entityType: "Technology",
       label: "AWS",
@@ -103,7 +123,7 @@ const AWS_GCP_NODES: ChronoGraphNode[] = [
   {
     id: "tech-gcp",
     type: "technology",
-    position: { x: 350, y: 165 },
+    position: { x: 420, y: 175 },
     data: {
       entityType: "Technology",
       label: "GCP",
@@ -117,7 +137,7 @@ const AWS_GCP_NODES: ChronoGraphNode[] = [
   {
     id: "tech-terraform",
     type: "technology",
-    position: { x: 350, y: 300 },
+    position: { x: 420, y: 335 },
     data: {
       entityType: "Technology",
       label: "Terraform",
@@ -131,53 +151,85 @@ const AWS_GCP_NODES: ChronoGraphNode[] = [
 ];
 
 const AWS_GCP_EDGES: ChronoGraphEdge[] = [
-  buildEdge(
-    "e-enga-aws",
-    "person-engineer-a",
-    "tech-aws",
-    "ARGUED_AGAINST",
-    "Mar 2023",
-    "negative",
-  ),
-  buildEdge(
-    "e-enga-gcp",
-    "person-engineer-a",
-    "tech-gcp",
-    "ADVOCATED_FOR",
-    "Mar 2023",
-    "positive",
-  ),
-  buildEdge(
-    "e-engb-aws",
-    "person-engineer-b",
-    "tech-aws",
-    "EVALUATED",
-    "Apr 2023",
-    "neutral",
-  ),
-  buildEdge(
-    "e-engc-gcp",
-    "person-engineer-c",
-    "tech-gcp",
-    "ADOPTED",
-    "Jun 2023",
-    "positive",
-  ),
-  buildEdge(
-    "e-engc-tf",
-    "person-engineer-c",
-    "tech-terraform",
-    "AUTHORED",
-    "Jun 2023",
-    "neutral",
-  ),
+  buildEdge({
+    id: "e-enga-aws",
+    source: "person-engineer-a",
+    target: "tech-aws",
+    relation: "ARGUED_AGAINST",
+    dateLabel: "Mar 2023",
+    sentiment: "negative",
+    summary:
+      "Engineer_A flagged rising AWS ML compute and egress costs in Slack #infra.",
+    citationId: "slack-infra-2023-03-14",
+    labelOffsetY: -14,
+  }),
+  buildEdge({
+    id: "e-enga-gcp",
+    source: "person-engineer-a",
+    target: "tech-gcp",
+    relation: "ADVOCATED_FOR",
+    dateLabel: "Mar 2023",
+    sentiment: "positive",
+    summary:
+      "Engineer_A advocated migrating ML training runs to GCP for lower workload cost.",
+    citationId: "slack-infra-2023-03-14",
+    labelOffsetY: -16,
+  }),
+  buildEdge({
+    id: "e-engb-gcp",
+    source: "person-engineer-b",
+    target: "tech-gcp",
+    relation: "ARGUED_AGAINST",
+    dateLabel: "Apr 2023",
+    sentiment: "negative",
+    summary:
+      "Engineer_B argued against migrating to GCP mid-quarter due to downtime and retraining risk.",
+    citationId: "jira-ops-212-2023-04-06",
+    labelOffsetY: 16,
+  }),
+  buildEdge({
+    id: "e-engb-aws",
+    source: "person-engineer-b",
+    target: "tech-aws",
+    relation: "EVALUATED",
+    dateLabel: "Apr 2023",
+    sentiment: "neutral",
+    summary:
+      "Engineer_B assessed AWS release-window stability before approving phased cutover.",
+    citationId: "jira-ops-212-2023-04-06",
+    labelOffsetY: 18,
+  }),
+  buildEdge({
+    id: "e-engc-gcp",
+    source: "person-engineer-c",
+    target: "tech-gcp",
+    relation: "ADVOCATED_FOR",
+    dateLabel: "Jun 2023",
+    sentiment: "positive",
+    summary:
+      "Engineer_C delivered the initial GCP GPU worker pool rollout via PR #88.",
+    citationId: "github-pr-88-2023-06-11",
+    labelOffsetY: 16,
+  }),
+  buildEdge({
+    id: "e-engc-tf",
+    source: "person-engineer-c",
+    target: "tech-terraform",
+    relation: "AUTHORED",
+    dateLabel: "Jun 2023",
+    sentiment: "neutral",
+    summary:
+      "Engineer_C authored the Terraform modules enabling staged GCP provisioning.",
+    citationId: "github-pr-88-2023-06-11",
+    labelOffsetY: -12,
+  }),
 ];
 
 const REDIS_NODES: ChronoGraphNode[] = [
   {
     id: "person-alice",
     type: "person",
-    position: { x: 20, y: 30 },
+    position: { x: 20, y: 20 },
     data: {
       entityType: "Person",
       label: "Alice",
@@ -190,7 +242,7 @@ const REDIS_NODES: ChronoGraphNode[] = [
   {
     id: "person-sneha",
     type: "person",
-    position: { x: 20, y: 165 },
+    position: { x: 20, y: 175 },
     data: {
       entityType: "Person",
       label: "Sneha",
@@ -203,7 +255,7 @@ const REDIS_NODES: ChronoGraphNode[] = [
   {
     id: "person-bob",
     type: "person",
-    position: { x: 20, y: 300 },
+    position: { x: 20, y: 330 },
     data: {
       entityType: "Person",
       label: "Bob",
@@ -216,7 +268,7 @@ const REDIS_NODES: ChronoGraphNode[] = [
   {
     id: "tech-memcached",
     type: "technology",
-    position: { x: 350, y: 75 },
+    position: { x: 420, y: 75 },
     data: {
       entityType: "Technology",
       label: "Memcached",
@@ -230,7 +282,7 @@ const REDIS_NODES: ChronoGraphNode[] = [
   {
     id: "tech-redis",
     type: "technology",
-    position: { x: 350, y: 225 },
+    position: { x: 420, y: 245 },
     data: {
       entityType: "Technology",
       label: "Redis",
@@ -244,37 +296,57 @@ const REDIS_NODES: ChronoGraphNode[] = [
 ];
 
 const REDIS_EDGES: ChronoGraphEdge[] = [
-  buildEdge(
-    "e-alice-redis",
-    "person-alice",
-    "tech-redis",
-    "ADVOCATED_FOR",
-    "Feb 2025",
-    "positive",
-  ),
-  buildEdge(
-    "e-sneha-redis",
-    "person-sneha",
-    "tech-redis",
-    "ADOPTED",
-    "Feb 2023",
-    "positive",
-  ),
-  buildEdge(
-    "e-bob-memcached",
-    "person-bob",
-    "tech-memcached",
-    "ARGUED_AGAINST",
-    "Feb 2025",
-    "negative",
-  ),
+  buildEdge({
+    id: "e-alice-redis",
+    source: "person-alice",
+    target: "tech-redis",
+    relation: "ADVOCATED_FOR",
+    dateLabel: "Feb 2025",
+    sentiment: "positive",
+    summary: "Alice championed Redis adoption for distributed session caching.",
+    citationId: "slack-arch-2025-02-14-001",
+    labelOffsetY: -12,
+  }),
+  buildEdge({
+    id: "e-sneha-redis",
+    source: "person-sneha",
+    target: "tech-redis",
+    relation: "ADOPTED",
+    dateLabel: "Feb 2023",
+    sentiment: "positive",
+    summary: "Sneha shipped the Redis Cluster adapter in auth-gateway PR #49.",
+    citationId: "github-pr-49-2023-02-25",
+    labelOffsetY: 14,
+  }),
+  buildEdge({
+    id: "e-sneha-memcached",
+    source: "person-sneha",
+    target: "tech-memcached",
+    relation: "ARGUED_AGAINST",
+    dateLabel: "Feb 2023",
+    sentiment: "negative",
+    summary: "Sneha flagged Memcached key evictions under traffic spikes.",
+    citationId: "slack-arch-2023-02-20-005",
+    labelOffsetY: -14,
+  }),
+  buildEdge({
+    id: "e-bob-memcached",
+    source: "person-bob",
+    target: "tech-memcached",
+    relation: "ARGUED_AGAINST",
+    dateLabel: "Feb 2025",
+    sentiment: "negative",
+    summary: "Bob argued against keeping Memcached in org/platform architecture notes.",
+    citationId: "github-arch-2025-02-21-001",
+    labelOffsetY: 14,
+  }),
 ];
 
 const PLATFORM_NODES: ChronoGraphNode[] = [
   {
     id: "person-priya",
     type: "person",
-    position: { x: 20, y: 30 },
+    position: { x: 20, y: 20 },
     data: {
       entityType: "Person",
       label: "Priya",
@@ -287,7 +359,7 @@ const PLATFORM_NODES: ChronoGraphNode[] = [
   {
     id: "person-ananya",
     type: "person",
-    position: { x: 20, y: 165 },
+    position: { x: 20, y: 175 },
     data: {
       entityType: "Person",
       label: "Ananya",
@@ -300,7 +372,7 @@ const PLATFORM_NODES: ChronoGraphNode[] = [
   {
     id: "person-sneha-api",
     type: "person",
-    position: { x: 20, y: 300 },
+    position: { x: 20, y: 330 },
     data: {
       entityType: "Person",
       label: "Sneha",
@@ -313,7 +385,7 @@ const PLATFORM_NODES: ChronoGraphNode[] = [
   {
     id: "tech-postgres",
     type: "technology",
-    position: { x: 350, y: 20 },
+    position: { x: 420, y: 20 },
     data: {
       entityType: "Technology",
       label: "PostgreSQL",
@@ -326,7 +398,7 @@ const PLATFORM_NODES: ChronoGraphNode[] = [
   {
     id: "tech-neo4j",
     type: "technology",
-    position: { x: 350, y: 155 },
+    position: { x: 420, y: 175 },
     data: {
       entityType: "Technology",
       label: "Neo4j",
@@ -340,7 +412,7 @@ const PLATFORM_NODES: ChronoGraphNode[] = [
   {
     id: "tech-fastapi",
     type: "technology",
-    position: { x: 350, y: 290 },
+    position: { x: 420, y: 330 },
     data: {
       entityType: "Technology",
       label: "FastAPI",
@@ -353,36 +425,42 @@ const PLATFORM_NODES: ChronoGraphNode[] = [
 ];
 
 const PLATFORM_EDGES: ChronoGraphEdge[] = [
-  buildEdge(
-    "e-priya-pg",
-    "person-priya",
-    "tech-postgres",
-    "ADOPTED",
-    "Jul 2023",
-    "positive",
-  ),
-  buildEdge(
-    "e-ananya-neo4j",
-    "person-ananya",
-    "tech-neo4j",
-    "AUTHORED",
-    "Aug 2023",
-    "positive",
-  ),
-  buildEdge(
-    "e-sneha-fastapi",
-    "person-sneha-api",
-    "tech-fastapi",
-    "ADOPTED",
-    "Apr 2023",
-    "positive",
-  ),
+  buildEdge({
+    id: "e-priya-pg",
+    source: "person-priya",
+    target: "tech-postgres",
+    relation: "ADVOCATED_FOR",
+    dateLabel: "Jul 2023",
+    sentiment: "positive",
+    summary: "Priya adopted PostgreSQL for relational compliance audit schemas.",
+    citationId: "github-pr-95-2023-07-21",
+  }),
+  buildEdge({
+    id: "e-ananya-neo4j",
+    source: "person-ananya",
+    target: "tech-neo4j",
+    relation: "AUTHORED",
+    dateLabel: "Aug 2023",
+    sentiment: "positive",
+    summary: "Ananya created Neo4j constraints and temporal relationship indexes.",
+    citationId: "github-pr-103-2023-08-18",
+  }),
+  buildEdge({
+    id: "e-sneha-fastapi",
+    source: "person-sneha-api",
+    target: "tech-fastapi",
+    relation: "ADVOCATED_FOR",
+    dateLabel: "Apr 2023",
+    sentiment: "positive",
+    summary: "Sneha migrated legacy Flask routes to FastAPI with SSE streaming.",
+    citationId: "github-pr-68-2023-04-26",
+  }),
 ];
 
 export const DEFAULT_GRAPH_DATASET: GraphDataset = {
   id: "graph-aws-gcp-2023",
   title: "AWS to GCP Migration Entities",
-  subtitle: "People & technologies from 2023 cloud migration history",
+  subtitle: "People & technologies connected with directional temporal edges",
   nodes: AWS_GCP_NODES,
   edges: AWS_GCP_EDGES,
 };
