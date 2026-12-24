@@ -44,6 +44,11 @@ python -m rag.cli "Why did we move from AWS to GCP in 2023, and what were the ma
 when Ollama is running and the rule-based extractor otherwise (`--no-llm` forces the rules).
 Loading again replaces the relationships of each message, so nothing is duplicated.
 
+Before loading, `extraction/validator.py` checks every triple against its own message. A triple
+that names a person, technology or decision the message does not support, or has the wrong date,
+is dropped and listed under `Rejected:` with the reason. If nothing usable is left of an LLM reply,
+or the reply cites another message, the rules handle that message and the load goes on.
+
 ## Retrieval: repair and fallback
 
 `TemporalQAChain.retrieve()` tries up to three ways to find facts, and
@@ -53,7 +58,7 @@ Loading again replaces the relationships of each message, so nothing is duplicat
 |---|---|
 | `generated` | The LLM's Cypher passed the guard and found rows. |
 | `repaired` | The guard rejected the query for a schema mistake (unknown label, no RETURN, ...) or Neo4j refused it (`Neo.ClientError.Statement.*`, raised as `QueryError`). The LLM gets the query and the error and writes it again, `max_repairs` times (default 1). |
-| `fallback` | No rows, or every repair failed. `rag/fallback.py` builds a query from the names, technologies and years in the question (`"Why did we replace Memcached in 2025?"` → terms `['memcached']`, year 2025) and returns every dated relationship that touches them. |
+| `fallback` | No rows, or every repair failed. `rag/fallback.py` builds a query from the names, technologies and years in the question (`"Why did we replace Memcached in 2025?"` → terms `['memcached']`, year 2025) and returns the dated relationships that touch them. If there are more than `max_rows`, each message keeps its best fact before any gets a second one, so late events are not cut off. |
 
 Unsafe queries (writes, `CALL`, several statements) raise `UnsafeCypherError` and are never
 repaired or replaced, so the graph is not touched. Connection and auth errors are not

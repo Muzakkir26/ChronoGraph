@@ -4,6 +4,10 @@ The query is built in code, not by the LLM: it matches the people, technologies
 and decisions named in the question and returns every dated relationship that
 touches them. Terms are reduced to id slugs ([a-z0-9._-]), so they are safe to
 place inside Cypher string literals, and the query still goes through the guard.
+
+One message often yields several facts that repeat its text. When there are more
+facts than rows, every message keeps its best fact before any message gets a second
+one, so a long history is thinned out instead of losing its latest events.
 """
 
 from __future__ import annotations
@@ -15,8 +19,11 @@ from graph.models import normalize_id
 
 MAX_TERMS = 8
 
+# Who was for or against something: the facts to keep first when rows run out.
+STANCE_RELATIONS = ("ADVOCATED_FOR", "ARGUED_AGAINST")
+
 # Relationships that carry a claim worth telling in a timeline.
-FALLBACK_RELATIONS = ("ADVOCATED_FOR", "ARGUED_AGAINST", "AFFECTS", "MADE", "SUPERSEDES")
+FALLBACK_RELATIONS = (*STANCE_RELATIONS, "AFFECTS", "MADE", "SUPERSEDES")
 
 STOPWORDS = frozenset(
     """
@@ -71,9 +78,12 @@ def fallback_cypher(question: str, max_rows: int = 50) -> Optional[str]:
         return None
 
     term_list = ", ".join(f"'{t}'" for t in terms)
-    match_any = (
+    names_end = (
         "a.id = term OR b.id = term "
-        "OR toLower(coalesce(a.name, '')) = term OR toLower(coalesce(b.name, '')) = term "
+        "OR toLower(coalesce(a.name, '')) = term OR toLower(coalesce(b.name, '')) = term"
+    )
+    match_any = (
+        f"{names_end} "
         "OR toLower(coalesce(a.summary, '')) CONTAINS term "
         "OR toLower(coalesce(b.summary, '')) CONTAINS term"
     )
@@ -82,12 +92,20 @@ def fallback_cypher(question: str, max_rows: int = 50) -> Optional[str]:
     if years:
         where.append(f"r.timestamp.year IN [{', '.join(str(y) for y in years)}]")
 
+    stances = ", ".join(f"'{s}'" for s in STANCE_RELATIONS)
     return (
         f"MATCH (a)-[r:{'|'.join(FALLBACK_RELATIONS)}]->(b)\n"
         f"WHERE {' AND '.join(where)}\n"
         "OPTIONAL MATCH (m:Message {id: r.source_id})\n"
-        "RETURN coalesce(a.name, a.summary, a.id) + ' ' + toLower(replace(type(r), '_', ' ')) + ' ' "
-        "+ coalesce(b.name, b.summary, b.id) + coalesce(' (' + r.action + ')', '') AS fact, "
-        "r.timestamp AS timestamp, r.source_id AS source_id, m.text AS text\n"
-        f"ORDER BY timestamp LIMIT {max_rows}"
+        f"WITH r, m, size([term IN [{term_list}] WHERE {names_end}]) AS named, "
+        f"type(r) IN [{stances}] AS stance, "
+        "coalesce(a.name, a.summary, a.id) + ' ' + toLower(replace(type(r), '_', ' ')) + ' ' "
+        "+ coalesce(b.name, b.summary, b.id) + coalesce(' (' + r.action + ')', '') AS fact\n"
+        "ORDER BY named DESC, stance DESC, fact\n"
+        "WITH r.source_id AS source_id, r.timestamp AS timestamp, m.text AS text, "
+        "collect({fact: fact, named: named}) AS facts\n"
+        "UNWIND range(0, size(facts) - 1) AS rank\n"
+        "WITH facts[rank].fact AS fact, facts[rank].named AS named, timestamp, source_id, text, rank\n"
+        "RETURN fact, timestamp, source_id, text\n"
+        f"ORDER BY rank, named DESC, timestamp DESC, fact LIMIT {max_rows}"
     )

@@ -59,15 +59,16 @@ def rule_records():
 
 def test_every_message_becomes_a_record_citing_itself() -> None:
     messages = ingest.read_messages()
-    records, modes = rule_records()
+    records, modes, rejected = rule_records()
     assert [r.message.id for r in records] == [m["id"] for m in messages]
     assert modes == {"fallback": len(messages)}
     assert all(t.source_id == r.message.id for r in records for t in r.triples)
+    assert rejected == []
 
 
 def test_offline_ollama_is_checked_once_then_rules_are_used() -> None:
     client = FakeOllama(available=False)
-    _, modes = ingest.extract_records(ingest.read_messages()[:5], client=client)
+    _, modes, _ = ingest.extract_records(ingest.read_messages()[:5], client=client)
     assert (client.checks, client.calls) == (1, 0)
     assert modes == {"fallback": 5}
 
@@ -81,9 +82,54 @@ def test_llm_triples_are_used_when_ollama_is_up() -> None:
         "timestamp": message["timestamp"],
         "source_id": message["id"],
     }
-    records, modes = ingest.extract_records([message], client=FakeOllama(True, [triple]))
+    records, modes, _ = ingest.extract_records([message], client=FakeOllama(True, [triple]))
     assert modes == {"ollama": 1}
     assert [t.relation for t in records[0].triples] == ["ARGUED_AGAINST"]
+
+
+def llm_triple(message: dict, tech_id: str, tech_name: str, **changes) -> dict:
+    return {
+        "subject": {"label": "Person", "id": message["author"], "name": message["author"].title()},
+        "relation": "ARGUED_AGAINST",
+        "object": {"label": "Technology", "id": tech_id, "name": tech_name},
+        "timestamp": message["timestamp"],
+        "source_id": message["id"],
+        **changes,
+    }
+
+
+def test_made_up_technology_is_dropped_and_reported() -> None:
+    message = ingest.read_messages()[0]
+    reply = [llm_triple(message, "aws", "AWS"), llm_triple(message, "kubernetes", "Kubernetes")]
+    records, modes, rejected = ingest.extract_records([message], client=FakeOllama(True, reply))
+    assert modes == {"ollama": 1}
+    assert [t.object.id for t in records[0].triples] == ["aws"]
+    assert [r.message_id for r in rejected] == [message["id"]]
+    assert "Kubernetes" in rejected[0].reason
+
+
+def test_rules_take_over_when_the_whole_reply_is_made_up() -> None:
+    message = ingest.read_messages()[0]
+    client = FakeOllama(True, [llm_triple(message, "kubernetes", "Kubernetes")])
+    records, modes, rejected = ingest.extract_records([message], client=client)
+    assert modes == {"fallback": 1}
+    assert records[0] == rule_records()[0][0]
+    assert len(rejected) == 1
+
+
+def test_reply_citing_another_message_does_not_stop_the_load() -> None:
+    messages = ingest.read_messages()[:2]
+    client = FakeOllama(True, [llm_triple(messages[0], "aws", "AWS", source_id="slack-made-up-1")])
+    records, modes, rejected = ingest.extract_records(messages, client=client)
+    assert [r.message.id for r in records] == [m["id"] for m in messages]
+    assert modes == {"fallback": 2}
+    assert "slack-made-up-1" in rejected[0].reason
+
+
+def test_invalid_message_is_still_an_error() -> None:
+    message = {**ingest.read_messages()[0], "source": "email"}
+    with pytest.raises(ValueError):
+        ingest.extract_records([message], client=FakeOllama(True, []))
 
 
 def test_old_facts_of_a_message_are_cleared_before_writing() -> None:
@@ -99,7 +145,8 @@ def test_old_facts_of_a_message_are_cleared_before_writing() -> None:
 def test_dry_run_never_connects(monkeypatch, capsys) -> None:
     monkeypatch.setattr(ingest, "load_records", lambda *a: pytest.fail("dry run wrote to Neo4j"))
     assert ingest.main(["--dry-run", "--no-llm"]) == 0
-    assert "nothing written" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "Rejected: 0" in out and "nothing written" in out
 
 
 def test_messages_file_must_be_a_list(tmp_path) -> None:
@@ -117,7 +164,7 @@ def reader():
     from rag.graph_client import Neo4jReader
 
     settings = RagSettings.from_env()
-    records, _ = rule_records()
+    records, _, _ = rule_records()
     ingest.load_records(records, settings)
     reader = Neo4jReader(settings)
     yield reader
@@ -164,6 +211,19 @@ def test_live_fallback_finds_the_deciding_message(reader, question: str, source_
 
     facts = build_timeline(reader.run(validate_cypher(fallback_cypher(question))))
     assert source_id in {fact.source_id for fact in facts}
+
+
+@live
+def test_live_fallback_thins_a_long_history_instead_of_cutting_its_end(reader) -> None:
+    from rag.fallback import fallback_cypher
+
+    def facts(max_rows: int):
+        return build_timeline(reader.run(validate_cypher(fallback_cypher(HEADLINE, max_rows), max_rows)))
+
+    everything, limited = facts(1000), facts(50)
+    assert len(everything) > 50 >= len(limited)
+    assert {f.source_id for f in limited} == {f.source_id for f in everything}
+    assert limited[-1].date == everything[-1].date
 
 
 @live

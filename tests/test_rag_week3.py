@@ -171,6 +171,12 @@ def test_fallback_query_is_safe_and_filters_by_year() -> None:
     assert query.endswith("LIMIT 20")
 
 
+def test_fallback_gives_every_message_a_row_before_a_second_one() -> None:
+    query = fallback_cypher("Why did we move from AWS to GCP?", max_rows=20)
+    assert "WITH r.source_id AS source_id" in query and "AS rank" in query
+    assert query.splitlines()[-1].startswith("ORDER BY rank,")
+
+
 def test_fallback_terms_cannot_break_out_of_string_literals() -> None:
     query = fallback_cypher("aws') DETACH DELETE n //", max_rows=5)
     assert query is not None
