@@ -156,6 +156,13 @@ export function GraphContextPanel({
           dataset={graphDataset}
           expanded={expanded}
           onSelectCitationId={handleSelectCitationById}
+          highlightedNodeId={
+            selectedCitation
+              ? (graphDataset.nodes.find(
+                  (node) => node.data.citationId === selectedCitation.id,
+                )?.id ?? null)
+              : null
+          }
         />
       ) : (
         <DecisionTimeline
