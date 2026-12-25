@@ -1,5 +1,7 @@
 from pathlib import Path
 
+from graph.schema_init import load_cypher_statements
+
 
 AUDIT_FILE = (
     Path(__file__).resolve().parents[1]
@@ -12,12 +14,16 @@ def load_audits():
     return AUDIT_FILE.read_text(encoding="utf-8").lower()
 
 
-def test_audit_file_contains_all_three_audits():
+def test_audit_file_contains_all_four_audits():
     content = load_audits()
 
-    assert "audit 1:" in content
-    assert "audit 2:" in content
-    assert "audit 3:" in content
+    for number in range(1, 5):
+        assert f"audit {number}:" in content
+
+
+def test_audit_file_contains_four_executable_queries():
+    queries = load_cypher_statements(AUDIT_FILE)
+    assert len(queries) == 4
 
 
 def test_node_audit_checks_required_properties():
@@ -43,6 +49,28 @@ def test_source_audit_checks_message_reference():
     assert "m:message" in content
     assert "id: r.source_id" in content
     assert "missing_source_id" in content
+
+
+def test_endpoint_audit_covers_all_eight_relationships():
+    content = load_audits()
+
+    relationships = [
+        "authored",
+        "made",
+        "affects",
+        "evidenced_by",
+        "supersedes",
+        "mentions",
+        "advocated_for",
+        "argued_against",
+    ]
+
+    for relationship in relationships:
+        assert f'when "{relationship}" then' in content
+
+    assert "labels(s)" in content
+    assert "labels(o)" in content
+    assert "else true" in content
 
 
 def test_audit_queries_do_not_modify_graph():

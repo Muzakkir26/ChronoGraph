@@ -38,3 +38,49 @@ WHERE r.source_id IS NOT NULL
   }
 RETURN type(r) AS relationship_type,
        r.source_id AS missing_source_id;
+// AUDIT 4: Find relationships with invalid endpoint labels
+MATCH (s)-[r]->(o)
+WHERE
+    CASE type(r)
+        WHEN "AUTHORED" THEN
+            NOT ("Person" IN labels(s))
+            OR NOT ("Message" IN labels(o))
+
+        WHEN "MADE" THEN
+            NOT ("Person" IN labels(s))
+            OR NOT ("Decision" IN labels(o))
+
+        WHEN "AFFECTS" THEN
+            NOT ("Decision" IN labels(s))
+            OR NOT ("Technology" IN labels(o))
+
+        WHEN "EVIDENCED_BY" THEN
+            NOT ("Decision" IN labels(s))
+            OR NOT ("Message" IN labels(o))
+
+        WHEN "SUPERSEDES" THEN
+            NOT ("Decision" IN labels(s))
+            OR NOT ("Decision" IN labels(o))
+
+        WHEN "MENTIONS" THEN
+            NOT ("Message" IN labels(s))
+            OR NOT (
+                "Person" IN labels(o)
+                OR "Technology" IN labels(o)
+            )
+
+        WHEN "ADVOCATED_FOR" THEN
+            NOT ("Person" IN labels(s))
+            OR NOT ("Technology" IN labels(o))
+
+        WHEN "ARGUED_AGAINST" THEN
+            NOT ("Person" IN labels(s))
+            OR NOT ("Technology" IN labels(o))
+
+        ELSE true
+    END
+RETURN type(r) AS relationship_type,
+       labels(s) AS subject_labels,
+       s.id AS subject_id,
+       labels(o) AS object_labels,
+       o.id AS object_id;

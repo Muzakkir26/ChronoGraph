@@ -65,3 +65,17 @@ def test_live_audit_3_message_references(neo4j_session):
     records = neo4j_session.run(queries[2]).data()
 
     assert records == [], f"Relationships with missing Message references: {records}"
+@pytest.mark.skipif(
+    os.getenv("RUN_NEO4J_TESTS") != "1",
+    reason="Set RUN_NEO4J_TESTS=1 with Neo4j running.",
+)
+def test_live_audit_4_relationship_endpoint_labels(neo4j_session):
+    queries = get_audit_queries()
+
+    assert len(queries) == 4
+
+    records = neo4j_session.run(queries[3]).data()
+
+    assert records == [], (
+        f"Relationships with invalid endpoint labels: {records}"
+    )
