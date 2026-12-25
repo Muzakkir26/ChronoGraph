@@ -1,0 +1,5760 @@
+[
+  {
+    "message": {
+      "id": "slack-infra-2023-01-18-001",
+      "source": "slack",
+      "channel_or_repo": "#infrastructure",
+      "author": "ananya",
+      "timestamp": "2023-01-18T09:15:00Z",
+      "text": "Our AWS RDS and NAT Gateway egress bill jumped 42% this month after the analytics rollout.",
+      "url": "https://mock-slack.local/archives/C01/p1674033300"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "slack-infra-2023-01-18-001",
+          "summary": "Our AWS RDS and NAT Gateway egress bill jumped 42% this month after the analytics rollout."
+        },
+        "timestamp": "2023-01-18T09:15:00Z",
+        "source_id": "slack-infra-2023-01-18-001"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-infra-2023-01-18-001",
+          "summary": "Our AWS RDS and NAT Gateway egress bill jumped 42% this month after the analytics rollout."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-01-18T09:15:00Z",
+        "source_id": "slack-infra-2023-01-18-001"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "ARGUED_AGAINST",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-01-18T09:15:00Z",
+        "source_id": "slack-infra-2023-01-18-001"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "slack-infra-2023-01-18-002",
+      "source": "slack",
+      "channel_or_repo": "#infrastructure",
+      "author": "rohan",
+      "timestamp": "2023-01-18T09:28:00Z",
+      "text": "Agreed, AWS cross-AZ data transfer fees are hurting us. Should we evaluate GCP or reserved instances?",
+      "url": "https://mock-slack.local/archives/C01/p1674034080"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "rohan",
+          "name": "Rohan"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "slack-infra-2023-01-18-002",
+          "summary": "Agreed, AWS cross-AZ data transfer fees are hurting us. Should we evaluate GCP or reserved instances?"
+        },
+        "timestamp": "2023-01-18T09:28:00Z",
+        "source_id": "slack-infra-2023-01-18-002"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-infra-2023-01-18-002",
+          "summary": "Agreed, AWS cross-AZ data transfer fees are hurting us. Should we evaluate GCP or reserved instances?"
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-01-18T09:28:00Z",
+        "source_id": "slack-infra-2023-01-18-002"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "rohan",
+          "name": "Rohan"
+        },
+        "relation": "ARGUED_AGAINST",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-01-18T09:28:00Z",
+        "source_id": "slack-infra-2023-01-18-002"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-infra-2023-01-18-002",
+          "summary": "Agreed, AWS cross-AZ data transfer fees are hurting us. Should we evaluate GCP or reserved instances?"
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-01-18T09:28:00Z",
+        "source_id": "slack-infra-2023-01-18-002"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "jira-ops-104-2023-01-20",
+      "source": "jira",
+      "channel_or_repo": "OPS-104",
+      "author": "ananya",
+      "timestamp": "2023-01-20T10:15:00Z",
+      "text": "OPS-104: Investigate 42% AWS RDS and NAT Gateway egress cost spike following analytics pipeline launch.",
+      "url": "https://mock-jira.local/browse/OPS-104"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "jira-ops-104-2023-01-20",
+          "summary": "OPS-104: Investigate 42% AWS RDS and NAT Gateway egress cost spike following analytics pipeline launch."
+        },
+        "timestamp": "2023-01-20T10:15:00Z",
+        "source_id": "jira-ops-104-2023-01-20"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-ops-104-2023-01-20",
+          "summary": "OPS-104: Investigate 42% AWS RDS and NAT Gateway egress cost spike following analytics pipeline launch."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-01-20T10:15:00Z",
+        "source_id": "jira-ops-104-2023-01-20"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "ARGUED_AGAINST",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-01-20T10:15:00Z",
+        "source_id": "jira-ops-104-2023-01-20"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "slack-infra-2023-02-03-003",
+      "source": "slack",
+      "channel_or_repo": "#infrastructure",
+      "author": "vikram",
+      "timestamp": "2023-02-03T11:05:00Z",
+      "text": "I ran a cost benchmark on GCP GKE Autopilot vs AWS EKS. GKE saves roughly 28% on control plane and egress.",
+      "url": "https://mock-slack.local/archives/C01/p1675422300"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "vikram",
+          "name": "Vikram"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "slack-infra-2023-02-03-003",
+          "summary": "I ran a cost benchmark on GCP GKE Autopilot vs AWS EKS. GKE saves roughly 28% on control plane and egress."
+        },
+        "timestamp": "2023-02-03T11:05:00Z",
+        "source_id": "slack-infra-2023-02-03-003"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-infra-2023-02-03-003",
+          "summary": "I ran a cost benchmark on GCP GKE Autopilot vs AWS EKS. GKE saves roughly 28% on control plane and egress."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-02-03T11:05:00Z",
+        "source_id": "slack-infra-2023-02-03-003"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-infra-2023-02-03-003",
+          "summary": "I ran a cost benchmark on GCP GKE Autopilot vs AWS EKS. GKE saves roughly 28% on control plane and egress."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-02-03T11:05:00Z",
+        "source_id": "slack-infra-2023-02-03-003"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "vikram",
+          "name": "Vikram"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-02-03T11:05:00Z",
+        "source_id": "slack-infra-2023-02-03-003"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-infra-2023-02-03-003",
+          "summary": "I ran a cost benchmark on GCP GKE Autopilot vs AWS EKS. GKE saves roughly 28% on control plane and egress."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "gke",
+          "name": "GKE",
+          "category": "orchestration"
+        },
+        "timestamp": "2023-02-03T11:05:00Z",
+        "source_id": "slack-infra-2023-02-03-003"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "vikram",
+          "name": "Vikram"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "gke",
+          "name": "GKE",
+          "category": "orchestration"
+        },
+        "timestamp": "2023-02-03T11:05:00Z",
+        "source_id": "slack-infra-2023-02-03-003"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-infra-2023-02-03-003",
+          "summary": "I ran a cost benchmark on GCP GKE Autopilot vs AWS EKS. GKE saves roughly 28% on control plane and egress."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "eks",
+          "name": "EKS",
+          "category": "orchestration"
+        },
+        "timestamp": "2023-02-03T11:05:00Z",
+        "source_id": "slack-infra-2023-02-03-003"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "vikram",
+          "name": "Vikram"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "eks",
+          "name": "EKS",
+          "category": "orchestration"
+        },
+        "timestamp": "2023-02-03T11:05:00Z",
+        "source_id": "slack-infra-2023-02-03-003"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "slack-infra-2023-02-03-004",
+      "source": "slack",
+      "channel_or_repo": "#infrastructure",
+      "author": "priya",
+      "timestamp": "2023-02-03T11:40:00Z",
+      "text": "Careful with moving off AWS too fast. Our IAM policies and KMS key rotation pipelines are tightly coupled to AWS.",
+      "url": "https://mock-slack.local/archives/C01/p1675424400"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "priya",
+          "name": "Priya"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "slack-infra-2023-02-03-004",
+          "summary": "Careful with moving off AWS too fast. Our IAM policies and KMS key rotation pipelines are tightly coupled to AWS."
+        },
+        "timestamp": "2023-02-03T11:40:00Z",
+        "source_id": "slack-infra-2023-02-03-004"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-infra-2023-02-03-004",
+          "summary": "Careful with moving off AWS too fast. Our IAM policies and KMS key rotation pipelines are tightly coupled to AWS."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-02-03T11:40:00Z",
+        "source_id": "slack-infra-2023-02-03-004"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "jira-ops-112-2023-02-05",
+      "source": "jira",
+      "channel_or_repo": "OPS-112",
+      "author": "vikram",
+      "timestamp": "2023-02-05T14:20:00Z",
+      "text": "OPS-112: Benchmark GCP GKE Autopilot vs AWS EKS control-plane and cross-zone network egress costs.",
+      "url": "https://mock-jira.local/browse/OPS-112"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "vikram",
+          "name": "Vikram"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "jira-ops-112-2023-02-05",
+          "summary": "OPS-112: Benchmark GCP GKE Autopilot vs AWS EKS control-plane and cross-zone network egress costs."
+        },
+        "timestamp": "2023-02-05T14:20:00Z",
+        "source_id": "jira-ops-112-2023-02-05"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-ops-112-2023-02-05",
+          "summary": "OPS-112: Benchmark GCP GKE Autopilot vs AWS EKS control-plane and cross-zone network egress costs."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-02-05T14:20:00Z",
+        "source_id": "jira-ops-112-2023-02-05"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-ops-112-2023-02-05",
+          "summary": "OPS-112: Benchmark GCP GKE Autopilot vs AWS EKS control-plane and cross-zone network egress costs."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-02-05T14:20:00Z",
+        "source_id": "jira-ops-112-2023-02-05"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-ops-112-2023-02-05",
+          "summary": "OPS-112: Benchmark GCP GKE Autopilot vs AWS EKS control-plane and cross-zone network egress costs."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "gke",
+          "name": "GKE",
+          "category": "orchestration"
+        },
+        "timestamp": "2023-02-05T14:20:00Z",
+        "source_id": "jira-ops-112-2023-02-05"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-ops-112-2023-02-05",
+          "summary": "OPS-112: Benchmark GCP GKE Autopilot vs AWS EKS control-plane and cross-zone network egress costs."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "eks",
+          "name": "EKS",
+          "category": "orchestration"
+        },
+        "timestamp": "2023-02-05T14:20:00Z",
+        "source_id": "jira-ops-112-2023-02-05"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "github-pr-41-2023-02-08",
+      "source": "github",
+      "channel_or_repo": "infotact/cloud-benchmarks",
+      "author": "vikram",
+      "timestamp": "2023-02-08T16:20:00Z",
+      "text": "PR #41: Add load and egress benchmark scripts comparing AWS EKS against GCP GKE Autopilot.",
+      "url": "https://github.com/infotact/cloud-benchmarks/pull/41"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "vikram",
+          "name": "Vikram"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "github-pr-41-2023-02-08",
+          "summary": "PR #41: Add load and egress benchmark scripts comparing AWS EKS against GCP GKE Autopilot."
+        },
+        "timestamp": "2023-02-08T16:20:00Z",
+        "source_id": "github-pr-41-2023-02-08"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-41-2023-02-08",
+          "summary": "PR #41: Add load and egress benchmark scripts comparing AWS EKS against GCP GKE Autopilot."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-02-08T16:20:00Z",
+        "source_id": "github-pr-41-2023-02-08"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "vikram",
+          "name": "Vikram"
+        },
+        "relation": "ARGUED_AGAINST",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-02-08T16:20:00Z",
+        "source_id": "github-pr-41-2023-02-08"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-41-2023-02-08",
+          "summary": "PR #41: Add load and egress benchmark scripts comparing AWS EKS against GCP GKE Autopilot."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-02-08T16:20:00Z",
+        "source_id": "github-pr-41-2023-02-08"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "vikram",
+          "name": "Vikram"
+        },
+        "relation": "ARGUED_AGAINST",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-02-08T16:20:00Z",
+        "source_id": "github-pr-41-2023-02-08"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-41-2023-02-08",
+          "summary": "PR #41: Add load and egress benchmark scripts comparing AWS EKS against GCP GKE Autopilot."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "gke",
+          "name": "GKE",
+          "category": "orchestration"
+        },
+        "timestamp": "2023-02-08T16:20:00Z",
+        "source_id": "github-pr-41-2023-02-08"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-41-2023-02-08",
+          "summary": "PR #41: Add load and egress benchmark scripts comparing AWS EKS against GCP GKE Autopilot."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "eks",
+          "name": "EKS",
+          "category": "orchestration"
+        },
+        "timestamp": "2023-02-08T16:20:00Z",
+        "source_id": "github-pr-41-2023-02-08"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "slack-arch-2023-02-20-005",
+      "source": "slack",
+      "channel_or_repo": "#architecture",
+      "author": "sneha",
+      "timestamp": "2023-02-20T14:10:00Z",
+      "text": "For the session layer, Memcached is dropping evicted keys during traffic spikes. I advocate adopting Redis instead.",
+      "url": "https://mock-slack.local/archives/C02/p1676902200"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "sneha",
+          "name": "Sneha"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "slack-arch-2023-02-20-005",
+          "summary": "For the session layer, Memcached is dropping evicted keys during traffic spikes. I advocate adopting Redis instead."
+        },
+        "timestamp": "2023-02-20T14:10:00Z",
+        "source_id": "slack-arch-2023-02-20-005"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "sneha",
+          "name": "Sneha"
+        },
+        "relation": "MADE",
+        "object": {
+          "label": "Decision",
+          "id": "dec-slack-arch-2023-02-20-005",
+          "summary": "For the session layer, Memcached is dropping evicted keys during traffic spikes. I advocate adopting Redis instead.",
+          "status": "accepted"
+        },
+        "timestamp": "2023-02-20T14:10:00Z",
+        "source_id": "slack-arch-2023-02-20-005"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-arch-2023-02-20-005",
+          "summary": "For the session layer, Memcached is dropping evicted keys during traffic spikes. I advocate adopting Redis instead.",
+          "status": "accepted"
+        },
+        "relation": "EVIDENCED_BY",
+        "object": {
+          "label": "Message",
+          "id": "slack-arch-2023-02-20-005",
+          "summary": "For the session layer, Memcached is dropping evicted keys during traffic spikes. I advocate adopting Redis instead."
+        },
+        "timestamp": "2023-02-20T14:10:00Z",
+        "source_id": "slack-arch-2023-02-20-005"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-arch-2023-02-20-005",
+          "summary": "For the session layer, Memcached is dropping evicted keys during traffic spikes. I advocate adopting Redis instead.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "memcached",
+          "name": "Memcached",
+          "category": "cache"
+        },
+        "timestamp": "2023-02-20T14:10:00Z",
+        "source_id": "slack-arch-2023-02-20-005",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-arch-2023-02-20-005",
+          "summary": "For the session layer, Memcached is dropping evicted keys during traffic spikes. I advocate adopting Redis instead.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "redis",
+          "name": "Redis",
+          "category": "cache"
+        },
+        "timestamp": "2023-02-20T14:10:00Z",
+        "source_id": "slack-arch-2023-02-20-005",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-arch-2023-02-20-005",
+          "summary": "For the session layer, Memcached is dropping evicted keys during traffic spikes. I advocate adopting Redis instead."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "memcached",
+          "name": "Memcached",
+          "category": "cache"
+        },
+        "timestamp": "2023-02-20T14:10:00Z",
+        "source_id": "slack-arch-2023-02-20-005"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "sneha",
+          "name": "Sneha"
+        },
+        "relation": "ARGUED_AGAINST",
+        "object": {
+          "label": "Technology",
+          "id": "memcached",
+          "name": "Memcached",
+          "category": "cache"
+        },
+        "timestamp": "2023-02-20T14:10:00Z",
+        "source_id": "slack-arch-2023-02-20-005"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-arch-2023-02-20-005",
+          "summary": "For the session layer, Memcached is dropping evicted keys during traffic spikes. I advocate adopting Redis instead."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "redis",
+          "name": "Redis",
+          "category": "cache"
+        },
+        "timestamp": "2023-02-20T14:10:00Z",
+        "source_id": "slack-arch-2023-02-20-005"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "sneha",
+          "name": "Sneha"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "redis",
+          "name": "Redis",
+          "category": "cache"
+        },
+        "timestamp": "2023-02-20T14:10:00Z",
+        "source_id": "slack-arch-2023-02-20-005"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "jira-arch-119-2023-02-21",
+      "source": "jira",
+      "channel_or_repo": "ARCH-119",
+      "author": "sneha",
+      "timestamp": "2023-02-21T09:40:00Z",
+      "text": "ARCH-119: Replace Memcached with Redis Cluster to stop session key evictions during peak traffic.",
+      "url": "https://mock-jira.local/browse/ARCH-119"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "sneha",
+          "name": "Sneha"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "jira-arch-119-2023-02-21",
+          "summary": "ARCH-119: Replace Memcached with Redis Cluster to stop session key evictions during peak traffic."
+        },
+        "timestamp": "2023-02-21T09:40:00Z",
+        "source_id": "jira-arch-119-2023-02-21"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "sneha",
+          "name": "Sneha"
+        },
+        "relation": "MADE",
+        "object": {
+          "label": "Decision",
+          "id": "dec-jira-arch-119-2023-02-21",
+          "summary": "ARCH-119: Replace Memcached with Redis Cluster to stop session key evictions during peak traffic.",
+          "status": "accepted"
+        },
+        "timestamp": "2023-02-21T09:40:00Z",
+        "source_id": "jira-arch-119-2023-02-21"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-jira-arch-119-2023-02-21",
+          "summary": "ARCH-119: Replace Memcached with Redis Cluster to stop session key evictions during peak traffic.",
+          "status": "accepted"
+        },
+        "relation": "EVIDENCED_BY",
+        "object": {
+          "label": "Message",
+          "id": "jira-arch-119-2023-02-21",
+          "summary": "ARCH-119: Replace Memcached with Redis Cluster to stop session key evictions during peak traffic."
+        },
+        "timestamp": "2023-02-21T09:40:00Z",
+        "source_id": "jira-arch-119-2023-02-21"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-jira-arch-119-2023-02-21",
+          "summary": "ARCH-119: Replace Memcached with Redis Cluster to stop session key evictions during peak traffic.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "memcached",
+          "name": "Memcached",
+          "category": "cache"
+        },
+        "timestamp": "2023-02-21T09:40:00Z",
+        "source_id": "jira-arch-119-2023-02-21",
+        "action": "replaced"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-jira-arch-119-2023-02-21",
+          "summary": "ARCH-119: Replace Memcached with Redis Cluster to stop session key evictions during peak traffic.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "redis",
+          "name": "Redis",
+          "category": "cache"
+        },
+        "timestamp": "2023-02-21T09:40:00Z",
+        "source_id": "jira-arch-119-2023-02-21",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-arch-119-2023-02-21",
+          "summary": "ARCH-119: Replace Memcached with Redis Cluster to stop session key evictions during peak traffic."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "memcached",
+          "name": "Memcached",
+          "category": "cache"
+        },
+        "timestamp": "2023-02-21T09:40:00Z",
+        "source_id": "jira-arch-119-2023-02-21"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-arch-119-2023-02-21",
+          "summary": "ARCH-119: Replace Memcached with Redis Cluster to stop session key evictions during peak traffic."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "redis",
+          "name": "Redis",
+          "category": "cache"
+        },
+        "timestamp": "2023-02-21T09:40:00Z",
+        "source_id": "jira-arch-119-2023-02-21"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "slack-arch-2023-02-22-006",
+      "source": "slack",
+      "channel_or_repo": "#architecture",
+      "author": "rohan",
+      "timestamp": "2023-02-22T16:00:00Z",
+      "text": "Team approved replacing Memcached with Redis for distributed session caching and rate limiting.",
+      "url": "https://mock-slack.local/archives/C02/p1677081600"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "rohan",
+          "name": "Rohan"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "slack-arch-2023-02-22-006",
+          "summary": "Team approved replacing Memcached with Redis for distributed session caching and rate limiting."
+        },
+        "timestamp": "2023-02-22T16:00:00Z",
+        "source_id": "slack-arch-2023-02-22-006"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "rohan",
+          "name": "Rohan"
+        },
+        "relation": "MADE",
+        "object": {
+          "label": "Decision",
+          "id": "dec-slack-arch-2023-02-22-006",
+          "summary": "Team approved replacing Memcached with Redis for distributed session caching and rate limiting.",
+          "status": "accepted"
+        },
+        "timestamp": "2023-02-22T16:00:00Z",
+        "source_id": "slack-arch-2023-02-22-006"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-arch-2023-02-22-006",
+          "summary": "Team approved replacing Memcached with Redis for distributed session caching and rate limiting.",
+          "status": "accepted"
+        },
+        "relation": "EVIDENCED_BY",
+        "object": {
+          "label": "Message",
+          "id": "slack-arch-2023-02-22-006",
+          "summary": "Team approved replacing Memcached with Redis for distributed session caching and rate limiting."
+        },
+        "timestamp": "2023-02-22T16:00:00Z",
+        "source_id": "slack-arch-2023-02-22-006"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-arch-2023-02-22-006",
+          "summary": "Team approved replacing Memcached with Redis for distributed session caching and rate limiting.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "memcached",
+          "name": "Memcached",
+          "category": "cache"
+        },
+        "timestamp": "2023-02-22T16:00:00Z",
+        "source_id": "slack-arch-2023-02-22-006",
+        "action": "replaced"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-arch-2023-02-22-006",
+          "summary": "Team approved replacing Memcached with Redis for distributed session caching and rate limiting.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "redis",
+          "name": "Redis",
+          "category": "cache"
+        },
+        "timestamp": "2023-02-22T16:00:00Z",
+        "source_id": "slack-arch-2023-02-22-006",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-arch-2023-02-22-006",
+          "summary": "Team approved replacing Memcached with Redis for distributed session caching and rate limiting."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "memcached",
+          "name": "Memcached",
+          "category": "cache"
+        },
+        "timestamp": "2023-02-22T16:00:00Z",
+        "source_id": "slack-arch-2023-02-22-006"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-arch-2023-02-22-006",
+          "summary": "Team approved replacing Memcached with Redis for distributed session caching and rate limiting."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "redis",
+          "name": "Redis",
+          "category": "cache"
+        },
+        "timestamp": "2023-02-22T16:00:00Z",
+        "source_id": "slack-arch-2023-02-22-006"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "rohan",
+          "name": "Rohan"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "redis",
+          "name": "Redis",
+          "category": "cache"
+        },
+        "timestamp": "2023-02-22T16:00:00Z",
+        "source_id": "slack-arch-2023-02-22-006"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "github-pr-49-2023-02-25",
+      "source": "github",
+      "channel_or_repo": "infotact/auth-gateway",
+      "author": "sneha",
+      "timestamp": "2023-02-25T11:45:00Z",
+      "text": "PR #49: Replace Memcached session adapter with Redis Cluster client and TTL sliding window.",
+      "url": "https://github.com/infotact/auth-gateway/pull/49"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "sneha",
+          "name": "Sneha"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "github-pr-49-2023-02-25",
+          "summary": "PR #49: Replace Memcached session adapter with Redis Cluster client and TTL sliding window."
+        },
+        "timestamp": "2023-02-25T11:45:00Z",
+        "source_id": "github-pr-49-2023-02-25"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "sneha",
+          "name": "Sneha"
+        },
+        "relation": "MADE",
+        "object": {
+          "label": "Decision",
+          "id": "dec-github-pr-49-2023-02-25",
+          "summary": "PR #49: Replace Memcached session adapter with Redis Cluster client and TTL sliding window.",
+          "status": "accepted"
+        },
+        "timestamp": "2023-02-25T11:45:00Z",
+        "source_id": "github-pr-49-2023-02-25"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-github-pr-49-2023-02-25",
+          "summary": "PR #49: Replace Memcached session adapter with Redis Cluster client and TTL sliding window.",
+          "status": "accepted"
+        },
+        "relation": "EVIDENCED_BY",
+        "object": {
+          "label": "Message",
+          "id": "github-pr-49-2023-02-25",
+          "summary": "PR #49: Replace Memcached session adapter with Redis Cluster client and TTL sliding window."
+        },
+        "timestamp": "2023-02-25T11:45:00Z",
+        "source_id": "github-pr-49-2023-02-25"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-github-pr-49-2023-02-25",
+          "summary": "PR #49: Replace Memcached session adapter with Redis Cluster client and TTL sliding window.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "memcached",
+          "name": "Memcached",
+          "category": "cache"
+        },
+        "timestamp": "2023-02-25T11:45:00Z",
+        "source_id": "github-pr-49-2023-02-25",
+        "action": "replaced"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-github-pr-49-2023-02-25",
+          "summary": "PR #49: Replace Memcached session adapter with Redis Cluster client and TTL sliding window.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "redis",
+          "name": "Redis",
+          "category": "cache"
+        },
+        "timestamp": "2023-02-25T11:45:00Z",
+        "source_id": "github-pr-49-2023-02-25",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-49-2023-02-25",
+          "summary": "PR #49: Replace Memcached session adapter with Redis Cluster client and TTL sliding window."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "memcached",
+          "name": "Memcached",
+          "category": "cache"
+        },
+        "timestamp": "2023-02-25T11:45:00Z",
+        "source_id": "github-pr-49-2023-02-25"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-49-2023-02-25",
+          "summary": "PR #49: Replace Memcached session adapter with Redis Cluster client and TTL sliding window."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "redis",
+          "name": "Redis",
+          "category": "cache"
+        },
+        "timestamp": "2023-02-25T11:45:00Z",
+        "source_id": "github-pr-49-2023-02-25"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "slack-infra-2023-03-10-007",
+      "source": "slack",
+      "channel_or_repo": "#infrastructure",
+      "author": "ananya",
+      "timestamp": "2023-03-10T10:30:00Z",
+      "text": "GCP offered $100k startup credits plus dedicated Cloud SQL support. I strongly advocate migrating from AWS to GCP.",
+      "url": "https://mock-slack.local/archives/C01/p1678444200"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "slack-infra-2023-03-10-007",
+          "summary": "GCP offered $100k startup credits plus dedicated Cloud SQL support. I strongly advocate migrating from AWS to GCP."
+        },
+        "timestamp": "2023-03-10T10:30:00Z",
+        "source_id": "slack-infra-2023-03-10-007"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-infra-2023-03-10-007",
+          "summary": "GCP offered $100k startup credits plus dedicated Cloud SQL support. I strongly advocate migrating from AWS to GCP."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-03-10T10:30:00Z",
+        "source_id": "slack-infra-2023-03-10-007"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-infra-2023-03-10-007",
+          "summary": "GCP offered $100k startup credits plus dedicated Cloud SQL support. I strongly advocate migrating from AWS to GCP."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-03-10T10:30:00Z",
+        "source_id": "slack-infra-2023-03-10-007"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-03-10T10:30:00Z",
+        "source_id": "slack-infra-2023-03-10-007"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-infra-2023-03-10-007",
+          "summary": "GCP offered $100k startup credits plus dedicated Cloud SQL support. I strongly advocate migrating from AWS to GCP."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "cloud-sql",
+          "name": "Cloud SQL",
+          "category": "database"
+        },
+        "timestamp": "2023-03-10T10:30:00Z",
+        "source_id": "slack-infra-2023-03-10-007"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "cloud-sql",
+          "name": "Cloud SQL",
+          "category": "database"
+        },
+        "timestamp": "2023-03-10T10:30:00Z",
+        "source_id": "slack-infra-2023-03-10-007"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "slack-infra-2023-03-10-008",
+      "source": "slack",
+      "channel_or_repo": "#infrastructure",
+      "author": "priya",
+      "timestamp": "2023-03-10T10:52:00Z",
+      "text": "I argued against an immediate AWS cutover until we verify BigQuery and Cloud KMS compliance for SOC2.",
+      "url": "https://mock-slack.local/archives/C01/p1678445520"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "priya",
+          "name": "Priya"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "slack-infra-2023-03-10-008",
+          "summary": "I argued against an immediate AWS cutover until we verify BigQuery and Cloud KMS compliance for SOC2."
+        },
+        "timestamp": "2023-03-10T10:52:00Z",
+        "source_id": "slack-infra-2023-03-10-008"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "priya",
+          "name": "Priya"
+        },
+        "relation": "MADE",
+        "object": {
+          "label": "Decision",
+          "id": "dec-slack-infra-2023-03-10-008",
+          "summary": "I argued against an immediate AWS cutover until we verify BigQuery and Cloud KMS compliance for SOC2.",
+          "status": "accepted"
+        },
+        "timestamp": "2023-03-10T10:52:00Z",
+        "source_id": "slack-infra-2023-03-10-008"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-infra-2023-03-10-008",
+          "summary": "I argued against an immediate AWS cutover until we verify BigQuery and Cloud KMS compliance for SOC2.",
+          "status": "accepted"
+        },
+        "relation": "EVIDENCED_BY",
+        "object": {
+          "label": "Message",
+          "id": "slack-infra-2023-03-10-008",
+          "summary": "I argued against an immediate AWS cutover until we verify BigQuery and Cloud KMS compliance for SOC2."
+        },
+        "timestamp": "2023-03-10T10:52:00Z",
+        "source_id": "slack-infra-2023-03-10-008"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-infra-2023-03-10-008",
+          "summary": "I argued against an immediate AWS cutover until we verify BigQuery and Cloud KMS compliance for SOC2.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-03-10T10:52:00Z",
+        "source_id": "slack-infra-2023-03-10-008",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-infra-2023-03-10-008",
+          "summary": "I argued against an immediate AWS cutover until we verify BigQuery and Cloud KMS compliance for SOC2.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "cloud-kms",
+          "name": "Cloud KMS",
+          "category": "security"
+        },
+        "timestamp": "2023-03-10T10:52:00Z",
+        "source_id": "slack-infra-2023-03-10-008",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-infra-2023-03-10-008",
+          "summary": "I argued against an immediate AWS cutover until we verify BigQuery and Cloud KMS compliance for SOC2.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "bigquery",
+          "name": "BigQuery",
+          "category": "analytics"
+        },
+        "timestamp": "2023-03-10T10:52:00Z",
+        "source_id": "slack-infra-2023-03-10-008",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-infra-2023-03-10-008",
+          "summary": "I argued against an immediate AWS cutover until we verify BigQuery and Cloud KMS compliance for SOC2."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-03-10T10:52:00Z",
+        "source_id": "slack-infra-2023-03-10-008"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "priya",
+          "name": "Priya"
+        },
+        "relation": "ARGUED_AGAINST",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-03-10T10:52:00Z",
+        "source_id": "slack-infra-2023-03-10-008"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-infra-2023-03-10-008",
+          "summary": "I argued against an immediate AWS cutover until we verify BigQuery and Cloud KMS compliance for SOC2."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "cloud-kms",
+          "name": "Cloud KMS",
+          "category": "security"
+        },
+        "timestamp": "2023-03-10T10:52:00Z",
+        "source_id": "slack-infra-2023-03-10-008"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-infra-2023-03-10-008",
+          "summary": "I argued against an immediate AWS cutover until we verify BigQuery and Cloud KMS compliance for SOC2."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "bigquery",
+          "name": "BigQuery",
+          "category": "analytics"
+        },
+        "timestamp": "2023-03-10T10:52:00Z",
+        "source_id": "slack-infra-2023-03-10-008"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "jira-sec-128-2023-03-12",
+      "source": "jira",
+      "channel_or_repo": "SEC-128",
+      "author": "priya",
+      "timestamp": "2023-03-12T11:30:00Z",
+      "text": "SEC-128: Block immediate AWS to GCP cutover until Cloud KMS and BigQuery pass SOC2 compliance audit.",
+      "url": "https://mock-jira.local/browse/SEC-128"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "priya",
+          "name": "Priya"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "jira-sec-128-2023-03-12",
+          "summary": "SEC-128: Block immediate AWS to GCP cutover until Cloud KMS and BigQuery pass SOC2 compliance audit."
+        },
+        "timestamp": "2023-03-12T11:30:00Z",
+        "source_id": "jira-sec-128-2023-03-12"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "priya",
+          "name": "Priya"
+        },
+        "relation": "MADE",
+        "object": {
+          "label": "Decision",
+          "id": "dec-jira-sec-128-2023-03-12",
+          "summary": "SEC-128: Block immediate AWS to GCP cutover until Cloud KMS and BigQuery pass SOC2 compliance audit.",
+          "status": "blocked"
+        },
+        "timestamp": "2023-03-12T11:30:00Z",
+        "source_id": "jira-sec-128-2023-03-12"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-jira-sec-128-2023-03-12",
+          "summary": "SEC-128: Block immediate AWS to GCP cutover until Cloud KMS and BigQuery pass SOC2 compliance audit.",
+          "status": "blocked"
+        },
+        "relation": "EVIDENCED_BY",
+        "object": {
+          "label": "Message",
+          "id": "jira-sec-128-2023-03-12",
+          "summary": "SEC-128: Block immediate AWS to GCP cutover until Cloud KMS and BigQuery pass SOC2 compliance audit."
+        },
+        "timestamp": "2023-03-12T11:30:00Z",
+        "source_id": "jira-sec-128-2023-03-12"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-jira-sec-128-2023-03-12",
+          "summary": "SEC-128: Block immediate AWS to GCP cutover until Cloud KMS and BigQuery pass SOC2 compliance audit.",
+          "status": "blocked"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-03-12T11:30:00Z",
+        "source_id": "jira-sec-128-2023-03-12",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-jira-sec-128-2023-03-12",
+          "summary": "SEC-128: Block immediate AWS to GCP cutover until Cloud KMS and BigQuery pass SOC2 compliance audit.",
+          "status": "blocked"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-03-12T11:30:00Z",
+        "source_id": "jira-sec-128-2023-03-12",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-jira-sec-128-2023-03-12",
+          "summary": "SEC-128: Block immediate AWS to GCP cutover until Cloud KMS and BigQuery pass SOC2 compliance audit.",
+          "status": "blocked"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "cloud-kms",
+          "name": "Cloud KMS",
+          "category": "security"
+        },
+        "timestamp": "2023-03-12T11:30:00Z",
+        "source_id": "jira-sec-128-2023-03-12",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-jira-sec-128-2023-03-12",
+          "summary": "SEC-128: Block immediate AWS to GCP cutover until Cloud KMS and BigQuery pass SOC2 compliance audit.",
+          "status": "blocked"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "bigquery",
+          "name": "BigQuery",
+          "category": "analytics"
+        },
+        "timestamp": "2023-03-12T11:30:00Z",
+        "source_id": "jira-sec-128-2023-03-12",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-sec-128-2023-03-12",
+          "summary": "SEC-128: Block immediate AWS to GCP cutover until Cloud KMS and BigQuery pass SOC2 compliance audit."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-03-12T11:30:00Z",
+        "source_id": "jira-sec-128-2023-03-12"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "priya",
+          "name": "Priya"
+        },
+        "relation": "ARGUED_AGAINST",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-03-12T11:30:00Z",
+        "source_id": "jira-sec-128-2023-03-12"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-sec-128-2023-03-12",
+          "summary": "SEC-128: Block immediate AWS to GCP cutover until Cloud KMS and BigQuery pass SOC2 compliance audit."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-03-12T11:30:00Z",
+        "source_id": "jira-sec-128-2023-03-12"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-sec-128-2023-03-12",
+          "summary": "SEC-128: Block immediate AWS to GCP cutover until Cloud KMS and BigQuery pass SOC2 compliance audit."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "cloud-kms",
+          "name": "Cloud KMS",
+          "category": "security"
+        },
+        "timestamp": "2023-03-12T11:30:00Z",
+        "source_id": "jira-sec-128-2023-03-12"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-sec-128-2023-03-12",
+          "summary": "SEC-128: Block immediate AWS to GCP cutover until Cloud KMS and BigQuery pass SOC2 compliance audit."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "bigquery",
+          "name": "BigQuery",
+          "category": "analytics"
+        },
+        "timestamp": "2023-03-12T11:30:00Z",
+        "source_id": "jira-sec-128-2023-03-12"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "github-pr-55-2023-03-18",
+      "source": "github",
+      "channel_or_repo": "infotact/security-infra",
+      "author": "priya",
+      "timestamp": "2023-03-18T14:30:00Z",
+      "text": "PR #55: Add GCP Cloud KMS envelope encryption and IAM audit bindings for SOC2 compliance verification.",
+      "url": "https://github.com/infotact/security-infra/pull/55"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "priya",
+          "name": "Priya"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "github-pr-55-2023-03-18",
+          "summary": "PR #55: Add GCP Cloud KMS envelope encryption and IAM audit bindings for SOC2 compliance verification."
+        },
+        "timestamp": "2023-03-18T14:30:00Z",
+        "source_id": "github-pr-55-2023-03-18"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-55-2023-03-18",
+          "summary": "PR #55: Add GCP Cloud KMS envelope encryption and IAM audit bindings for SOC2 compliance verification."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-03-18T14:30:00Z",
+        "source_id": "github-pr-55-2023-03-18"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-55-2023-03-18",
+          "summary": "PR #55: Add GCP Cloud KMS envelope encryption and IAM audit bindings for SOC2 compliance verification."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "cloud-kms",
+          "name": "Cloud KMS",
+          "category": "security"
+        },
+        "timestamp": "2023-03-18T14:30:00Z",
+        "source_id": "github-pr-55-2023-03-18"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "slack-sec-2023-03-24-009",
+      "source": "slack",
+      "channel_or_repo": "#security-ops",
+      "author": "priya",
+      "timestamp": "2023-03-24T15:20:00Z",
+      "text": "Security audit passed on GCP Cloud KMS and VPC Service Controls. My SOC2 blocker on GCP is resolved.",
+      "url": "https://mock-slack.local/archives/C03/p1679671200"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "priya",
+          "name": "Priya"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "slack-sec-2023-03-24-009",
+          "summary": "Security audit passed on GCP Cloud KMS and VPC Service Controls. My SOC2 blocker on GCP is resolved."
+        },
+        "timestamp": "2023-03-24T15:20:00Z",
+        "source_id": "slack-sec-2023-03-24-009"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-sec-2023-03-24-009",
+          "summary": "Security audit passed on GCP Cloud KMS and VPC Service Controls. My SOC2 blocker on GCP is resolved."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-03-24T15:20:00Z",
+        "source_id": "slack-sec-2023-03-24-009"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "priya",
+          "name": "Priya"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-03-24T15:20:00Z",
+        "source_id": "slack-sec-2023-03-24-009"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-sec-2023-03-24-009",
+          "summary": "Security audit passed on GCP Cloud KMS and VPC Service Controls. My SOC2 blocker on GCP is resolved."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "cloud-kms",
+          "name": "Cloud KMS",
+          "category": "security"
+        },
+        "timestamp": "2023-03-24T15:20:00Z",
+        "source_id": "slack-sec-2023-03-24-009"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "priya",
+          "name": "Priya"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "cloud-kms",
+          "name": "Cloud KMS",
+          "category": "security"
+        },
+        "timestamp": "2023-03-24T15:20:00Z",
+        "source_id": "slack-sec-2023-03-24-009"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "jira-sec-134-2023-03-25",
+      "source": "jira",
+      "channel_or_repo": "SEC-134",
+      "author": "priya",
+      "timestamp": "2023-03-25T16:05:00Z",
+      "text": "SEC-134: Mark GCP Cloud KMS and VPC Service Controls SOC2 review approved; lift security hold on migration.",
+      "url": "https://mock-jira.local/browse/SEC-134"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "priya",
+          "name": "Priya"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "jira-sec-134-2023-03-25",
+          "summary": "SEC-134: Mark GCP Cloud KMS and VPC Service Controls SOC2 review approved; lift security hold on migration."
+        },
+        "timestamp": "2023-03-25T16:05:00Z",
+        "source_id": "jira-sec-134-2023-03-25"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "priya",
+          "name": "Priya"
+        },
+        "relation": "MADE",
+        "object": {
+          "label": "Decision",
+          "id": "dec-jira-sec-134-2023-03-25",
+          "summary": "SEC-134: Mark GCP Cloud KMS and VPC Service Controls SOC2 review approved; lift security hold on migration.",
+          "status": "accepted"
+        },
+        "timestamp": "2023-03-25T16:05:00Z",
+        "source_id": "jira-sec-134-2023-03-25"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-jira-sec-134-2023-03-25",
+          "summary": "SEC-134: Mark GCP Cloud KMS and VPC Service Controls SOC2 review approved; lift security hold on migration.",
+          "status": "accepted"
+        },
+        "relation": "EVIDENCED_BY",
+        "object": {
+          "label": "Message",
+          "id": "jira-sec-134-2023-03-25",
+          "summary": "SEC-134: Mark GCP Cloud KMS and VPC Service Controls SOC2 review approved; lift security hold on migration."
+        },
+        "timestamp": "2023-03-25T16:05:00Z",
+        "source_id": "jira-sec-134-2023-03-25"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-jira-sec-134-2023-03-25",
+          "summary": "SEC-134: Mark GCP Cloud KMS and VPC Service Controls SOC2 review approved; lift security hold on migration.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-03-25T16:05:00Z",
+        "source_id": "jira-sec-134-2023-03-25",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-jira-sec-134-2023-03-25",
+          "summary": "SEC-134: Mark GCP Cloud KMS and VPC Service Controls SOC2 review approved; lift security hold on migration.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "cloud-kms",
+          "name": "Cloud KMS",
+          "category": "security"
+        },
+        "timestamp": "2023-03-25T16:05:00Z",
+        "source_id": "jira-sec-134-2023-03-25",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-sec-134-2023-03-25",
+          "summary": "SEC-134: Mark GCP Cloud KMS and VPC Service Controls SOC2 review approved; lift security hold on migration."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-03-25T16:05:00Z",
+        "source_id": "jira-sec-134-2023-03-25"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "priya",
+          "name": "Priya"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-03-25T16:05:00Z",
+        "source_id": "jira-sec-134-2023-03-25"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-sec-134-2023-03-25",
+          "summary": "SEC-134: Mark GCP Cloud KMS and VPC Service Controls SOC2 review approved; lift security hold on migration."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "cloud-kms",
+          "name": "Cloud KMS",
+          "category": "security"
+        },
+        "timestamp": "2023-03-25T16:05:00Z",
+        "source_id": "jira-sec-134-2023-03-25"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "priya",
+          "name": "Priya"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "cloud-kms",
+          "name": "Cloud KMS",
+          "category": "security"
+        },
+        "timestamp": "2023-03-25T16:05:00Z",
+        "source_id": "jira-sec-134-2023-03-25"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "slack-arch-2023-04-05-010",
+      "source": "slack",
+      "channel_or_repo": "#architecture",
+      "author": "vikram",
+      "timestamp": "2023-04-05T09:00:00Z",
+      "text": "Leadership and engineering formally decided to migrate core workloads from AWS to GCP in Q2 2023.",
+      "url": "https://mock-slack.local/archives/C02/p1680685200"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "vikram",
+          "name": "Vikram"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "slack-arch-2023-04-05-010",
+          "summary": "Leadership and engineering formally decided to migrate core workloads from AWS to GCP in Q2 2023."
+        },
+        "timestamp": "2023-04-05T09:00:00Z",
+        "source_id": "slack-arch-2023-04-05-010"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "vikram",
+          "name": "Vikram"
+        },
+        "relation": "MADE",
+        "object": {
+          "label": "Decision",
+          "id": "dec-slack-arch-2023-04-05-010",
+          "summary": "Leadership and engineering formally decided to migrate core workloads from AWS to GCP in Q2 2023.",
+          "status": "accepted"
+        },
+        "timestamp": "2023-04-05T09:00:00Z",
+        "source_id": "slack-arch-2023-04-05-010"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-arch-2023-04-05-010",
+          "summary": "Leadership and engineering formally decided to migrate core workloads from AWS to GCP in Q2 2023.",
+          "status": "accepted"
+        },
+        "relation": "EVIDENCED_BY",
+        "object": {
+          "label": "Message",
+          "id": "slack-arch-2023-04-05-010",
+          "summary": "Leadership and engineering formally decided to migrate core workloads from AWS to GCP in Q2 2023."
+        },
+        "timestamp": "2023-04-05T09:00:00Z",
+        "source_id": "slack-arch-2023-04-05-010"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-arch-2023-04-05-010",
+          "summary": "Leadership and engineering formally decided to migrate core workloads from AWS to GCP in Q2 2023.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-04-05T09:00:00Z",
+        "source_id": "slack-arch-2023-04-05-010",
+        "action": "replaced"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-arch-2023-04-05-010",
+          "summary": "Leadership and engineering formally decided to migrate core workloads from AWS to GCP in Q2 2023.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-04-05T09:00:00Z",
+        "source_id": "slack-arch-2023-04-05-010",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-arch-2023-04-05-010",
+          "summary": "Leadership and engineering formally decided to migrate core workloads from AWS to GCP in Q2 2023."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-04-05T09:00:00Z",
+        "source_id": "slack-arch-2023-04-05-010"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-arch-2023-04-05-010",
+          "summary": "Leadership and engineering formally decided to migrate core workloads from AWS to GCP in Q2 2023."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-04-05T09:00:00Z",
+        "source_id": "slack-arch-2023-04-05-010"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "jira-ops-212-2023-04-06",
+      "source": "jira",
+      "channel_or_repo": "OPS-212",
+      "author": "rohan",
+      "timestamp": "2023-04-06T15:18:00Z",
+      "text": "OPS-212: Schedule phased AWS to GCP cutover across Q2 to mitigate downtime risk and allow team retraining.",
+      "url": "https://mock-jira.local/browse/OPS-212"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "rohan",
+          "name": "Rohan"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "jira-ops-212-2023-04-06",
+          "summary": "OPS-212: Schedule phased AWS to GCP cutover across Q2 to mitigate downtime risk and allow team retraining."
+        },
+        "timestamp": "2023-04-06T15:18:00Z",
+        "source_id": "jira-ops-212-2023-04-06"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "rohan",
+          "name": "Rohan"
+        },
+        "relation": "MADE",
+        "object": {
+          "label": "Decision",
+          "id": "dec-jira-ops-212-2023-04-06",
+          "summary": "OPS-212: Schedule phased AWS to GCP cutover across Q2 to mitigate downtime risk and allow team retraining.",
+          "status": "accepted"
+        },
+        "timestamp": "2023-04-06T15:18:00Z",
+        "source_id": "jira-ops-212-2023-04-06"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-jira-ops-212-2023-04-06",
+          "summary": "OPS-212: Schedule phased AWS to GCP cutover across Q2 to mitigate downtime risk and allow team retraining.",
+          "status": "accepted"
+        },
+        "relation": "EVIDENCED_BY",
+        "object": {
+          "label": "Message",
+          "id": "jira-ops-212-2023-04-06",
+          "summary": "OPS-212: Schedule phased AWS to GCP cutover across Q2 to mitigate downtime risk and allow team retraining."
+        },
+        "timestamp": "2023-04-06T15:18:00Z",
+        "source_id": "jira-ops-212-2023-04-06"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-jira-ops-212-2023-04-06",
+          "summary": "OPS-212: Schedule phased AWS to GCP cutover across Q2 to mitigate downtime risk and allow team retraining.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-04-06T15:18:00Z",
+        "source_id": "jira-ops-212-2023-04-06",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-jira-ops-212-2023-04-06",
+          "summary": "OPS-212: Schedule phased AWS to GCP cutover across Q2 to mitigate downtime risk and allow team retraining.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-04-06T15:18:00Z",
+        "source_id": "jira-ops-212-2023-04-06",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-ops-212-2023-04-06",
+          "summary": "OPS-212: Schedule phased AWS to GCP cutover across Q2 to mitigate downtime risk and allow team retraining."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-04-06T15:18:00Z",
+        "source_id": "jira-ops-212-2023-04-06"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-ops-212-2023-04-06",
+          "summary": "OPS-212: Schedule phased AWS to GCP cutover across Q2 to mitigate downtime risk and allow team retraining."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-04-06T15:18:00Z",
+        "source_id": "jira-ops-212-2023-04-06"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "github-pr-62-2023-04-10",
+      "source": "github",
+      "channel_or_repo": "infotact/cloud-terraform",
+      "author": "vikram",
+      "timestamp": "2023-04-10T10:15:00Z",
+      "text": "PR #62: Scaffold initial GCP VPC, GKE Autopilot cluster, and Cloud NAT Terraform modules for AWS migration.",
+      "url": "https://github.com/infotact/cloud-terraform/pull/62"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "vikram",
+          "name": "Vikram"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "github-pr-62-2023-04-10",
+          "summary": "PR #62: Scaffold initial GCP VPC, GKE Autopilot cluster, and Cloud NAT Terraform modules for AWS migration."
+        },
+        "timestamp": "2023-04-10T10:15:00Z",
+        "source_id": "github-pr-62-2023-04-10"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-62-2023-04-10",
+          "summary": "PR #62: Scaffold initial GCP VPC, GKE Autopilot cluster, and Cloud NAT Terraform modules for AWS migration."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-04-10T10:15:00Z",
+        "source_id": "github-pr-62-2023-04-10"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-62-2023-04-10",
+          "summary": "PR #62: Scaffold initial GCP VPC, GKE Autopilot cluster, and Cloud NAT Terraform modules for AWS migration."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-04-10T10:15:00Z",
+        "source_id": "github-pr-62-2023-04-10"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-62-2023-04-10",
+          "summary": "PR #62: Scaffold initial GCP VPC, GKE Autopilot cluster, and Cloud NAT Terraform modules for AWS migration."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "gke",
+          "name": "GKE",
+          "category": "orchestration"
+        },
+        "timestamp": "2023-04-10T10:15:00Z",
+        "source_id": "github-pr-62-2023-04-10"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-62-2023-04-10",
+          "summary": "PR #62: Scaffold initial GCP VPC, GKE Autopilot cluster, and Cloud NAT Terraform modules for AWS migration."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "terraform",
+          "name": "Terraform",
+          "category": "iac"
+        },
+        "timestamp": "2023-04-10T10:15:00Z",
+        "source_id": "github-pr-62-2023-04-10"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "slack-backend-2023-04-19-011",
+      "source": "slack",
+      "channel_or_repo": "#backend-eng",
+      "author": "sneha",
+      "timestamp": "2023-04-19T13:15:00Z",
+      "text": "Our legacy Flask service struggles under async LLM streaming. I recommend adopting FastAPI for the new services.",
+      "url": "https://mock-slack.local/archives/C04/p1681910100"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "sneha",
+          "name": "Sneha"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "slack-backend-2023-04-19-011",
+          "summary": "Our legacy Flask service struggles under async LLM streaming. I recommend adopting FastAPI for the new services."
+        },
+        "timestamp": "2023-04-19T13:15:00Z",
+        "source_id": "slack-backend-2023-04-19-011"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "sneha",
+          "name": "Sneha"
+        },
+        "relation": "MADE",
+        "object": {
+          "label": "Decision",
+          "id": "dec-slack-backend-2023-04-19-011",
+          "summary": "Our legacy Flask service struggles under async LLM streaming. I recommend adopting FastAPI for the new services.",
+          "status": "accepted"
+        },
+        "timestamp": "2023-04-19T13:15:00Z",
+        "source_id": "slack-backend-2023-04-19-011"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-backend-2023-04-19-011",
+          "summary": "Our legacy Flask service struggles under async LLM streaming. I recommend adopting FastAPI for the new services.",
+          "status": "accepted"
+        },
+        "relation": "EVIDENCED_BY",
+        "object": {
+          "label": "Message",
+          "id": "slack-backend-2023-04-19-011",
+          "summary": "Our legacy Flask service struggles under async LLM streaming. I recommend adopting FastAPI for the new services."
+        },
+        "timestamp": "2023-04-19T13:15:00Z",
+        "source_id": "slack-backend-2023-04-19-011"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-backend-2023-04-19-011",
+          "summary": "Our legacy Flask service struggles under async LLM streaming. I recommend adopting FastAPI for the new services.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "flask",
+          "name": "Flask",
+          "category": "backend"
+        },
+        "timestamp": "2023-04-19T13:15:00Z",
+        "source_id": "slack-backend-2023-04-19-011",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-backend-2023-04-19-011",
+          "summary": "Our legacy Flask service struggles under async LLM streaming. I recommend adopting FastAPI for the new services.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "fastapi",
+          "name": "FastAPI",
+          "category": "backend"
+        },
+        "timestamp": "2023-04-19T13:15:00Z",
+        "source_id": "slack-backend-2023-04-19-011",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-backend-2023-04-19-011",
+          "summary": "Our legacy Flask service struggles under async LLM streaming. I recommend adopting FastAPI for the new services."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "flask",
+          "name": "Flask",
+          "category": "backend"
+        },
+        "timestamp": "2023-04-19T13:15:00Z",
+        "source_id": "slack-backend-2023-04-19-011"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "sneha",
+          "name": "Sneha"
+        },
+        "relation": "ARGUED_AGAINST",
+        "object": {
+          "label": "Technology",
+          "id": "flask",
+          "name": "Flask",
+          "category": "backend"
+        },
+        "timestamp": "2023-04-19T13:15:00Z",
+        "source_id": "slack-backend-2023-04-19-011"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-backend-2023-04-19-011",
+          "summary": "Our legacy Flask service struggles under async LLM streaming. I recommend adopting FastAPI for the new services."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "fastapi",
+          "name": "FastAPI",
+          "category": "backend"
+        },
+        "timestamp": "2023-04-19T13:15:00Z",
+        "source_id": "slack-backend-2023-04-19-011"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "sneha",
+          "name": "Sneha"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "fastapi",
+          "name": "FastAPI",
+          "category": "backend"
+        },
+        "timestamp": "2023-04-19T13:15:00Z",
+        "source_id": "slack-backend-2023-04-19-011"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "jira-arch-225-2023-04-20",
+      "source": "jira",
+      "channel_or_repo": "ARCH-225",
+      "author": "sneha",
+      "timestamp": "2023-04-20T12:10:00Z",
+      "text": "ARCH-225: Adopt FastAPI over legacy Flask for inference services requiring async streaming and Pydantic schemas.",
+      "url": "https://mock-jira.local/browse/ARCH-225"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "sneha",
+          "name": "Sneha"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "jira-arch-225-2023-04-20",
+          "summary": "ARCH-225: Adopt FastAPI over legacy Flask for inference services requiring async streaming and Pydantic schemas."
+        },
+        "timestamp": "2023-04-20T12:10:00Z",
+        "source_id": "jira-arch-225-2023-04-20"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "sneha",
+          "name": "Sneha"
+        },
+        "relation": "MADE",
+        "object": {
+          "label": "Decision",
+          "id": "dec-jira-arch-225-2023-04-20",
+          "summary": "ARCH-225: Adopt FastAPI over legacy Flask for inference services requiring async streaming and Pydantic schemas.",
+          "status": "accepted"
+        },
+        "timestamp": "2023-04-20T12:10:00Z",
+        "source_id": "jira-arch-225-2023-04-20"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-jira-arch-225-2023-04-20",
+          "summary": "ARCH-225: Adopt FastAPI over legacy Flask for inference services requiring async streaming and Pydantic schemas.",
+          "status": "accepted"
+        },
+        "relation": "EVIDENCED_BY",
+        "object": {
+          "label": "Message",
+          "id": "jira-arch-225-2023-04-20",
+          "summary": "ARCH-225: Adopt FastAPI over legacy Flask for inference services requiring async streaming and Pydantic schemas."
+        },
+        "timestamp": "2023-04-20T12:10:00Z",
+        "source_id": "jira-arch-225-2023-04-20"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-jira-arch-225-2023-04-20",
+          "summary": "ARCH-225: Adopt FastAPI over legacy Flask for inference services requiring async streaming and Pydantic schemas.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "flask",
+          "name": "Flask",
+          "category": "backend"
+        },
+        "timestamp": "2023-04-20T12:10:00Z",
+        "source_id": "jira-arch-225-2023-04-20",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-jira-arch-225-2023-04-20",
+          "summary": "ARCH-225: Adopt FastAPI over legacy Flask for inference services requiring async streaming and Pydantic schemas.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "fastapi",
+          "name": "FastAPI",
+          "category": "backend"
+        },
+        "timestamp": "2023-04-20T12:10:00Z",
+        "source_id": "jira-arch-225-2023-04-20",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-arch-225-2023-04-20",
+          "summary": "ARCH-225: Adopt FastAPI over legacy Flask for inference services requiring async streaming and Pydantic schemas."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "flask",
+          "name": "Flask",
+          "category": "backend"
+        },
+        "timestamp": "2023-04-20T12:10:00Z",
+        "source_id": "jira-arch-225-2023-04-20"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-arch-225-2023-04-20",
+          "summary": "ARCH-225: Adopt FastAPI over legacy Flask for inference services requiring async streaming and Pydantic schemas."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "fastapi",
+          "name": "FastAPI",
+          "category": "backend"
+        },
+        "timestamp": "2023-04-20T12:10:00Z",
+        "source_id": "jira-arch-225-2023-04-20"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "sneha",
+          "name": "Sneha"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "fastapi",
+          "name": "FastAPI",
+          "category": "backend"
+        },
+        "timestamp": "2023-04-20T12:10:00Z",
+        "source_id": "jira-arch-225-2023-04-20"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "slack-backend-2023-04-21-012",
+      "source": "slack",
+      "channel_or_repo": "#backend-eng",
+      "author": "rohan",
+      "timestamp": "2023-04-21T10:45:00Z",
+      "text": "Agreed. FastAPI with Pydantic gives automatic schema validation and native async support over Flask.",
+      "url": "https://mock-slack.local/archives/C04/p1682073900"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "rohan",
+          "name": "Rohan"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "slack-backend-2023-04-21-012",
+          "summary": "Agreed. FastAPI with Pydantic gives automatic schema validation and native async support over Flask."
+        },
+        "timestamp": "2023-04-21T10:45:00Z",
+        "source_id": "slack-backend-2023-04-21-012"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-backend-2023-04-21-012",
+          "summary": "Agreed. FastAPI with Pydantic gives automatic schema validation and native async support over Flask."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "flask",
+          "name": "Flask",
+          "category": "backend"
+        },
+        "timestamp": "2023-04-21T10:45:00Z",
+        "source_id": "slack-backend-2023-04-21-012"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-backend-2023-04-21-012",
+          "summary": "Agreed. FastAPI with Pydantic gives automatic schema validation and native async support over Flask."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "fastapi",
+          "name": "FastAPI",
+          "category": "backend"
+        },
+        "timestamp": "2023-04-21T10:45:00Z",
+        "source_id": "slack-backend-2023-04-21-012"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "github-pr-68-2023-04-26",
+      "source": "github",
+      "channel_or_repo": "infotact/inference-api",
+      "author": "sneha",
+      "timestamp": "2023-04-26T17:10:00Z",
+      "text": "PR #68: Migrate legacy Flask inference endpoints to FastAPI with Pydantic v2 validation and SSE streaming.",
+      "url": "https://github.com/infotact/inference-api/pull/68"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "sneha",
+          "name": "Sneha"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "github-pr-68-2023-04-26",
+          "summary": "PR #68: Migrate legacy Flask inference endpoints to FastAPI with Pydantic v2 validation and SSE streaming."
+        },
+        "timestamp": "2023-04-26T17:10:00Z",
+        "source_id": "github-pr-68-2023-04-26"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "sneha",
+          "name": "Sneha"
+        },
+        "relation": "MADE",
+        "object": {
+          "label": "Decision",
+          "id": "dec-github-pr-68-2023-04-26",
+          "summary": "PR #68: Migrate legacy Flask inference endpoints to FastAPI with Pydantic v2 validation and SSE streaming.",
+          "status": "accepted"
+        },
+        "timestamp": "2023-04-26T17:10:00Z",
+        "source_id": "github-pr-68-2023-04-26"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-github-pr-68-2023-04-26",
+          "summary": "PR #68: Migrate legacy Flask inference endpoints to FastAPI with Pydantic v2 validation and SSE streaming.",
+          "status": "accepted"
+        },
+        "relation": "EVIDENCED_BY",
+        "object": {
+          "label": "Message",
+          "id": "github-pr-68-2023-04-26",
+          "summary": "PR #68: Migrate legacy Flask inference endpoints to FastAPI with Pydantic v2 validation and SSE streaming."
+        },
+        "timestamp": "2023-04-26T17:10:00Z",
+        "source_id": "github-pr-68-2023-04-26"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-github-pr-68-2023-04-26",
+          "summary": "PR #68: Migrate legacy Flask inference endpoints to FastAPI with Pydantic v2 validation and SSE streaming.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "flask",
+          "name": "Flask",
+          "category": "backend"
+        },
+        "timestamp": "2023-04-26T17:10:00Z",
+        "source_id": "github-pr-68-2023-04-26",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-github-pr-68-2023-04-26",
+          "summary": "PR #68: Migrate legacy Flask inference endpoints to FastAPI with Pydantic v2 validation and SSE streaming.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "fastapi",
+          "name": "FastAPI",
+          "category": "backend"
+        },
+        "timestamp": "2023-04-26T17:10:00Z",
+        "source_id": "github-pr-68-2023-04-26",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-68-2023-04-26",
+          "summary": "PR #68: Migrate legacy Flask inference endpoints to FastAPI with Pydantic v2 validation and SSE streaming."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "flask",
+          "name": "Flask",
+          "category": "backend"
+        },
+        "timestamp": "2023-04-26T17:10:00Z",
+        "source_id": "github-pr-68-2023-04-26"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-68-2023-04-26",
+          "summary": "PR #68: Migrate legacy Flask inference endpoints to FastAPI with Pydantic v2 validation and SSE streaming."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "fastapi",
+          "name": "FastAPI",
+          "category": "backend"
+        },
+        "timestamp": "2023-04-26T17:10:00Z",
+        "source_id": "github-pr-68-2023-04-26"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "slack-infra-2023-05-12-013",
+      "source": "slack",
+      "channel_or_repo": "#infrastructure",
+      "author": "vikram",
+      "timestamp": "2023-05-12T17:30:00Z",
+      "text": "Terraform modules for GCP Cloud SQL (PostgreSQL) are live in staging. Replication lag is under 12ms.",
+      "url": "https://mock-slack.local/archives/C01/p1683912600"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "vikram",
+          "name": "Vikram"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "slack-infra-2023-05-12-013",
+          "summary": "Terraform modules for GCP Cloud SQL (PostgreSQL) are live in staging. Replication lag is under 12ms."
+        },
+        "timestamp": "2023-05-12T17:30:00Z",
+        "source_id": "slack-infra-2023-05-12-013"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-infra-2023-05-12-013",
+          "summary": "Terraform modules for GCP Cloud SQL (PostgreSQL) are live in staging. Replication lag is under 12ms."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-05-12T17:30:00Z",
+        "source_id": "slack-infra-2023-05-12-013"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "vikram",
+          "name": "Vikram"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-05-12T17:30:00Z",
+        "source_id": "slack-infra-2023-05-12-013"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-infra-2023-05-12-013",
+          "summary": "Terraform modules for GCP Cloud SQL (PostgreSQL) are live in staging. Replication lag is under 12ms."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "cloud-sql",
+          "name": "Cloud SQL",
+          "category": "database"
+        },
+        "timestamp": "2023-05-12T17:30:00Z",
+        "source_id": "slack-infra-2023-05-12-013"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "vikram",
+          "name": "Vikram"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "cloud-sql",
+          "name": "Cloud SQL",
+          "category": "database"
+        },
+        "timestamp": "2023-05-12T17:30:00Z",
+        "source_id": "slack-infra-2023-05-12-013"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-infra-2023-05-12-013",
+          "summary": "Terraform modules for GCP Cloud SQL (PostgreSQL) are live in staging. Replication lag is under 12ms."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "terraform",
+          "name": "Terraform",
+          "category": "iac"
+        },
+        "timestamp": "2023-05-12T17:30:00Z",
+        "source_id": "slack-infra-2023-05-12-013"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "vikram",
+          "name": "Vikram"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "terraform",
+          "name": "Terraform",
+          "category": "iac"
+        },
+        "timestamp": "2023-05-12T17:30:00Z",
+        "source_id": "slack-infra-2023-05-12-013"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-infra-2023-05-12-013",
+          "summary": "Terraform modules for GCP Cloud SQL (PostgreSQL) are live in staging. Replication lag is under 12ms."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "postgresql",
+          "name": "PostgreSQL",
+          "category": "database"
+        },
+        "timestamp": "2023-05-12T17:30:00Z",
+        "source_id": "slack-infra-2023-05-12-013"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "vikram",
+          "name": "Vikram"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "postgresql",
+          "name": "PostgreSQL",
+          "category": "database"
+        },
+        "timestamp": "2023-05-12T17:30:00Z",
+        "source_id": "slack-infra-2023-05-12-013"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "github-pr-74-2023-05-15",
+      "source": "github",
+      "channel_or_repo": "infotact/cloud-terraform",
+      "author": "ananya",
+      "timestamp": "2023-05-15T09:50:00Z",
+      "text": "PR #74: Provision GCP Cloud SQL PostgreSQL read replicas and automated failover for staging.",
+      "url": "https://github.com/infotact/cloud-terraform/pull/74"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "github-pr-74-2023-05-15",
+          "summary": "PR #74: Provision GCP Cloud SQL PostgreSQL read replicas and automated failover for staging."
+        },
+        "timestamp": "2023-05-15T09:50:00Z",
+        "source_id": "github-pr-74-2023-05-15"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-74-2023-05-15",
+          "summary": "PR #74: Provision GCP Cloud SQL PostgreSQL read replicas and automated failover for staging."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-05-15T09:50:00Z",
+        "source_id": "github-pr-74-2023-05-15"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-74-2023-05-15",
+          "summary": "PR #74: Provision GCP Cloud SQL PostgreSQL read replicas and automated failover for staging."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "cloud-sql",
+          "name": "Cloud SQL",
+          "category": "database"
+        },
+        "timestamp": "2023-05-15T09:50:00Z",
+        "source_id": "github-pr-74-2023-05-15"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-74-2023-05-15",
+          "summary": "PR #74: Provision GCP Cloud SQL PostgreSQL read replicas and automated failover for staging."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "postgresql",
+          "name": "PostgreSQL",
+          "category": "database"
+        },
+        "timestamp": "2023-05-15T09:50:00Z",
+        "source_id": "github-pr-74-2023-05-15"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "github-pr-81-2023-05-28",
+      "source": "github",
+      "channel_or_repo": "infotact/cloud-terraform",
+      "author": "rohan",
+      "timestamp": "2023-05-28T19:05:00Z",
+      "text": "PR #81: Configure blue-green DNS weighted traffic cutover from AWS ALB to GCP Cloud Load Balancing.",
+      "url": "https://github.com/infotact/cloud-terraform/pull/81"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "rohan",
+          "name": "Rohan"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "github-pr-81-2023-05-28",
+          "summary": "PR #81: Configure blue-green DNS weighted traffic cutover from AWS ALB to GCP Cloud Load Balancing."
+        },
+        "timestamp": "2023-05-28T19:05:00Z",
+        "source_id": "github-pr-81-2023-05-28"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "rohan",
+          "name": "Rohan"
+        },
+        "relation": "MADE",
+        "object": {
+          "label": "Decision",
+          "id": "dec-github-pr-81-2023-05-28",
+          "summary": "PR #81: Configure blue-green DNS weighted traffic cutover from AWS ALB to GCP Cloud Load Balancing.",
+          "status": "accepted"
+        },
+        "timestamp": "2023-05-28T19:05:00Z",
+        "source_id": "github-pr-81-2023-05-28"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-github-pr-81-2023-05-28",
+          "summary": "PR #81: Configure blue-green DNS weighted traffic cutover from AWS ALB to GCP Cloud Load Balancing.",
+          "status": "accepted"
+        },
+        "relation": "EVIDENCED_BY",
+        "object": {
+          "label": "Message",
+          "id": "github-pr-81-2023-05-28",
+          "summary": "PR #81: Configure blue-green DNS weighted traffic cutover from AWS ALB to GCP Cloud Load Balancing."
+        },
+        "timestamp": "2023-05-28T19:05:00Z",
+        "source_id": "github-pr-81-2023-05-28"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-github-pr-81-2023-05-28",
+          "summary": "PR #81: Configure blue-green DNS weighted traffic cutover from AWS ALB to GCP Cloud Load Balancing.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-05-28T19:05:00Z",
+        "source_id": "github-pr-81-2023-05-28",
+        "action": "replaced"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-github-pr-81-2023-05-28",
+          "summary": "PR #81: Configure blue-green DNS weighted traffic cutover from AWS ALB to GCP Cloud Load Balancing.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-05-28T19:05:00Z",
+        "source_id": "github-pr-81-2023-05-28",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-81-2023-05-28",
+          "summary": "PR #81: Configure blue-green DNS weighted traffic cutover from AWS ALB to GCP Cloud Load Balancing."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-05-28T19:05:00Z",
+        "source_id": "github-pr-81-2023-05-28"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-81-2023-05-28",
+          "summary": "PR #81: Configure blue-green DNS weighted traffic cutover from AWS ALB to GCP Cloud Load Balancing."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-05-28T19:05:00Z",
+        "source_id": "github-pr-81-2023-05-28"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "slack-infra-2023-06-02-014",
+      "source": "slack",
+      "channel_or_repo": "#infrastructure",
+      "author": "ananya",
+      "timestamp": "2023-06-02T08:00:00Z",
+      "text": "Production cutover from AWS EKS to GCP GKE completed with zero downtime. Monthly infra spend dropped 34%.",
+      "url": "https://mock-slack.local/archives/C01/p1685692800"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "slack-infra-2023-06-02-014",
+          "summary": "Production cutover from AWS EKS to GCP GKE completed with zero downtime. Monthly infra spend dropped 34%."
+        },
+        "timestamp": "2023-06-02T08:00:00Z",
+        "source_id": "slack-infra-2023-06-02-014"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "MADE",
+        "object": {
+          "label": "Decision",
+          "id": "dec-slack-infra-2023-06-02-014",
+          "summary": "Production cutover from AWS EKS to GCP GKE completed with zero downtime. Monthly infra spend dropped 34%.",
+          "status": "accepted"
+        },
+        "timestamp": "2023-06-02T08:00:00Z",
+        "source_id": "slack-infra-2023-06-02-014"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-infra-2023-06-02-014",
+          "summary": "Production cutover from AWS EKS to GCP GKE completed with zero downtime. Monthly infra spend dropped 34%.",
+          "status": "accepted"
+        },
+        "relation": "EVIDENCED_BY",
+        "object": {
+          "label": "Message",
+          "id": "slack-infra-2023-06-02-014",
+          "summary": "Production cutover from AWS EKS to GCP GKE completed with zero downtime. Monthly infra spend dropped 34%."
+        },
+        "timestamp": "2023-06-02T08:00:00Z",
+        "source_id": "slack-infra-2023-06-02-014"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-infra-2023-06-02-014",
+          "summary": "Production cutover from AWS EKS to GCP GKE completed with zero downtime. Monthly infra spend dropped 34%.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-06-02T08:00:00Z",
+        "source_id": "slack-infra-2023-06-02-014",
+        "action": "replaced"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-infra-2023-06-02-014",
+          "summary": "Production cutover from AWS EKS to GCP GKE completed with zero downtime. Monthly infra spend dropped 34%.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-06-02T08:00:00Z",
+        "source_id": "slack-infra-2023-06-02-014",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-infra-2023-06-02-014",
+          "summary": "Production cutover from AWS EKS to GCP GKE completed with zero downtime. Monthly infra spend dropped 34%.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "gke",
+          "name": "GKE",
+          "category": "orchestration"
+        },
+        "timestamp": "2023-06-02T08:00:00Z",
+        "source_id": "slack-infra-2023-06-02-014",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-infra-2023-06-02-014",
+          "summary": "Production cutover from AWS EKS to GCP GKE completed with zero downtime. Monthly infra spend dropped 34%.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "eks",
+          "name": "EKS",
+          "category": "orchestration"
+        },
+        "timestamp": "2023-06-02T08:00:00Z",
+        "source_id": "slack-infra-2023-06-02-014",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-infra-2023-06-02-014",
+          "summary": "Production cutover from AWS EKS to GCP GKE completed with zero downtime. Monthly infra spend dropped 34%."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-06-02T08:00:00Z",
+        "source_id": "slack-infra-2023-06-02-014"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-infra-2023-06-02-014",
+          "summary": "Production cutover from AWS EKS to GCP GKE completed with zero downtime. Monthly infra spend dropped 34%."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-06-02T08:00:00Z",
+        "source_id": "slack-infra-2023-06-02-014"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-06-02T08:00:00Z",
+        "source_id": "slack-infra-2023-06-02-014"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-infra-2023-06-02-014",
+          "summary": "Production cutover from AWS EKS to GCP GKE completed with zero downtime. Monthly infra spend dropped 34%."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "gke",
+          "name": "GKE",
+          "category": "orchestration"
+        },
+        "timestamp": "2023-06-02T08:00:00Z",
+        "source_id": "slack-infra-2023-06-02-014"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "gke",
+          "name": "GKE",
+          "category": "orchestration"
+        },
+        "timestamp": "2023-06-02T08:00:00Z",
+        "source_id": "slack-infra-2023-06-02-014"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-infra-2023-06-02-014",
+          "summary": "Production cutover from AWS EKS to GCP GKE completed with zero downtime. Monthly infra spend dropped 34%."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "eks",
+          "name": "EKS",
+          "category": "orchestration"
+        },
+        "timestamp": "2023-06-02T08:00:00Z",
+        "source_id": "slack-infra-2023-06-02-014"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "eks",
+          "name": "EKS",
+          "category": "orchestration"
+        },
+        "timestamp": "2023-06-02T08:00:00Z",
+        "source_id": "slack-infra-2023-06-02-014"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "jira-ops-240-2023-06-03",
+      "source": "jira",
+      "channel_or_repo": "OPS-240",
+      "author": "ananya",
+      "timestamp": "2023-06-03T09:50:00Z",
+      "text": "OPS-240: Verify zero-downtime AWS EKS to GCP GKE production cutover and decommission unused AWS NAT Gateways.",
+      "url": "https://mock-jira.local/browse/OPS-240"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "jira-ops-240-2023-06-03",
+          "summary": "OPS-240: Verify zero-downtime AWS EKS to GCP GKE production cutover and decommission unused AWS NAT Gateways."
+        },
+        "timestamp": "2023-06-03T09:50:00Z",
+        "source_id": "jira-ops-240-2023-06-03"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "MADE",
+        "object": {
+          "label": "Decision",
+          "id": "dec-jira-ops-240-2023-06-03",
+          "summary": "OPS-240: Verify zero-downtime AWS EKS to GCP GKE production cutover and decommission unused AWS NAT Gateways.",
+          "status": "accepted"
+        },
+        "timestamp": "2023-06-03T09:50:00Z",
+        "source_id": "jira-ops-240-2023-06-03"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-jira-ops-240-2023-06-03",
+          "summary": "OPS-240: Verify zero-downtime AWS EKS to GCP GKE production cutover and decommission unused AWS NAT Gateways.",
+          "status": "accepted"
+        },
+        "relation": "EVIDENCED_BY",
+        "object": {
+          "label": "Message",
+          "id": "jira-ops-240-2023-06-03",
+          "summary": "OPS-240: Verify zero-downtime AWS EKS to GCP GKE production cutover and decommission unused AWS NAT Gateways."
+        },
+        "timestamp": "2023-06-03T09:50:00Z",
+        "source_id": "jira-ops-240-2023-06-03"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-jira-ops-240-2023-06-03",
+          "summary": "OPS-240: Verify zero-downtime AWS EKS to GCP GKE production cutover and decommission unused AWS NAT Gateways.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-06-03T09:50:00Z",
+        "source_id": "jira-ops-240-2023-06-03",
+        "action": "replaced"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-jira-ops-240-2023-06-03",
+          "summary": "OPS-240: Verify zero-downtime AWS EKS to GCP GKE production cutover and decommission unused AWS NAT Gateways.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-06-03T09:50:00Z",
+        "source_id": "jira-ops-240-2023-06-03",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-jira-ops-240-2023-06-03",
+          "summary": "OPS-240: Verify zero-downtime AWS EKS to GCP GKE production cutover and decommission unused AWS NAT Gateways.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "gke",
+          "name": "GKE",
+          "category": "orchestration"
+        },
+        "timestamp": "2023-06-03T09:50:00Z",
+        "source_id": "jira-ops-240-2023-06-03",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-jira-ops-240-2023-06-03",
+          "summary": "OPS-240: Verify zero-downtime AWS EKS to GCP GKE production cutover and decommission unused AWS NAT Gateways.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "eks",
+          "name": "EKS",
+          "category": "orchestration"
+        },
+        "timestamp": "2023-06-03T09:50:00Z",
+        "source_id": "jira-ops-240-2023-06-03",
+        "action": "replaced"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-ops-240-2023-06-03",
+          "summary": "OPS-240: Verify zero-downtime AWS EKS to GCP GKE production cutover and decommission unused AWS NAT Gateways."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-06-03T09:50:00Z",
+        "source_id": "jira-ops-240-2023-06-03"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "ARGUED_AGAINST",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-06-03T09:50:00Z",
+        "source_id": "jira-ops-240-2023-06-03"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-ops-240-2023-06-03",
+          "summary": "OPS-240: Verify zero-downtime AWS EKS to GCP GKE production cutover and decommission unused AWS NAT Gateways."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-06-03T09:50:00Z",
+        "source_id": "jira-ops-240-2023-06-03"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-06-03T09:50:00Z",
+        "source_id": "jira-ops-240-2023-06-03"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-ops-240-2023-06-03",
+          "summary": "OPS-240: Verify zero-downtime AWS EKS to GCP GKE production cutover and decommission unused AWS NAT Gateways."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "gke",
+          "name": "GKE",
+          "category": "orchestration"
+        },
+        "timestamp": "2023-06-03T09:50:00Z",
+        "source_id": "jira-ops-240-2023-06-03"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "gke",
+          "name": "GKE",
+          "category": "orchestration"
+        },
+        "timestamp": "2023-06-03T09:50:00Z",
+        "source_id": "jira-ops-240-2023-06-03"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-ops-240-2023-06-03",
+          "summary": "OPS-240: Verify zero-downtime AWS EKS to GCP GKE production cutover and decommission unused AWS NAT Gateways."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "eks",
+          "name": "EKS",
+          "category": "orchestration"
+        },
+        "timestamp": "2023-06-03T09:50:00Z",
+        "source_id": "jira-ops-240-2023-06-03"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "eks",
+          "name": "EKS",
+          "category": "orchestration"
+        },
+        "timestamp": "2023-06-03T09:50:00Z",
+        "source_id": "jira-ops-240-2023-06-03"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "github-pr-88-2023-06-05",
+      "source": "github",
+      "channel_or_repo": "infotact/cloud-terraform",
+      "author": "ananya",
+      "timestamp": "2023-06-05T13:20:00Z",
+      "text": "PR #88: Decommission idle AWS NAT Gateways and EKS worker groups after completing production cutover to GCP.",
+      "url": "https://github.com/infotact/cloud-terraform/pull/88"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "github-pr-88-2023-06-05",
+          "summary": "PR #88: Decommission idle AWS NAT Gateways and EKS worker groups after completing production cutover to GCP."
+        },
+        "timestamp": "2023-06-05T13:20:00Z",
+        "source_id": "github-pr-88-2023-06-05"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "MADE",
+        "object": {
+          "label": "Decision",
+          "id": "dec-github-pr-88-2023-06-05",
+          "summary": "PR #88: Decommission idle AWS NAT Gateways and EKS worker groups after completing production cutover to GCP.",
+          "status": "accepted"
+        },
+        "timestamp": "2023-06-05T13:20:00Z",
+        "source_id": "github-pr-88-2023-06-05"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-github-pr-88-2023-06-05",
+          "summary": "PR #88: Decommission idle AWS NAT Gateways and EKS worker groups after completing production cutover to GCP.",
+          "status": "accepted"
+        },
+        "relation": "EVIDENCED_BY",
+        "object": {
+          "label": "Message",
+          "id": "github-pr-88-2023-06-05",
+          "summary": "PR #88: Decommission idle AWS NAT Gateways and EKS worker groups after completing production cutover to GCP."
+        },
+        "timestamp": "2023-06-05T13:20:00Z",
+        "source_id": "github-pr-88-2023-06-05"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-github-pr-88-2023-06-05",
+          "summary": "PR #88: Decommission idle AWS NAT Gateways and EKS worker groups after completing production cutover to GCP.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-06-05T13:20:00Z",
+        "source_id": "github-pr-88-2023-06-05",
+        "action": "replaced"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-github-pr-88-2023-06-05",
+          "summary": "PR #88: Decommission idle AWS NAT Gateways and EKS worker groups after completing production cutover to GCP.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-06-05T13:20:00Z",
+        "source_id": "github-pr-88-2023-06-05",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-github-pr-88-2023-06-05",
+          "summary": "PR #88: Decommission idle AWS NAT Gateways and EKS worker groups after completing production cutover to GCP.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "eks",
+          "name": "EKS",
+          "category": "orchestration"
+        },
+        "timestamp": "2023-06-05T13:20:00Z",
+        "source_id": "github-pr-88-2023-06-05",
+        "action": "replaced"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-88-2023-06-05",
+          "summary": "PR #88: Decommission idle AWS NAT Gateways and EKS worker groups after completing production cutover to GCP."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-06-05T13:20:00Z",
+        "source_id": "github-pr-88-2023-06-05"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "ARGUED_AGAINST",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-06-05T13:20:00Z",
+        "source_id": "github-pr-88-2023-06-05"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-88-2023-06-05",
+          "summary": "PR #88: Decommission idle AWS NAT Gateways and EKS worker groups after completing production cutover to GCP."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-06-05T13:20:00Z",
+        "source_id": "github-pr-88-2023-06-05"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-88-2023-06-05",
+          "summary": "PR #88: Decommission idle AWS NAT Gateways and EKS worker groups after completing production cutover to GCP."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "eks",
+          "name": "EKS",
+          "category": "orchestration"
+        },
+        "timestamp": "2023-06-05T13:20:00Z",
+        "source_id": "github-pr-88-2023-06-05"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "slack-arch-2023-07-14-015",
+      "source": "slack",
+      "channel_or_repo": "#architecture",
+      "author": "rohan",
+      "timestamp": "2023-07-14T12:20:00Z",
+      "text": "We evaluated MongoDB vs PostgreSQL for audit logs. MongoDB lacked strict relational joins for compliance reports.",
+      "url": "https://mock-slack.local/archives/C02/p1689337200"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "rohan",
+          "name": "Rohan"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "slack-arch-2023-07-14-015",
+          "summary": "We evaluated MongoDB vs PostgreSQL for audit logs. MongoDB lacked strict relational joins for compliance reports."
+        },
+        "timestamp": "2023-07-14T12:20:00Z",
+        "source_id": "slack-arch-2023-07-14-015"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-arch-2023-07-14-015",
+          "summary": "We evaluated MongoDB vs PostgreSQL for audit logs. MongoDB lacked strict relational joins for compliance reports."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "mongodb",
+          "name": "MongoDB",
+          "category": "database"
+        },
+        "timestamp": "2023-07-14T12:20:00Z",
+        "source_id": "slack-arch-2023-07-14-015"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "rohan",
+          "name": "Rohan"
+        },
+        "relation": "ARGUED_AGAINST",
+        "object": {
+          "label": "Technology",
+          "id": "mongodb",
+          "name": "MongoDB",
+          "category": "database"
+        },
+        "timestamp": "2023-07-14T12:20:00Z",
+        "source_id": "slack-arch-2023-07-14-015"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-arch-2023-07-14-015",
+          "summary": "We evaluated MongoDB vs PostgreSQL for audit logs. MongoDB lacked strict relational joins for compliance reports."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "postgresql",
+          "name": "PostgreSQL",
+          "category": "database"
+        },
+        "timestamp": "2023-07-14T12:20:00Z",
+        "source_id": "slack-arch-2023-07-14-015"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "jira-data-305-2023-07-16",
+      "source": "jira",
+      "channel_or_repo": "DATA-305",
+      "author": "rohan",
+      "timestamp": "2023-07-16T13:45:00Z",
+      "text": "DATA-305: Evaluate MongoDB vs PostgreSQL on GCP Cloud SQL; reject MongoDB due to missing strict compliance joins.",
+      "url": "https://mock-jira.local/browse/DATA-305"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "rohan",
+          "name": "Rohan"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "jira-data-305-2023-07-16",
+          "summary": "DATA-305: Evaluate MongoDB vs PostgreSQL on GCP Cloud SQL; reject MongoDB due to missing strict compliance joins."
+        },
+        "timestamp": "2023-07-16T13:45:00Z",
+        "source_id": "jira-data-305-2023-07-16"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-data-305-2023-07-16",
+          "summary": "DATA-305: Evaluate MongoDB vs PostgreSQL on GCP Cloud SQL; reject MongoDB due to missing strict compliance joins."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-07-16T13:45:00Z",
+        "source_id": "jira-data-305-2023-07-16"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-data-305-2023-07-16",
+          "summary": "DATA-305: Evaluate MongoDB vs PostgreSQL on GCP Cloud SQL; reject MongoDB due to missing strict compliance joins."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "cloud-sql",
+          "name": "Cloud SQL",
+          "category": "database"
+        },
+        "timestamp": "2023-07-16T13:45:00Z",
+        "source_id": "jira-data-305-2023-07-16"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-data-305-2023-07-16",
+          "summary": "DATA-305: Evaluate MongoDB vs PostgreSQL on GCP Cloud SQL; reject MongoDB due to missing strict compliance joins."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "mongodb",
+          "name": "MongoDB",
+          "category": "database"
+        },
+        "timestamp": "2023-07-16T13:45:00Z",
+        "source_id": "jira-data-305-2023-07-16"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "rohan",
+          "name": "Rohan"
+        },
+        "relation": "ARGUED_AGAINST",
+        "object": {
+          "label": "Technology",
+          "id": "mongodb",
+          "name": "MongoDB",
+          "category": "database"
+        },
+        "timestamp": "2023-07-16T13:45:00Z",
+        "source_id": "jira-data-305-2023-07-16"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-data-305-2023-07-16",
+          "summary": "DATA-305: Evaluate MongoDB vs PostgreSQL on GCP Cloud SQL; reject MongoDB due to missing strict compliance joins."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "postgresql",
+          "name": "PostgreSQL",
+          "category": "database"
+        },
+        "timestamp": "2023-07-16T13:45:00Z",
+        "source_id": "jira-data-305-2023-07-16"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "slack-arch-2023-07-18-016",
+      "source": "slack",
+      "channel_or_repo": "#architecture",
+      "author": "priya",
+      "timestamp": "2023-07-18T15:50:00Z",
+      "text": "Team finalized adopting PostgreSQL on GCP Cloud SQL and rejected MongoDB for audit compliance storage.",
+      "url": "https://mock-slack.local/archives/C02/p1689695400"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "priya",
+          "name": "Priya"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "slack-arch-2023-07-18-016",
+          "summary": "Team finalized adopting PostgreSQL on GCP Cloud SQL and rejected MongoDB for audit compliance storage."
+        },
+        "timestamp": "2023-07-18T15:50:00Z",
+        "source_id": "slack-arch-2023-07-18-016"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "priya",
+          "name": "Priya"
+        },
+        "relation": "MADE",
+        "object": {
+          "label": "Decision",
+          "id": "dec-slack-arch-2023-07-18-016",
+          "summary": "Team finalized adopting PostgreSQL on GCP Cloud SQL and rejected MongoDB for audit compliance storage.",
+          "status": "accepted"
+        },
+        "timestamp": "2023-07-18T15:50:00Z",
+        "source_id": "slack-arch-2023-07-18-016"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-arch-2023-07-18-016",
+          "summary": "Team finalized adopting PostgreSQL on GCP Cloud SQL and rejected MongoDB for audit compliance storage.",
+          "status": "accepted"
+        },
+        "relation": "EVIDENCED_BY",
+        "object": {
+          "label": "Message",
+          "id": "slack-arch-2023-07-18-016",
+          "summary": "Team finalized adopting PostgreSQL on GCP Cloud SQL and rejected MongoDB for audit compliance storage."
+        },
+        "timestamp": "2023-07-18T15:50:00Z",
+        "source_id": "slack-arch-2023-07-18-016"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-arch-2023-07-18-016",
+          "summary": "Team finalized adopting PostgreSQL on GCP Cloud SQL and rejected MongoDB for audit compliance storage.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-07-18T15:50:00Z",
+        "source_id": "slack-arch-2023-07-18-016",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-arch-2023-07-18-016",
+          "summary": "Team finalized adopting PostgreSQL on GCP Cloud SQL and rejected MongoDB for audit compliance storage.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "cloud-sql",
+          "name": "Cloud SQL",
+          "category": "database"
+        },
+        "timestamp": "2023-07-18T15:50:00Z",
+        "source_id": "slack-arch-2023-07-18-016",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-arch-2023-07-18-016",
+          "summary": "Team finalized adopting PostgreSQL on GCP Cloud SQL and rejected MongoDB for audit compliance storage.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "mongodb",
+          "name": "MongoDB",
+          "category": "database"
+        },
+        "timestamp": "2023-07-18T15:50:00Z",
+        "source_id": "slack-arch-2023-07-18-016",
+        "action": "rejected"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-arch-2023-07-18-016",
+          "summary": "Team finalized adopting PostgreSQL on GCP Cloud SQL and rejected MongoDB for audit compliance storage.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "postgresql",
+          "name": "PostgreSQL",
+          "category": "database"
+        },
+        "timestamp": "2023-07-18T15:50:00Z",
+        "source_id": "slack-arch-2023-07-18-016",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-arch-2023-07-18-016",
+          "summary": "Team finalized adopting PostgreSQL on GCP Cloud SQL and rejected MongoDB for audit compliance storage."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-07-18T15:50:00Z",
+        "source_id": "slack-arch-2023-07-18-016"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "priya",
+          "name": "Priya"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-07-18T15:50:00Z",
+        "source_id": "slack-arch-2023-07-18-016"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-arch-2023-07-18-016",
+          "summary": "Team finalized adopting PostgreSQL on GCP Cloud SQL and rejected MongoDB for audit compliance storage."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "cloud-sql",
+          "name": "Cloud SQL",
+          "category": "database"
+        },
+        "timestamp": "2023-07-18T15:50:00Z",
+        "source_id": "slack-arch-2023-07-18-016"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "priya",
+          "name": "Priya"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "cloud-sql",
+          "name": "Cloud SQL",
+          "category": "database"
+        },
+        "timestamp": "2023-07-18T15:50:00Z",
+        "source_id": "slack-arch-2023-07-18-016"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-arch-2023-07-18-016",
+          "summary": "Team finalized adopting PostgreSQL on GCP Cloud SQL and rejected MongoDB for audit compliance storage."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "mongodb",
+          "name": "MongoDB",
+          "category": "database"
+        },
+        "timestamp": "2023-07-18T15:50:00Z",
+        "source_id": "slack-arch-2023-07-18-016"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "priya",
+          "name": "Priya"
+        },
+        "relation": "ARGUED_AGAINST",
+        "object": {
+          "label": "Technology",
+          "id": "mongodb",
+          "name": "MongoDB",
+          "category": "database"
+        },
+        "timestamp": "2023-07-18T15:50:00Z",
+        "source_id": "slack-arch-2023-07-18-016"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-arch-2023-07-18-016",
+          "summary": "Team finalized adopting PostgreSQL on GCP Cloud SQL and rejected MongoDB for audit compliance storage."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "postgresql",
+          "name": "PostgreSQL",
+          "category": "database"
+        },
+        "timestamp": "2023-07-18T15:50:00Z",
+        "source_id": "slack-arch-2023-07-18-016"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "priya",
+          "name": "Priya"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "postgresql",
+          "name": "PostgreSQL",
+          "category": "database"
+        },
+        "timestamp": "2023-07-18T15:50:00Z",
+        "source_id": "slack-arch-2023-07-18-016"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "github-pr-95-2023-07-21",
+      "source": "github",
+      "channel_or_repo": "infotact/audit-service",
+      "author": "priya",
+      "timestamp": "2023-07-21T15:40:00Z",
+      "text": "PR #95: Implement relational audit-log schema in PostgreSQL and remove experimental MongoDB connector.",
+      "url": "https://github.com/infotact/audit-service/pull/95"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "priya",
+          "name": "Priya"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "github-pr-95-2023-07-21",
+          "summary": "PR #95: Implement relational audit-log schema in PostgreSQL and remove experimental MongoDB connector."
+        },
+        "timestamp": "2023-07-21T15:40:00Z",
+        "source_id": "github-pr-95-2023-07-21"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-95-2023-07-21",
+          "summary": "PR #95: Implement relational audit-log schema in PostgreSQL and remove experimental MongoDB connector."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "mongodb",
+          "name": "MongoDB",
+          "category": "database"
+        },
+        "timestamp": "2023-07-21T15:40:00Z",
+        "source_id": "github-pr-95-2023-07-21"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "priya",
+          "name": "Priya"
+        },
+        "relation": "ARGUED_AGAINST",
+        "object": {
+          "label": "Technology",
+          "id": "mongodb",
+          "name": "MongoDB",
+          "category": "database"
+        },
+        "timestamp": "2023-07-21T15:40:00Z",
+        "source_id": "github-pr-95-2023-07-21"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-95-2023-07-21",
+          "summary": "PR #95: Implement relational audit-log schema in PostgreSQL and remove experimental MongoDB connector."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "postgresql",
+          "name": "PostgreSQL",
+          "category": "database"
+        },
+        "timestamp": "2023-07-21T15:40:00Z",
+        "source_id": "github-pr-95-2023-07-21"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "slack-backend-2023-08-09-017",
+      "source": "slack",
+      "channel_or_repo": "#backend-eng",
+      "author": "sneha",
+      "timestamp": "2023-08-09T11:10:00Z",
+      "text": "Standard vector RAG failed timeline queries about our AWS to GCP migration; chunks returned out of order.",
+      "url": "https://mock-slack.local/archives/C04/p1691579400"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "sneha",
+          "name": "Sneha"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "slack-backend-2023-08-09-017",
+          "summary": "Standard vector RAG failed timeline queries about our AWS to GCP migration; chunks returned out of order."
+        },
+        "timestamp": "2023-08-09T11:10:00Z",
+        "source_id": "slack-backend-2023-08-09-017"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-backend-2023-08-09-017",
+          "summary": "Standard vector RAG failed timeline queries about our AWS to GCP migration; chunks returned out of order."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-08-09T11:10:00Z",
+        "source_id": "slack-backend-2023-08-09-017"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "sneha",
+          "name": "Sneha"
+        },
+        "relation": "ARGUED_AGAINST",
+        "object": {
+          "label": "Technology",
+          "id": "aws",
+          "name": "AWS",
+          "category": "cloud"
+        },
+        "timestamp": "2023-08-09T11:10:00Z",
+        "source_id": "slack-backend-2023-08-09-017"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-backend-2023-08-09-017",
+          "summary": "Standard vector RAG failed timeline queries about our AWS to GCP migration; chunks returned out of order."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "gcp",
+          "name": "GCP",
+          "category": "cloud"
+        },
+        "timestamp": "2023-08-09T11:10:00Z",
+        "source_id": "slack-backend-2023-08-09-017"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "slack-arch-2023-08-15-018",
+      "source": "slack",
+      "channel_or_repo": "#architecture",
+      "author": "ananya",
+      "timestamp": "2023-08-15T14:40:00Z",
+      "text": "We decided to adopt Neo4j to build a temporal knowledge graph replacing plain vector search for engineering forensics.",
+      "url": "https://mock-slack.local/archives/C02/p1692110400"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "slack-arch-2023-08-15-018",
+          "summary": "We decided to adopt Neo4j to build a temporal knowledge graph replacing plain vector search for engineering forensics."
+        },
+        "timestamp": "2023-08-15T14:40:00Z",
+        "source_id": "slack-arch-2023-08-15-018"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "MADE",
+        "object": {
+          "label": "Decision",
+          "id": "dec-slack-arch-2023-08-15-018",
+          "summary": "We decided to adopt Neo4j to build a temporal knowledge graph replacing plain vector search for engineering forensics.",
+          "status": "accepted"
+        },
+        "timestamp": "2023-08-15T14:40:00Z",
+        "source_id": "slack-arch-2023-08-15-018"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-arch-2023-08-15-018",
+          "summary": "We decided to adopt Neo4j to build a temporal knowledge graph replacing plain vector search for engineering forensics.",
+          "status": "accepted"
+        },
+        "relation": "EVIDENCED_BY",
+        "object": {
+          "label": "Message",
+          "id": "slack-arch-2023-08-15-018",
+          "summary": "We decided to adopt Neo4j to build a temporal knowledge graph replacing plain vector search for engineering forensics."
+        },
+        "timestamp": "2023-08-15T14:40:00Z",
+        "source_id": "slack-arch-2023-08-15-018"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-arch-2023-08-15-018",
+          "summary": "We decided to adopt Neo4j to build a temporal knowledge graph replacing plain vector search for engineering forensics.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "neo4j",
+          "name": "Neo4j",
+          "category": "database"
+        },
+        "timestamp": "2023-08-15T14:40:00Z",
+        "source_id": "slack-arch-2023-08-15-018",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-arch-2023-08-15-018",
+          "summary": "We decided to adopt Neo4j to build a temporal knowledge graph replacing plain vector search for engineering forensics."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "neo4j",
+          "name": "Neo4j",
+          "category": "database"
+        },
+        "timestamp": "2023-08-15T14:40:00Z",
+        "source_id": "slack-arch-2023-08-15-018"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "neo4j",
+          "name": "Neo4j",
+          "category": "database"
+        },
+        "timestamp": "2023-08-15T14:40:00Z",
+        "source_id": "slack-arch-2023-08-15-018"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "jira-arch-318-2023-08-16",
+      "source": "jira",
+      "channel_or_repo": "ARCH-318",
+      "author": "ananya",
+      "timestamp": "2023-08-16T10:30:00Z",
+      "text": "ARCH-318: Adopt Neo4j as temporal knowledge graph store after vector RAG failed chronological engineering queries.",
+      "url": "https://mock-jira.local/browse/ARCH-318"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "jira-arch-318-2023-08-16",
+          "summary": "ARCH-318: Adopt Neo4j as temporal knowledge graph store after vector RAG failed chronological engineering queries."
+        },
+        "timestamp": "2023-08-16T10:30:00Z",
+        "source_id": "jira-arch-318-2023-08-16"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "MADE",
+        "object": {
+          "label": "Decision",
+          "id": "dec-jira-arch-318-2023-08-16",
+          "summary": "ARCH-318: Adopt Neo4j as temporal knowledge graph store after vector RAG failed chronological engineering queries.",
+          "status": "accepted"
+        },
+        "timestamp": "2023-08-16T10:30:00Z",
+        "source_id": "jira-arch-318-2023-08-16"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-jira-arch-318-2023-08-16",
+          "summary": "ARCH-318: Adopt Neo4j as temporal knowledge graph store after vector RAG failed chronological engineering queries.",
+          "status": "accepted"
+        },
+        "relation": "EVIDENCED_BY",
+        "object": {
+          "label": "Message",
+          "id": "jira-arch-318-2023-08-16",
+          "summary": "ARCH-318: Adopt Neo4j as temporal knowledge graph store after vector RAG failed chronological engineering queries."
+        },
+        "timestamp": "2023-08-16T10:30:00Z",
+        "source_id": "jira-arch-318-2023-08-16"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-jira-arch-318-2023-08-16",
+          "summary": "ARCH-318: Adopt Neo4j as temporal knowledge graph store after vector RAG failed chronological engineering queries.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "neo4j",
+          "name": "Neo4j",
+          "category": "database"
+        },
+        "timestamp": "2023-08-16T10:30:00Z",
+        "source_id": "jira-arch-318-2023-08-16",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-arch-318-2023-08-16",
+          "summary": "ARCH-318: Adopt Neo4j as temporal knowledge graph store after vector RAG failed chronological engineering queries."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "neo4j",
+          "name": "Neo4j",
+          "category": "database"
+        },
+        "timestamp": "2023-08-16T10:30:00Z",
+        "source_id": "jira-arch-318-2023-08-16"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "neo4j",
+          "name": "Neo4j",
+          "category": "database"
+        },
+        "timestamp": "2023-08-16T10:30:00Z",
+        "source_id": "jira-arch-318-2023-08-16"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "github-pr-103-2023-08-18",
+      "source": "github",
+      "channel_or_repo": "infotact/chronograph-core",
+      "author": "ananya",
+      "timestamp": "2023-08-18T12:00:00Z",
+      "text": "PR #103: Initialize Neo4j schema constraints and temporal edge indexes for person-technology decisions.",
+      "url": "https://github.com/infotact/chronograph-core/pull/103"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "ananya",
+          "name": "Ananya"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "github-pr-103-2023-08-18",
+          "summary": "PR #103: Initialize Neo4j schema constraints and temporal edge indexes for person-technology decisions."
+        },
+        "timestamp": "2023-08-18T12:00:00Z",
+        "source_id": "github-pr-103-2023-08-18"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-103-2023-08-18",
+          "summary": "PR #103: Initialize Neo4j schema constraints and temporal edge indexes for person-technology decisions."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "neo4j",
+          "name": "Neo4j",
+          "category": "database"
+        },
+        "timestamp": "2023-08-18T12:00:00Z",
+        "source_id": "github-pr-103-2023-08-18"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "slack-sec-2023-09-04-019",
+      "source": "slack",
+      "channel_or_repo": "#security-ops",
+      "author": "priya",
+      "timestamp": "2023-09-04T09:35:00Z",
+      "text": "To prevent leaking private Slack threads to OpenAI APIs, we mandated using local Ollama with Llama 3 for extraction.",
+      "url": "https://mock-slack.local/archives/C03/p1693820100"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "priya",
+          "name": "Priya"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "slack-sec-2023-09-04-019",
+          "summary": "To prevent leaking private Slack threads to OpenAI APIs, we mandated using local Ollama with Llama 3 for extraction."
+        },
+        "timestamp": "2023-09-04T09:35:00Z",
+        "source_id": "slack-sec-2023-09-04-019"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "priya",
+          "name": "Priya"
+        },
+        "relation": "MADE",
+        "object": {
+          "label": "Decision",
+          "id": "dec-slack-sec-2023-09-04-019",
+          "summary": "To prevent leaking private Slack threads to OpenAI APIs, we mandated using local Ollama with Llama 3 for extraction.",
+          "status": "accepted"
+        },
+        "timestamp": "2023-09-04T09:35:00Z",
+        "source_id": "slack-sec-2023-09-04-019"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-sec-2023-09-04-019",
+          "summary": "To prevent leaking private Slack threads to OpenAI APIs, we mandated using local Ollama with Llama 3 for extraction.",
+          "status": "accepted"
+        },
+        "relation": "EVIDENCED_BY",
+        "object": {
+          "label": "Message",
+          "id": "slack-sec-2023-09-04-019",
+          "summary": "To prevent leaking private Slack threads to OpenAI APIs, we mandated using local Ollama with Llama 3 for extraction."
+        },
+        "timestamp": "2023-09-04T09:35:00Z",
+        "source_id": "slack-sec-2023-09-04-019"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-sec-2023-09-04-019",
+          "summary": "To prevent leaking private Slack threads to OpenAI APIs, we mandated using local Ollama with Llama 3 for extraction.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "ollama",
+          "name": "Ollama",
+          "category": "llm-runtime"
+        },
+        "timestamp": "2023-09-04T09:35:00Z",
+        "source_id": "slack-sec-2023-09-04-019",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-sec-2023-09-04-019",
+          "summary": "To prevent leaking private Slack threads to OpenAI APIs, we mandated using local Ollama with Llama 3 for extraction.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "llama-3",
+          "name": "Llama 3",
+          "category": "llm"
+        },
+        "timestamp": "2023-09-04T09:35:00Z",
+        "source_id": "slack-sec-2023-09-04-019",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-sec-2023-09-04-019",
+          "summary": "To prevent leaking private Slack threads to OpenAI APIs, we mandated using local Ollama with Llama 3 for extraction."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "ollama",
+          "name": "Ollama",
+          "category": "llm-runtime"
+        },
+        "timestamp": "2023-09-04T09:35:00Z",
+        "source_id": "slack-sec-2023-09-04-019"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-sec-2023-09-04-019",
+          "summary": "To prevent leaking private Slack threads to OpenAI APIs, we mandated using local Ollama with Llama 3 for extraction."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "llama-3",
+          "name": "Llama 3",
+          "category": "llm"
+        },
+        "timestamp": "2023-09-04T09:35:00Z",
+        "source_id": "slack-sec-2023-09-04-019"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "jira-sec-329-2023-09-05",
+      "source": "jira",
+      "channel_or_repo": "SEC-329",
+      "author": "priya",
+      "timestamp": "2023-09-05T15:00:00Z",
+      "text": "SEC-329: Require local Ollama with Llama 3 for Slack and Jira triple extraction to eliminate external LLM data leaks.",
+      "url": "https://mock-jira.local/browse/SEC-329"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "priya",
+          "name": "Priya"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "jira-sec-329-2023-09-05",
+          "summary": "SEC-329: Require local Ollama with Llama 3 for Slack and Jira triple extraction to eliminate external LLM data leaks."
+        },
+        "timestamp": "2023-09-05T15:00:00Z",
+        "source_id": "jira-sec-329-2023-09-05"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-sec-329-2023-09-05",
+          "summary": "SEC-329: Require local Ollama with Llama 3 for Slack and Jira triple extraction to eliminate external LLM data leaks."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "ollama",
+          "name": "Ollama",
+          "category": "llm-runtime"
+        },
+        "timestamp": "2023-09-05T15:00:00Z",
+        "source_id": "jira-sec-329-2023-09-05"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-sec-329-2023-09-05",
+          "summary": "SEC-329: Require local Ollama with Llama 3 for Slack and Jira triple extraction to eliminate external LLM data leaks."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "llama-3",
+          "name": "Llama 3",
+          "category": "llm"
+        },
+        "timestamp": "2023-09-05T15:00:00Z",
+        "source_id": "jira-sec-329-2023-09-05"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "github-pr-110-2023-09-09",
+      "source": "github",
+      "channel_or_repo": "infotact/chronograph-core",
+      "author": "priya",
+      "timestamp": "2023-09-09T10:25:00Z",
+      "text": "PR #110: Switch triple extraction client from OpenAI GPT-4o to local Ollama Llama 3 for internal Slack privacy.",
+      "url": "https://github.com/infotact/chronograph-core/pull/110"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "priya",
+          "name": "Priya"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "github-pr-110-2023-09-09",
+          "summary": "PR #110: Switch triple extraction client from OpenAI GPT-4o to local Ollama Llama 3 for internal Slack privacy."
+        },
+        "timestamp": "2023-09-09T10:25:00Z",
+        "source_id": "github-pr-110-2023-09-09"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "priya",
+          "name": "Priya"
+        },
+        "relation": "MADE",
+        "object": {
+          "label": "Decision",
+          "id": "dec-github-pr-110-2023-09-09",
+          "summary": "PR #110: Switch triple extraction client from OpenAI GPT-4o to local Ollama Llama 3 for internal Slack privacy.",
+          "status": "accepted"
+        },
+        "timestamp": "2023-09-09T10:25:00Z",
+        "source_id": "github-pr-110-2023-09-09"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-github-pr-110-2023-09-09",
+          "summary": "PR #110: Switch triple extraction client from OpenAI GPT-4o to local Ollama Llama 3 for internal Slack privacy.",
+          "status": "accepted"
+        },
+        "relation": "EVIDENCED_BY",
+        "object": {
+          "label": "Message",
+          "id": "github-pr-110-2023-09-09",
+          "summary": "PR #110: Switch triple extraction client from OpenAI GPT-4o to local Ollama Llama 3 for internal Slack privacy."
+        },
+        "timestamp": "2023-09-09T10:25:00Z",
+        "source_id": "github-pr-110-2023-09-09"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-github-pr-110-2023-09-09",
+          "summary": "PR #110: Switch triple extraction client from OpenAI GPT-4o to local Ollama Llama 3 for internal Slack privacy.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "ollama",
+          "name": "Ollama",
+          "category": "llm-runtime"
+        },
+        "timestamp": "2023-09-09T10:25:00Z",
+        "source_id": "github-pr-110-2023-09-09",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-github-pr-110-2023-09-09",
+          "summary": "PR #110: Switch triple extraction client from OpenAI GPT-4o to local Ollama Llama 3 for internal Slack privacy.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "llama-3",
+          "name": "Llama 3",
+          "category": "llm"
+        },
+        "timestamp": "2023-09-09T10:25:00Z",
+        "source_id": "github-pr-110-2023-09-09",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-110-2023-09-09",
+          "summary": "PR #110: Switch triple extraction client from OpenAI GPT-4o to local Ollama Llama 3 for internal Slack privacy."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "ollama",
+          "name": "Ollama",
+          "category": "llm-runtime"
+        },
+        "timestamp": "2023-09-09T10:25:00Z",
+        "source_id": "github-pr-110-2023-09-09"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-110-2023-09-09",
+          "summary": "PR #110: Switch triple extraction client from OpenAI GPT-4o to local Ollama Llama 3 for internal Slack privacy."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "llama-3",
+          "name": "Llama 3",
+          "category": "llm"
+        },
+        "timestamp": "2023-09-09T10:25:00Z",
+        "source_id": "github-pr-110-2023-09-09"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "jira-ai-340-2023-09-20",
+      "source": "jira",
+      "channel_or_repo": "AI-340",
+      "author": "rohan",
+      "timestamp": "2023-09-20T11:25:00Z",
+      "text": "AI-340: Implement LangChain text-to-Cypher temporal retriever ordering Neo4j subgraphs by timestamp.",
+      "url": "https://mock-jira.local/browse/AI-340"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "rohan",
+          "name": "Rohan"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "jira-ai-340-2023-09-20",
+          "summary": "AI-340: Implement LangChain text-to-Cypher temporal retriever ordering Neo4j subgraphs by timestamp."
+        },
+        "timestamp": "2023-09-20T11:25:00Z",
+        "source_id": "jira-ai-340-2023-09-20"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-ai-340-2023-09-20",
+          "summary": "AI-340: Implement LangChain text-to-Cypher temporal retriever ordering Neo4j subgraphs by timestamp."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "neo4j",
+          "name": "Neo4j",
+          "category": "database"
+        },
+        "timestamp": "2023-09-20T11:25:00Z",
+        "source_id": "jira-ai-340-2023-09-20"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-ai-340-2023-09-20",
+          "summary": "AI-340: Implement LangChain text-to-Cypher temporal retriever ordering Neo4j subgraphs by timestamp."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "langchain",
+          "name": "LangChain",
+          "category": "framework"
+        },
+        "timestamp": "2023-09-20T11:25:00Z",
+        "source_id": "jira-ai-340-2023-09-20"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "github-pr-118-2023-09-22",
+      "source": "github",
+      "channel_or_repo": "infotact/chronograph-core",
+      "author": "rohan",
+      "timestamp": "2023-09-22T18:15:00Z",
+      "text": "PR #118: Add LangChain Cypher query generator that orders retrieved subgraphs chronologically by timestamp.",
+      "url": "https://github.com/infotact/chronograph-core/pull/118"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "rohan",
+          "name": "Rohan"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "github-pr-118-2023-09-22",
+          "summary": "PR #118: Add LangChain Cypher query generator that orders retrieved subgraphs chronologically by timestamp."
+        },
+        "timestamp": "2023-09-22T18:15:00Z",
+        "source_id": "github-pr-118-2023-09-22"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-118-2023-09-22",
+          "summary": "PR #118: Add LangChain Cypher query generator that orders retrieved subgraphs chronologically by timestamp."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "langchain",
+          "name": "LangChain",
+          "category": "framework"
+        },
+        "timestamp": "2023-09-22T18:15:00Z",
+        "source_id": "github-pr-118-2023-09-22"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "slack-backend-2023-10-11-020",
+      "source": "slack",
+      "channel_or_repo": "#backend-eng",
+      "author": "vikram",
+      "timestamp": "2023-10-11T16:25:00Z",
+      "text": "Airflow DAGs for Slack and GitHub ingestion are scheduled nightly so Neo4j stays synced with new architecture decisions.",
+      "url": "https://mock-slack.local/archives/C04/p1697041500"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "vikram",
+          "name": "Vikram"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "slack-backend-2023-10-11-020",
+          "summary": "Airflow DAGs for Slack and GitHub ingestion are scheduled nightly so Neo4j stays synced with new architecture decisions."
+        },
+        "timestamp": "2023-10-11T16:25:00Z",
+        "source_id": "slack-backend-2023-10-11-020"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-backend-2023-10-11-020",
+          "summary": "Airflow DAGs for Slack and GitHub ingestion are scheduled nightly so Neo4j stays synced with new architecture decisions."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "neo4j",
+          "name": "Neo4j",
+          "category": "database"
+        },
+        "timestamp": "2023-10-11T16:25:00Z",
+        "source_id": "slack-backend-2023-10-11-020"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-backend-2023-10-11-020",
+          "summary": "Airflow DAGs for Slack and GitHub ingestion are scheduled nightly so Neo4j stays synced with new architecture decisions."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "airflow",
+          "name": "Airflow",
+          "category": "orchestration"
+        },
+        "timestamp": "2023-10-11T16:25:00Z",
+        "source_id": "slack-backend-2023-10-11-020"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "jira-data-352-2023-10-12",
+      "source": "jira",
+      "channel_or_repo": "DATA-352",
+      "author": "vikram",
+      "timestamp": "2023-10-12T16:15:00Z",
+      "text": "DATA-352: Build nightly Apache Airflow DAG to clean Slack, GitHub, and Jira feeds before Neo4j ingestion.",
+      "url": "https://mock-jira.local/browse/DATA-352"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "vikram",
+          "name": "Vikram"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "jira-data-352-2023-10-12",
+          "summary": "DATA-352: Build nightly Apache Airflow DAG to clean Slack, GitHub, and Jira feeds before Neo4j ingestion."
+        },
+        "timestamp": "2023-10-12T16:15:00Z",
+        "source_id": "jira-data-352-2023-10-12"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-data-352-2023-10-12",
+          "summary": "DATA-352: Build nightly Apache Airflow DAG to clean Slack, GitHub, and Jira feeds before Neo4j ingestion."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "neo4j",
+          "name": "Neo4j",
+          "category": "database"
+        },
+        "timestamp": "2023-10-12T16:15:00Z",
+        "source_id": "jira-data-352-2023-10-12"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-data-352-2023-10-12",
+          "summary": "DATA-352: Build nightly Apache Airflow DAG to clean Slack, GitHub, and Jira feeds before Neo4j ingestion."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "airflow",
+          "name": "Airflow",
+          "category": "orchestration"
+        },
+        "timestamp": "2023-10-12T16:15:00Z",
+        "source_id": "jira-data-352-2023-10-12"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "github-pr-124-2023-10-14",
+      "source": "github",
+      "channel_or_repo": "infotact/chronograph-pipelines",
+      "author": "vikram",
+      "timestamp": "2023-10-14T11:30:00Z",
+      "text": "PR #124: Add Apache Airflow nightly DAG to ingest Slack, GitHub, and Jira histories into Neo4j.",
+      "url": "https://github.com/infotact/chronograph-pipelines/pull/124"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "vikram",
+          "name": "Vikram"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "github-pr-124-2023-10-14",
+          "summary": "PR #124: Add Apache Airflow nightly DAG to ingest Slack, GitHub, and Jira histories into Neo4j."
+        },
+        "timestamp": "2023-10-14T11:30:00Z",
+        "source_id": "github-pr-124-2023-10-14"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-124-2023-10-14",
+          "summary": "PR #124: Add Apache Airflow nightly DAG to ingest Slack, GitHub, and Jira histories into Neo4j."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "neo4j",
+          "name": "Neo4j",
+          "category": "database"
+        },
+        "timestamp": "2023-10-14T11:30:00Z",
+        "source_id": "github-pr-124-2023-10-14"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-124-2023-10-14",
+          "summary": "PR #124: Add Apache Airflow nightly DAG to ingest Slack, GitHub, and Jira histories into Neo4j."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "airflow",
+          "name": "Airflow",
+          "category": "orchestration"
+        },
+        "timestamp": "2023-10-14T11:30:00Z",
+        "source_id": "github-pr-124-2023-10-14"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "jira-ai-365-2023-10-25",
+      "source": "jira",
+      "channel_or_repo": "AI-365",
+      "author": "sneha",
+      "timestamp": "2023-10-25T14:10:00Z",
+      "text": "AI-365: Connect FastAPI /api/query and /api/sources endpoints to surface exact citations per timeline claim.",
+      "url": "https://mock-jira.local/browse/AI-365"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "sneha",
+          "name": "Sneha"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "jira-ai-365-2023-10-25",
+          "summary": "AI-365: Connect FastAPI /api/query and /api/sources endpoints to surface exact citations per timeline claim."
+        },
+        "timestamp": "2023-10-25T14:10:00Z",
+        "source_id": "jira-ai-365-2023-10-25"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-ai-365-2023-10-25",
+          "summary": "AI-365: Connect FastAPI /api/query and /api/sources endpoints to surface exact citations per timeline claim."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "fastapi",
+          "name": "FastAPI",
+          "category": "backend"
+        },
+        "timestamp": "2023-10-25T14:10:00Z",
+        "source_id": "jira-ai-365-2023-10-25"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "github-pr-131-2023-10-27",
+      "source": "github",
+      "channel_or_repo": "infotact/chronograph-core",
+      "author": "sneha",
+      "timestamp": "2023-10-27T14:55:00Z",
+      "text": "PR #131: Expose FastAPI /api/query and /api/sources endpoints with full citation provenance.",
+      "url": "https://github.com/infotact/chronograph-core/pull/131"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "sneha",
+          "name": "Sneha"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "github-pr-131-2023-10-27",
+          "summary": "PR #131: Expose FastAPI /api/query and /api/sources endpoints with full citation provenance."
+        },
+        "timestamp": "2023-10-27T14:55:00Z",
+        "source_id": "github-pr-131-2023-10-27"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-131-2023-10-27",
+          "summary": "PR #131: Expose FastAPI /api/query and /api/sources endpoints with full citation provenance."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "fastapi",
+          "name": "FastAPI",
+          "category": "backend"
+        },
+        "timestamp": "2023-10-27T14:55:00Z",
+        "source_id": "github-pr-131-2023-10-27"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "slack-arch-2023-11-02-021",
+      "source": "slack",
+      "channel_or_repo": "#architecture",
+      "author": "sneha",
+      "timestamp": "2023-11-02T10:05:00Z",
+      "text": "Next.js with Tailwind CSS and React Flow was selected for the ChronoGraph forensic dashboard.",
+      "url": "https://mock-slack.local/archives/C02/p1698919500"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "sneha",
+          "name": "Sneha"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "slack-arch-2023-11-02-021",
+          "summary": "Next.js with Tailwind CSS and React Flow was selected for the ChronoGraph forensic dashboard."
+        },
+        "timestamp": "2023-11-02T10:05:00Z",
+        "source_id": "slack-arch-2023-11-02-021"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "sneha",
+          "name": "Sneha"
+        },
+        "relation": "MADE",
+        "object": {
+          "label": "Decision",
+          "id": "dec-slack-arch-2023-11-02-021",
+          "summary": "Next.js with Tailwind CSS and React Flow was selected for the ChronoGraph forensic dashboard.",
+          "status": "accepted"
+        },
+        "timestamp": "2023-11-02T10:05:00Z",
+        "source_id": "slack-arch-2023-11-02-021"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-arch-2023-11-02-021",
+          "summary": "Next.js with Tailwind CSS and React Flow was selected for the ChronoGraph forensic dashboard.",
+          "status": "accepted"
+        },
+        "relation": "EVIDENCED_BY",
+        "object": {
+          "label": "Message",
+          "id": "slack-arch-2023-11-02-021",
+          "summary": "Next.js with Tailwind CSS and React Flow was selected for the ChronoGraph forensic dashboard."
+        },
+        "timestamp": "2023-11-02T10:05:00Z",
+        "source_id": "slack-arch-2023-11-02-021"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-arch-2023-11-02-021",
+          "summary": "Next.js with Tailwind CSS and React Flow was selected for the ChronoGraph forensic dashboard.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "next-js",
+          "name": "Next.js",
+          "category": "frontend"
+        },
+        "timestamp": "2023-11-02T10:05:00Z",
+        "source_id": "slack-arch-2023-11-02-021",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-arch-2023-11-02-021",
+          "summary": "Next.js with Tailwind CSS and React Flow was selected for the ChronoGraph forensic dashboard.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "react-flow",
+          "name": "React Flow",
+          "category": "visualization"
+        },
+        "timestamp": "2023-11-02T10:05:00Z",
+        "source_id": "slack-arch-2023-11-02-021",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Decision",
+          "id": "dec-slack-arch-2023-11-02-021",
+          "summary": "Next.js with Tailwind CSS and React Flow was selected for the ChronoGraph forensic dashboard.",
+          "status": "accepted"
+        },
+        "relation": "AFFECTS",
+        "object": {
+          "label": "Technology",
+          "id": "tailwind-css",
+          "name": "Tailwind CSS",
+          "category": "styling"
+        },
+        "timestamp": "2023-11-02T10:05:00Z",
+        "source_id": "slack-arch-2023-11-02-021",
+        "action": "adopted"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-arch-2023-11-02-021",
+          "summary": "Next.js with Tailwind CSS and React Flow was selected for the ChronoGraph forensic dashboard."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "next-js",
+          "name": "Next.js",
+          "category": "frontend"
+        },
+        "timestamp": "2023-11-02T10:05:00Z",
+        "source_id": "slack-arch-2023-11-02-021"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "sneha",
+          "name": "Sneha"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "next-js",
+          "name": "Next.js",
+          "category": "frontend"
+        },
+        "timestamp": "2023-11-02T10:05:00Z",
+        "source_id": "slack-arch-2023-11-02-021"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-arch-2023-11-02-021",
+          "summary": "Next.js with Tailwind CSS and React Flow was selected for the ChronoGraph forensic dashboard."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "react-flow",
+          "name": "React Flow",
+          "category": "visualization"
+        },
+        "timestamp": "2023-11-02T10:05:00Z",
+        "source_id": "slack-arch-2023-11-02-021"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "sneha",
+          "name": "Sneha"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "react-flow",
+          "name": "React Flow",
+          "category": "visualization"
+        },
+        "timestamp": "2023-11-02T10:05:00Z",
+        "source_id": "slack-arch-2023-11-02-021"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "slack-arch-2023-11-02-021",
+          "summary": "Next.js with Tailwind CSS and React Flow was selected for the ChronoGraph forensic dashboard."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "tailwind-css",
+          "name": "Tailwind CSS",
+          "category": "styling"
+        },
+        "timestamp": "2023-11-02T10:05:00Z",
+        "source_id": "slack-arch-2023-11-02-021"
+      },
+      {
+        "subject": {
+          "label": "Person",
+          "id": "sneha",
+          "name": "Sneha"
+        },
+        "relation": "ADVOCATED_FOR",
+        "object": {
+          "label": "Technology",
+          "id": "tailwind-css",
+          "name": "Tailwind CSS",
+          "category": "styling"
+        },
+        "timestamp": "2023-11-02T10:05:00Z",
+        "source_id": "slack-arch-2023-11-02-021"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "jira-ui-374-2023-11-04",
+      "source": "jira",
+      "channel_or_repo": "UI-374",
+      "author": "sneha",
+      "timestamp": "2023-11-04T10:55:00Z",
+      "text": "UI-374: Ship Next.js, Tailwind CSS, and React Flow forensic dashboard with interactive citation highlighting.",
+      "url": "https://mock-jira.local/browse/UI-374"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "sneha",
+          "name": "Sneha"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "jira-ui-374-2023-11-04",
+          "summary": "UI-374: Ship Next.js, Tailwind CSS, and React Flow forensic dashboard with interactive citation highlighting."
+        },
+        "timestamp": "2023-11-04T10:55:00Z",
+        "source_id": "jira-ui-374-2023-11-04"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-ui-374-2023-11-04",
+          "summary": "UI-374: Ship Next.js, Tailwind CSS, and React Flow forensic dashboard with interactive citation highlighting."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "next-js",
+          "name": "Next.js",
+          "category": "frontend"
+        },
+        "timestamp": "2023-11-04T10:55:00Z",
+        "source_id": "jira-ui-374-2023-11-04"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-ui-374-2023-11-04",
+          "summary": "UI-374: Ship Next.js, Tailwind CSS, and React Flow forensic dashboard with interactive citation highlighting."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "react-flow",
+          "name": "React Flow",
+          "category": "visualization"
+        },
+        "timestamp": "2023-11-04T10:55:00Z",
+        "source_id": "jira-ui-374-2023-11-04"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "jira-ui-374-2023-11-04",
+          "summary": "UI-374: Ship Next.js, Tailwind CSS, and React Flow forensic dashboard with interactive citation highlighting."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "tailwind-css",
+          "name": "Tailwind CSS",
+          "category": "styling"
+        },
+        "timestamp": "2023-11-04T10:55:00Z",
+        "source_id": "jira-ui-374-2023-11-04"
+      }
+    ]
+  },
+  {
+    "message": {
+      "id": "github-pr-138-2023-11-06",
+      "source": "github",
+      "channel_or_repo": "infotact/chronograph-ui",
+      "author": "sneha",
+      "timestamp": "2023-11-06T16:40:00Z",
+      "text": "PR #138: Build ChronoGraph forensic UI in Next.js, Tailwind CSS, and React Flow with clickable citation cards.",
+      "url": "https://github.com/infotact/chronograph-ui/pull/138"
+    },
+    "triples": [
+      {
+        "subject": {
+          "label": "Person",
+          "id": "sneha",
+          "name": "Sneha"
+        },
+        "relation": "AUTHORED",
+        "object": {
+          "label": "Message",
+          "id": "github-pr-138-2023-11-06",
+          "summary": "PR #138: Build ChronoGraph forensic UI in Next.js, Tailwind CSS, and React Flow with clickable citation cards."
+        },
+        "timestamp": "2023-11-06T16:40:00Z",
+        "source_id": "github-pr-138-2023-11-06"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-138-2023-11-06",
+          "summary": "PR #138: Build ChronoGraph forensic UI in Next.js, Tailwind CSS, and React Flow with clickable citation cards."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "next-js",
+          "name": "Next.js",
+          "category": "frontend"
+        },
+        "timestamp": "2023-11-06T16:40:00Z",
+        "source_id": "github-pr-138-2023-11-06"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-138-2023-11-06",
+          "summary": "PR #138: Build ChronoGraph forensic UI in Next.js, Tailwind CSS, and React Flow with clickable citation cards."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "react-flow",
+          "name": "React Flow",
+          "category": "visualization"
+        },
+        "timestamp": "2023-11-06T16:40:00Z",
+        "source_id": "github-pr-138-2023-11-06"
+      },
+      {
+        "subject": {
+          "label": "Message",
+          "id": "github-pr-138-2023-11-06",
+          "summary": "PR #138: Build ChronoGraph forensic UI in Next.js, Tailwind CSS, and React Flow with clickable citation cards."
+        },
+        "relation": "MENTIONS",
+        "object": {
+          "label": "Technology",
+          "id": "tailwind-css",
+          "name": "Tailwind CSS",
+          "category": "styling"
+        },
+        "timestamp": "2023-11-06T16:40:00Z",
+        "source_id": "github-pr-138-2023-11-06"
+      }
+    ]
+  }
+]
