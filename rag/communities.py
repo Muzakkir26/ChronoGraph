@@ -44,16 +44,24 @@ MAX_TITLE_MEMBERS = 3
 
 _CITATION = re.compile(r"\[([A-Za-z0-9._-]+)\]")
 
-EDGES_QUERY = (
-    f"MATCH (a)-[r:{'|'.join(FALLBACK_RELATIONS)}]->(b)\n"
-    "OPTIONAL MATCH (m:Message {id: r.source_id})\n"
-    "RETURN a.id AS start_id, labels(a)[0] AS start_label, "
-    "coalesce(a.name, a.summary, a.id) AS start_name, "
-    "type(r) AS relation, r.action AS action, "
-    "b.id AS end_id, labels(b)[0] AS end_label, coalesce(b.name, b.summary, b.id) AS end_name, "
-    "r.timestamp AS timestamp, r.source_id AS source_id, m.text AS text\n"
-    f"ORDER BY timestamp LIMIT {MAX_EDGES}"
-)
+
+def edges_query(limit: int, where: str = "") -> str:
+    """Every dated claim with both of its ends, optionally narrowed by a condition on a, r or b."""
+    condition = f"WHERE {where}\n" if where else ""
+    return (
+        f"MATCH (a)-[r:{'|'.join(FALLBACK_RELATIONS)}]->(b)\n"
+        f"{condition}"
+        "OPTIONAL MATCH (m:Message {id: r.source_id})\n"
+        "RETURN a.id AS start_id, labels(a)[0] AS start_label, "
+        "coalesce(a.name, a.summary, a.id) AS start_name, "
+        "type(r) AS relation, r.action AS action, "
+        "b.id AS end_id, labels(b)[0] AS end_label, coalesce(b.name, b.summary, b.id) AS end_name, "
+        "r.timestamp AS timestamp, r.source_id AS source_id, m.text AS text\n"
+        f"ORDER BY timestamp LIMIT {limit}"
+    )
+
+
+EDGES_QUERY = edges_query(MAX_EDGES)
 
 # Phrases that ask for the big picture rather than one fact.
 _OVERVIEW = re.compile(
