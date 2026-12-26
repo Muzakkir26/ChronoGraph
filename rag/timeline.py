@@ -26,7 +26,7 @@ class TimelineFact:
         return f"{self.date}: {self.fact}{cite}{quote}"
 
 
-def _to_datetime(value: Any) -> Optional[datetime]:
+def to_datetime(value: Any) -> Optional[datetime]:
     if value is None or value == "":
         return None
     if hasattr(value, "to_native"):  # neo4j.time.DateTime
@@ -53,7 +53,7 @@ def build_timeline(rows: Iterable[Mapping[str, Any]]) -> list[TimelineFact]:
     facts: list[TimelineFact] = []
     for row in rows:
         fact = TimelineFact(
-            timestamp=_to_datetime(row.get("timestamp")),
+            timestamp=to_datetime(row.get("timestamp")),
             fact=_fact_text(row),
             source_id=row.get("source_id"),
             text=row.get("text"),

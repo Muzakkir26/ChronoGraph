@@ -35,6 +35,7 @@ from rag.graph_client import GraphReader, QueryError
 from rag.memory import ConversationMemory, looks_like_follow_up
 from rag.prompts import answer_prompt, condense_prompt, cypher_prompt, overview_prompt, repair_prompt
 from rag.schema import schema_text
+from rag.subgraph import Subgraph, load_subgraph
 from rag.timeline import TimelineFact, build_timeline, format_timeline
 
 _CITATION = re.compile(r"\[([A-Za-z0-9._-]+)\]")
@@ -72,6 +73,7 @@ class QAResult:
     attempts: list[RetrievalAttempt] = field(default_factory=list)
     segments: list[AnswerSegment] = field(default_factory=list)
     sources: list[CitedSource] = field(default_factory=list)
+    subgraph: Subgraph = field(default_factory=Subgraph)
 
 
 def extract_citations(answer: str, facts: list[TimelineFact]) -> list[str]:
@@ -93,6 +95,7 @@ class TemporalQAChain:
         max_repairs: int = 1,
         use_fallback: bool = True,
         communities: Optional[CommunityIndex] = None,
+        include_subgraph: bool = False,
     ) -> None:
         if max_repairs < 0:
             raise ValueError("max_repairs must be 0 or more")
@@ -102,6 +105,7 @@ class TemporalQAChain:
         self.max_repairs = max_repairs
         self.use_fallback = use_fallback
         self.communities = communities
+        self.include_subgraph = include_subgraph
         self._cypher_chain = cypher_prompt() | llm | StrOutputParser()
         self._repair_chain = repair_prompt() | llm | StrOutputParser()
         self._answer_chain = answer_prompt() | llm | StrOutputParser()
@@ -225,6 +229,15 @@ class TemporalQAChain:
         )
 
     def ask(self, question: str) -> QAResult:
+        result = self._answer(question)
+        if self.include_subgraph and result.timeline:
+            try:
+                result.subgraph = load_subgraph(self.graph, result.citations, result.timeline)
+            except QueryError:
+                pass  # the answer stands without its picture
+        return result
+
+    def _answer(self, question: str) -> QAResult:
         if looks_like_overview(question):
             overview = self.answer_overview(question)
             if overview is not None:

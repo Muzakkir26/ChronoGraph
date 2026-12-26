@@ -4,8 +4,10 @@
     python -m rag.ingest --no-llm     always use the rule-based extractor
     python -m rag.ingest --dry-run    extract and validate only; Neo4j is not needed
 
-Extraction is done by extraction/triple_extractor.py and writing by
-graph/data_loader.py; this module connects them. Loading is repeatable: the
+Extraction is done by extraction/triple_extractor.py, checking by
+extraction/validator.py and writing by graph/data_loader.py; this module connects
+them. Triples naming people, technologies or decisions that their message does not
+support are dropped and reported, so they never reach the graph. Loading is repeatable: the
 relationships that came from a message are replaced each time it is loaded, so
 switching between the rules and Llama 3 never leaves a mix of both.
 """
@@ -15,11 +17,15 @@ from __future__ import annotations
 import argparse
 import json
 from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable, Optional
 
+from pydantic import ValidationError
+
 from extraction.llm_client import OllamaClient
 from extraction.triple_extractor import extract_triples_for_message
+from extraction.validator import validate_extraction_record
 from graph.models import ExtractionRecord
 from rag.config import RagSettings
 
@@ -37,23 +43,61 @@ def read_messages(path: Path = DEFAULT_MESSAGES) -> list[dict[str, Any]]:
     return messages
 
 
+@dataclass(frozen=True)
+class RejectedTriple:
+    message_id: str
+    reason: str
+
+
+def _check(result: dict[str, Any]) -> tuple[ExtractionRecord, list[RejectedTriple]]:
+    """Keep the triples their own message supports; report the others."""
+    report = validate_extraction_record(result)
+    record = ExtractionRecord.model_validate(report["record"])
+    return record, [RejectedTriple(record.message.id, r["reason"]) for r in report["rejected"]]
+
+
+def extract_record(
+    message: dict[str, Any], client: Optional[OllamaClient], use_llm: bool
+) -> tuple[ExtractionRecord, str, list[RejectedTriple]]:
+    """One message's checked record, the extraction mode used and what was rejected.
+
+    The rules take over when nothing usable is left of the LLM's reply.
+    """
+    rejected: list[RejectedTriple] = []
+    if use_llm:
+        try:
+            result = extract_triples_for_message(message, llm_client=client, use_llm=True)
+            record, rejected = _check(result)
+            if record.triples or not rejected:
+                return record, result["extraction_mode"], rejected
+        except ValidationError as exc:
+            # The extractor refuses the whole reply when one triple cites another message.
+            rejected = [RejectedTriple(str(message.get("id")), exc.errors()[0]["msg"])]
+    # An invalid message (not an invalid reply) raises here, as it should.
+    result = extract_triples_for_message(message, llm_client=client, use_llm=False)
+    record, rule_rejected = _check(result)
+    return record, result["extraction_mode"], rejected + rule_rejected
+
+
 def extract_records(
     messages: Iterable[dict[str, Any]],
     client: Optional[OllamaClient] = None,
     use_llm: bool = True,
-) -> tuple[list[ExtractionRecord], Counter]:
-    """Validated records, and how many messages each extraction mode handled."""
+) -> tuple[list[ExtractionRecord], Counter, list[RejectedTriple]]:
+    """Checked records, how many messages each extraction mode handled, and rejections."""
     if use_llm:
         client = client or OllamaClient()
         # Asked once here, so an offline Ollama does not cost a timeout per message.
         use_llm = client.is_available()
     records: list[ExtractionRecord] = []
     modes: Counter = Counter()
+    rejected: list[RejectedTriple] = []
     for message in messages:
-        result = extract_triples_for_message(message, llm_client=client, use_llm=use_llm)
-        modes[result.pop("extraction_mode")] += 1
-        records.append(ExtractionRecord.model_validate(result))
-    return records, modes
+        record, mode, dropped = extract_record(message, client, use_llm)
+        records.append(record)
+        modes[mode] += 1
+        rejected.extend(dropped)
+    return records, modes, rejected
 
 
 def replace_record(tx: Any, record: ExtractionRecord) -> None:
@@ -91,12 +135,15 @@ def main(argv: Optional[list[str]] = None) -> int:
     args = parser.parse_args(argv)
 
     settings = RagSettings.from_env()
-    records, modes = extract_records(read_messages(args.messages), use_llm=not args.no_llm)
+    records, modes, rejected = extract_records(read_messages(args.messages), use_llm=not args.no_llm)
     relations = Counter(t.relation for r in records for t in r.triples)
     print(f"Messages: {len(records)} ({', '.join(f'{n} {mode}' for mode, n in modes.items())})")
     print(f"Triples: {sum(relations.values())}")
     for relation, count in relations.most_common():
         print(f"  {relation}: {count}")
+    print(f"Rejected: {len(rejected)}")
+    for item in rejected:
+        print(f"  {item.message_id}: {item.reason}")
     if args.dry_run:
         print("Dry run: nothing written.")
         return 0

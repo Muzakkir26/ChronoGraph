@@ -19,10 +19,12 @@ from typing import Callable, Optional, Union
 from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel, Field
 
+from api.schemas import GraphEdge, GraphNode, GraphViewResponse
 from rag.chain import ChatSession, QAResult, RetrievalAttempt, TemporalQAChain
 from rag.citations import AnswerSegment, CitedSource, citation_numbers
 from rag.communities import CommunityIndex, CommunitySummary
 from rag.sessions import InvalidConversationId, SessionStore
+from rag.subgraph import Subgraph
 from rag.timeline import TimelineFact
 
 MAX_QUESTION_CHARS = 1000
@@ -93,6 +95,10 @@ class AskResponse(BaseModel):
         description="How the facts were found: generated, repaired, fallback or communities.",
     )
     attempts: list[AttemptItem] = Field(default_factory=list)
+    subgraph: GraphViewResponse = Field(
+        default_factory=GraphViewResponse,
+        description="People, technologies and decisions behind the answer, for the graph view.",
+    )
 
 
 class CommunityMemberItem(BaseModel):
@@ -179,6 +185,24 @@ def _attempt_item(attempt: RetrievalAttempt) -> AttemptItem:
     )
 
 
+def _subgraph_item(subgraph: Subgraph) -> GraphViewResponse:
+    return GraphViewResponse(
+        nodes=[GraphNode(id=n.id, label=n.label, type=n.type) for n in subgraph.nodes],
+        edges=[
+            GraphEdge(
+                id=e.id,
+                source=e.source,
+                target=e.target,
+                relation=e.relation,
+                timestamp=e.timestamp.isoformat().replace("+00:00", "Z"),
+                source_id=e.source_id,
+                action=e.action,
+            )
+            for e in subgraph.edges
+        ],
+    )
+
+
 def to_response(conversation_id: str, result: QAResult) -> AskResponse:
     numbers = citation_numbers(result.citations)
     return AskResponse(
@@ -194,6 +218,7 @@ def to_response(conversation_id: str, result: QAResult) -> AskResponse:
         sources=[_source_item(s) for s in result.sources],
         retrieval=result.retrieval,
         attempts=[_attempt_item(a) for a in result.attempts],
+        subgraph=_subgraph_item(result.subgraph),
     )
 
 
@@ -329,7 +354,9 @@ def default_chain() -> TemporalQAChain:
     from rag.llm import build_chat_model
 
     settings = RagSettings.from_env()
-    return TemporalQAChain(build_chat_model(settings), Neo4jReader(settings), settings.max_rows)
+    return TemporalQAChain(
+        build_chat_model(settings), Neo4jReader(settings), settings.max_rows, include_subgraph=True
+    )
 
 
 @lru_cache(maxsize=1)

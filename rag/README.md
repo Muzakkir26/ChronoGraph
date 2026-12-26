@@ -22,6 +22,7 @@ overview question ──► community summaries (written once per topic) ──�
 | `fallback.py` | Keyword query for the people/technologies/years a question names, used when nothing else finds facts |
 | `citations.py` | Removes made-up citations, splits the answer into segments, finds highlight spans in each cited message |
 | `communities.py` | Splits the graph into topics (communities), summarizes each one with citations, answers overview questions from them |
+| `subgraph.py` | Reads the nodes and edges behind an answer, for the graph view |
 | `ingest.py` | Fills the graph: cleaned messages → triples → Neo4j (`python -m rag.ingest`) |
 | `timeline.py` | Converts result rows into dated facts in time order |
 | `chain.py` | `TemporalQAChain.ask(question)` → `QAResult` (generated → repaired → fallback retrieval); `ChatSession` for conversations |
@@ -44,6 +45,11 @@ python -m rag.cli "Why did we move from AWS to GCP in 2023, and what were the ma
 when Ollama is running and the rule-based extractor otherwise (`--no-llm` forces the rules).
 Loading again replaces the relationships of each message, so nothing is duplicated.
 
+Before loading, `extraction/validator.py` checks every triple against its own message. A triple
+that names a person, technology or decision the message does not support, or has the wrong date,
+is dropped and listed under `Rejected:` with the reason. If nothing usable is left of an LLM reply,
+or the reply cites another message, the rules handle that message and the load goes on.
+
 ## Retrieval: repair and fallback
 
 `TemporalQAChain.retrieve()` tries up to three ways to find facts, and
@@ -53,7 +59,7 @@ Loading again replaces the relationships of each message, so nothing is duplicat
 |---|---|
 | `generated` | The LLM's Cypher passed the guard and found rows. |
 | `repaired` | The guard rejected the query for a schema mistake (unknown label, no RETURN, ...) or Neo4j refused it (`Neo.ClientError.Statement.*`, raised as `QueryError`). The LLM gets the query and the error and writes it again, `max_repairs` times (default 1). |
-| `fallback` | No rows, or every repair failed. `rag/fallback.py` builds a query from the names, technologies and years in the question (`"Why did we replace Memcached in 2025?"` → terms `['memcached']`, year 2025) and returns every dated relationship that touches them. |
+| `fallback` | No rows, or every repair failed. `rag/fallback.py` builds a query from the names, technologies and years in the question (`"Why did we replace Memcached in 2025?"` → terms `['memcached']`, year 2025) and returns the dated relationships that touch them. If there are more than `max_rows`, each message keeps its best fact before any gets a second one, so late events are not cut off. |
 
 Unsafe queries (writes, `CALL`, several statements) raise `UnsafeCypherError` and are never
 repaired or replaced, so the graph is not touched. Connection and auth errors are not
@@ -71,6 +77,13 @@ the result carries what the chat UI needs to show and highlight it:
   the character spans of the message text that match the words of the sentences citing it
   (e.g. "AWS bill doubled" in "Our AWS bill doubled after the migration")
 - each timeline item's `citation_number`, so the timeline can mark cited facts
+
+## Graph behind an answer
+
+With `TemporalQAChain(..., include_subgraph=True)` (on for the HTTP API), `QAResult.subgraph`
+holds the people, technologies and decisions behind the answer and the dated claims between
+them. One fixed query reads every claim made in the cited messages, or in the whole timeline
+when the answer cites none. If Neo4j refuses that query, the answer is returned with an empty graph.
 
 ## Community summaries
 
@@ -152,6 +165,9 @@ it also has `answer_segments` (`text`, `source_id`, `number`) and `sources` (`nu
 `source_id`, `date`, `timestamp`, `text`, `facts`, `highlights: [{start, end}]`). `retrieval`
 (`generated`, `repaired` or `fallback`) and `attempts` (`strategy`, `cypher`, `rows`, `error`)
 show how the facts were found.
+`subgraph` has the graph behind the answer in the shape of `GraphViewResponse` in
+`api/schemas.py`: `nodes` (`id`, `label`, `type`) and `edges` (`id`, `source`, `target`,
+`relation`, `timestamp`, `source_id`, `action`), oldest edge first.
 
 ```json
 {
@@ -179,8 +195,8 @@ would otherwise match nothing.
 
 ```bash
 python -m pip install -r rag/requirements.txt
-python -m pytest tests/test_rag_week1.py tests/test_rag_contract.py tests/test_rag_memory.py tests/test_rag_api.py tests/test_api_integration.py tests/test_rag_week3.py tests/test_rag_communities.py tests/test_rag_ingest.py -v   # no Neo4j or LLM needed
+python -m pytest tests/test_rag_week1.py tests/test_rag_contract.py tests/test_rag_memory.py tests/test_rag_api.py tests/test_api_integration.py tests/test_rag_week3.py tests/test_rag_communities.py tests/test_rag_ingest.py tests/test_rag_subgraph.py -v   # no Neo4j or LLM needed
 
 # live check (Neo4j running; loads data/mock and the 2023 messages first)
-RUN_NEO4J_TESTS=1 python -m pytest tests/test_rag_contract.py tests/test_rag_week3.py tests/test_rag_communities.py tests/test_rag_ingest.py -k live -v
+RUN_NEO4J_TESTS=1 python -m pytest tests/test_rag_contract.py tests/test_rag_week3.py tests/test_rag_communities.py tests/test_rag_ingest.py tests/test_rag_subgraph.py -k live -v
 ```
