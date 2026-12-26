@@ -84,3 +84,40 @@ RETURN type(r) AS relationship_type,
        s.id AS subject_id,
        labels(o) AS object_labels,
        o.id AS object_id;
+// AUDIT 5: Find timestamps that are not stored in UTC
+
+MATCH (m:Message)
+WHERE m.timestamp IS NOT NULL
+  AND CASE
+      WHEN valueType(m.timestamp) <> "ZONED DATETIME NOT NULL"
+      THEN true
+      ELSE m.timestamp.offsetSeconds <> 0
+  END
+RETURN
+    "Message" AS record_type,
+    m.id AS record_id,
+    valueType(m.timestamp) AS timestamp_type,
+    CASE
+        WHEN valueType(m.timestamp) = "ZONED DATETIME NOT NULL"
+        THEN m.timestamp.offsetSeconds
+        ELSE null
+    END AS offset_seconds
+
+UNION ALL
+
+MATCH ()-[r]->()
+WHERE r.timestamp IS NOT NULL
+  AND CASE
+      WHEN valueType(r.timestamp) <> "ZONED DATETIME NOT NULL"
+      THEN true
+      ELSE r.timestamp.offsetSeconds <> 0
+  END
+RETURN
+    "Relationship" AS record_type,
+    r.source_id AS record_id,
+    valueType(r.timestamp) AS timestamp_type,
+    CASE
+        WHEN valueType(r.timestamp) = "ZONED DATETIME NOT NULL"
+        THEN r.timestamp.offsetSeconds
+        ELSE null
+    END AS offset_seconds;

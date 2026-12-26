@@ -72,10 +72,24 @@ def test_live_audit_3_message_references(neo4j_session):
 def test_live_audit_4_relationship_endpoint_labels(neo4j_session):
     queries = get_audit_queries()
 
-    assert len(queries) == 4
+    assert len(queries) == 5
 
     records = neo4j_session.run(queries[3]).data()
 
     assert records == [], (
         f"Relationships with invalid endpoint labels: {records}"
+    )
+@pytest.mark.skipif(
+    os.getenv("RUN_NEO4J_TESTS") != "1",
+    reason="Set RUN_NEO4J_TESTS=1 with Neo4j running.",
+)
+def test_live_audit_5_utc_timestamp_storage(neo4j_session):
+    queries = get_audit_queries()
+
+    assert len(queries) == 5
+
+    records = neo4j_session.run(queries[4]).data()
+
+    assert records == [], (
+        f"Non-UTC or incorrectly stored timestamps: {records}"
     )
