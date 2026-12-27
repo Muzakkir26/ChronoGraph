@@ -121,3 +121,15 @@ RETURN
         THEN r.timestamp.offsetSeconds
         ELSE null
     END AS offset_seconds;
+// AUDIT 6: Find relationship and source Message timestamp differences
+
+MATCH ()-[r]->()
+MATCH (m:Message {id: r.source_id})
+WHERE r.timestamp IS NOT NULL
+  AND m.timestamp IS NOT NULL
+  AND r.timestamp <> m.timestamp
+RETURN
+    type(r) AS relationship_type,
+    r.source_id AS source_id,
+    r.timestamp AS relationship_timestamp,
+    m.timestamp AS message_timestamp;
