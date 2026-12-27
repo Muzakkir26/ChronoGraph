@@ -23,6 +23,7 @@ from api.schemas import GraphEdge, GraphNode, GraphViewResponse
 from rag.chain import ChatSession, QAResult, RetrievalAttempt, TemporalQAChain
 from rag.citations import AnswerSegment, CitedSource, citation_numbers
 from rag.communities import CommunityIndex, CommunitySummary
+from rag.llm_errors import LLM_ERRORS, llm_error_reason
 from rag.sessions import InvalidConversationId, SessionStore
 from rag.subgraph import Subgraph
 from rag.timeline import TimelineFact
@@ -223,8 +224,8 @@ def to_response(conversation_id: str, result: QAResult) -> AskResponse:
 
 
 def _backend_errors() -> tuple[type[BaseException], ...]:
-    """Connection errors from Neo4j or the LLM client, mapped to 503 instead of 500."""
-    errors: list[type[BaseException]] = [ConnectionError, TimeoutError]
+    """Errors from Neo4j or the LLM client, mapped to 503 instead of 500."""
+    errors: list[type[BaseException]] = [ConnectionError, TimeoutError, *LLM_ERRORS]
     try:
         from neo4j.exceptions import ServiceUnavailable, AuthError
 
@@ -241,6 +242,12 @@ def _backend_errors() -> tuple[type[BaseException], ...]:
 
 
 _BACKEND_ERRORS = _backend_errors()
+
+
+def _unavailable(exc: BaseException) -> HTTPException:
+    """The 503 for a backend error, with a reason the chat UI can show."""
+    reason = llm_error_reason(exc) or f"RAG backend unreachable ({type(exc).__name__})"
+    return HTTPException(status_code=503, detail=reason)
 
 
 StoreSource = Union[SessionStore, Callable[[], SessionStore]]
@@ -298,9 +305,7 @@ def build_router(store: StoreSource, communities: Optional[CommunitySource] = No
         except EngineUnavailable as exc:
             raise HTTPException(status_code=503, detail=str(exc)) from exc
         except _BACKEND_ERRORS as exc:
-            raise HTTPException(
-                status_code=503, detail=f"RAG backend unreachable ({type(exc).__name__})"
-            ) from exc
+            raise _unavailable(exc) from exc
 
     @router.get("/communities", response_model=CommunityList)
     def list_communities() -> CommunityList:
@@ -327,10 +332,7 @@ def build_router(store: StoreSource, communities: Optional[CommunitySource] = No
         except EngineUnavailable as exc:
             raise HTTPException(status_code=503, detail=str(exc)) from exc
         except _BACKEND_ERRORS as exc:
-            raise HTTPException(
-                status_code=503,
-                detail=f"RAG backend unreachable ({type(exc).__name__})",
-            ) from exc
+            raise _unavailable(exc) from exc
         return to_response(conversation_id, result)
 
     @router.delete("/conversations/{conversation_id}", status_code=204)

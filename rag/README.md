@@ -28,6 +28,7 @@ overview question ──► community summaries (written once per topic) ──�
 | `chain.py` | `TemporalQAChain.ask(question)` → `QAResult` (generated → repaired → fallback retrieval); `ChatSession` for conversations |
 | `memory.py` | Last few turns of a conversation, and the check for follow-up questions |
 | `llm.py` | Ollama (Llama 3) or OpenAI (GPT-4o), chosen by `RAG_LLM_PROVIDER` |
+| `llm_errors.py` | Turns OpenAI/Ollama errors into a short reason for the API's 503, without the provider's text |
 | `sessions.py` | One `ChatSession` per conversation id (idle ones expire, oldest dropped past a limit) |
 | `api.py` | FastAPI routes: `POST /ask`, `DELETE /conversations/{id}`, `GET /communities`, `GET /communities/{id}` |
 | `cli.py` | `python -m rag.cli "Why did we move from AWS to GCP?"`, or `--chat` for a conversation |
@@ -147,7 +148,9 @@ app.include_router(build_router(default_store))   # factory: built on the first 
 
 Start the API with `uvicorn api.main:app --reload --port 8000`. `/health` works before
 Neo4j or the LLM is set up. If the engine cannot be built or Neo4j/the LLM cannot be
-reached, `/ask` returns **503** with the reason in `detail`. The Next.js app at
+reached, `/ask` returns **503** with the reason in `detail`. The same goes for errors the LLM
+itself returns: no credits, rate limit, rejected key, model not found. The provider's own
+message is not passed on, because it can contain part of the API key. The Next.js app at
 `http://localhost:3000` may call the API from the browser; set `CORS_ORIGINS`
 (comma-separated) to allow other origins.
 
@@ -195,7 +198,7 @@ would otherwise match nothing.
 
 ```bash
 python -m pip install -r rag/requirements.txt
-python -m pytest tests/test_rag_week1.py tests/test_rag_contract.py tests/test_rag_memory.py tests/test_rag_api.py tests/test_api_integration.py tests/test_rag_week3.py tests/test_rag_communities.py tests/test_rag_ingest.py tests/test_rag_subgraph.py -v   # no Neo4j or LLM needed
+python -m pytest tests/test_rag_week1.py tests/test_rag_contract.py tests/test_rag_memory.py tests/test_rag_api.py tests/test_api_integration.py tests/test_rag_week3.py tests/test_rag_communities.py tests/test_rag_ingest.py tests/test_rag_subgraph.py tests/test_rag_llm_errors.py -v   # no Neo4j or LLM needed
 
 # live check (Neo4j running; loads data/mock and the 2023 messages first)
 RUN_NEO4J_TESTS=1 python -m pytest tests/test_rag_contract.py tests/test_rag_week3.py tests/test_rag_communities.py tests/test_rag_ingest.py tests/test_rag_subgraph.py -k live -v
