@@ -2,14 +2,14 @@
 
 import type { ReactNode } from "react";
 import { BrandLogo } from "@/components/layout/BrandLogo";
-import { SOURCE_BADGE_META } from "@/data/sampleConversation";
-import type { ChatMessage, Citation } from "@/data/types";
+import type { ChatMessage, Citation as CitationData } from "@/data/types";
+import { Citation } from "./Citation";
 import { useCopyFeedback } from "./useCopyFeedback";
 
 interface AssistantMessageProps {
   message: ChatMessage;
   selectedCitationId: string | null;
-  onSelectCitation: (citation: Citation) => void;
+  onSelectCitation: (citation: CitationData) => void;
   isLatest?: boolean;
   isResponding?: boolean;
   onFollowUp?: (question: string) => void;
@@ -143,13 +143,12 @@ export function AssistantMessage({
                     {item.date}
                   </span>
                   {linkedCitation && (
-                    <button
-                      type="button"
-                      onClick={() => onSelectCitation(linkedCitation)}
-                      className={`cursor-pointer rounded-full border px-2 py-0.5 text-[11px] font-medium transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${SOURCE_BADGE_META[linkedCitation.source].badgeClass}`}
-                    >
-                      {linkedCitation.label}
-                    </button>
+                    <Citation
+                      citation={linkedCitation}
+                      size="sm"
+                      isSelected={selectedCitationId === linkedCitation.id}
+                      onSelect={onSelectCitation}
+                    />
                   )}
                 </div>
                 <p className="text-sm leading-6 text-foreground">
@@ -187,25 +186,14 @@ export function AssistantMessage({
             Citations
           </p>
           <div className="flex flex-wrap gap-2">
-            {message.citations.map((citation) => {
-              const isSelected = selectedCitationId === citation.id;
-              const meta = SOURCE_BADGE_META[citation.source];
-
-              return (
-                <button
-                  key={citation.id}
-                  type="button"
-                  onClick={() => onSelectCitation(citation)}
-                  className={`cursor-pointer rounded-full border px-2.5 py-1 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${meta.badgeClass} ${
-                    isSelected
-                      ? "ring-2 ring-accent ring-offset-1 ring-offset-surface"
-                      : "hover:opacity-85"
-                  }`}
-                >
-                  {citation.label}
-                </button>
-              );
-            })}
+            {message.citations.map((citation) => (
+              <Citation
+                key={citation.id}
+                citation={citation}
+                isSelected={selectedCitationId === citation.id}
+                onSelect={onSelectCitation}
+              />
+            ))}
           </div>
         </div>
       )}

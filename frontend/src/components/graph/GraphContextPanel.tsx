@@ -1,22 +1,26 @@
 "use client";
 
 import { useState } from "react";
+import { Citation } from "@/components/chat/Citation";
 import { DecisionTimeline } from "@/components/timeline/DecisionTimeline";
 import { DEFAULT_GRAPH_DATASET } from "@/data/graphData";
-import { SOURCE_BADGE_META } from "@/data/sampleConversation";
 import { GRAPH_NODE_LABELS, GRAPH_RELATIONS } from "@/data/samplePrompts";
 import { DEFAULT_TIMELINE_DATASET } from "@/data/timelineData";
-import type { Citation, GraphDataset, TimelineDataset } from "@/data/types";
+import type {
+  Citation as CitationData,
+  GraphDataset,
+  TimelineDataset,
+} from "@/data/types";
 import { KnowledgeGraphCanvas } from "./KnowledgeGraphCanvas";
 
 type ContextTab = "graph" | "timeline";
 
 interface GraphContextPanelProps {
-  selectedCitation: Citation | null;
+  selectedCitation: CitationData | null;
   graphDataset?: GraphDataset;
   timelineDataset?: TimelineDataset;
-  threadCitations?: Citation[];
-  onSelectCitation?: (citation: Citation) => void;
+  threadCitations?: CitationData[];
+  onSelectCitation?: (citation: CitationData) => void;
   onSelectCitationId?: (citationId: string) => void;
   onExpandGraph?: () => void;
   onExpandTimeline?: () => void;
@@ -43,10 +47,6 @@ export function GraphContextPanel({
 }: GraphContextPanelProps) {
   const [activeTab, setActiveTab] = useState<ContextTab>(initialTab);
   const currentTab = expanded ? initialTab : activeTab;
-
-  const sourceMeta = selectedCitation
-    ? SOURCE_BADGE_META[selectedCitation.source]
-    : null;
 
   function handleSelectCitationById(citationId: string) {
     if (onSelectCitationId) {
@@ -177,26 +177,12 @@ export function GraphContextPanel({
         <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
           Highlighted Citation
         </p>
-        {selectedCitation && sourceMeta ? (
-          <div className="space-y-2.5 rounded-xl border border-border bg-surface-muted/45 p-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span
-                className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${sourceMeta.badgeClass}`}
-              >
-                {selectedCitation.label}
-              </span>
-              <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
-                {selectedCitation.timestamp}
-              </span>
-            </div>
-            <p className="text-sm leading-relaxed text-foreground">
-              &ldquo;{selectedCitation.excerpt}&rdquo;
-            </p>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-2 text-xs text-muted-foreground">
-              <span>Author: {selectedCitation.author}</span>
-              <span className="font-mono">{selectedCitation.channelOrRepo}</span>
-            </div>
-          </div>
+        {selectedCitation ? (
+          <Citation
+            citation={selectedCitation}
+            variant="card"
+            showMessageId
+          />
         ) : (
           <div className="rounded-xl border border-dashed border-border bg-surface-muted/25 p-4 text-xs leading-5 text-muted-foreground">
             Click any citation pill in the conversation to view the original
@@ -211,25 +197,14 @@ export function GraphContextPanel({
             Active Conversation Citations
           </p>
           <div className="flex flex-wrap gap-2">
-            {threadCitations.map((citation) => {
-              const isSelected = selectedCitation?.id === citation.id;
-              const badge = SOURCE_BADGE_META[citation.source].badgeClass;
-
-              return (
-                <button
-                  key={citation.id}
-                  type="button"
-                  onClick={() => onSelectCitation(citation)}
-                  className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${badge} ${
-                    isSelected
-                      ? "ring-2 ring-accent ring-offset-1 ring-offset-surface"
-                      : "hover:opacity-85"
-                  }`}
-                >
-                  {citation.label}
-                </button>
-              );
-            })}
+            {threadCitations.map((citation) => (
+              <Citation
+                key={citation.id}
+                citation={citation}
+                isSelected={selectedCitation?.id === citation.id}
+                onSelect={onSelectCitation}
+              />
+            ))}
           </div>
         </div>
       )}
