@@ -11,7 +11,9 @@ Retrieval tries, in order:
 
 Broad questions ("Give me an overview of our database history") are answered
 from community summaries (rag/communities.py) when an index is given; the
-result's ``retrieval`` is then ``communities``.
+result's ``retrieval`` is then ``communities``. Broad questions about a month, quarter
+or year ("What happened in June 2023?") are answered from everything dated in that
+period (rag/periods.py), with or without an index; ``retrieval`` is then ``period``.
 
 `ChatSession` adds memory on top, so follow-up questions are rewritten into
 standalone ones before Cypher is generated.
@@ -33,6 +35,7 @@ from rag.cypher_guard import CypherValidationError, UnsafeCypherError, clean_cyp
 from rag.fallback import fallback_cypher
 from rag.graph_client import GraphReader, QueryError
 from rag.memory import ConversationMemory, looks_like_follow_up
+from rag.periods import Period, PeriodSummarizer, asked_period, facts_for, period_query
 from rag.prompts import answer_prompt, condense_prompt, cypher_prompt, overview_prompt, repair_prompt
 from rag.schema import schema_text
 from rag.subgraph import Subgraph, load_subgraph
@@ -45,7 +48,7 @@ NO_FACTS_ANSWER = "I could not find anything in the engineering history that ans
 
 @dataclass(frozen=True)
 class RetrievalAttempt:
-    strategy: str  # "generated", "repaired", "fallback" or "communities"
+    strategy: str  # "generated", "repaired", "fallback", "communities" or "period"
     cypher: Optional[str]
     rows: int = 0
     error: Optional[str] = None
@@ -111,6 +114,7 @@ class TemporalQAChain:
         self._answer_chain = answer_prompt() | llm | StrOutputParser()
         self._condense_chain = condense_prompt() | llm | StrOutputParser()
         self._overview_chain = overview_prompt() | llm | StrOutputParser()
+        self._periods = PeriodSummarizer(llm)
 
     def condense(self, question: str, history: str) -> str:
         """Rewrite a follow-up as a standalone question; fall back to the original."""
@@ -210,20 +214,47 @@ class TemporalQAChain:
         chosen = self.communities.relevant(question)
         summaries, facts = community_context(chosen)
         raw_answer = self._overview_chain.invoke({"question": question, "summaries": summaries})
+        return self._summary_result(question, raw_answer, facts, "communities")
+
+    def answer_period(self, question: str, period: Period) -> Optional[QAResult]:
+        """Summarize everything dated in the period, or None if Neo4j refuses the query."""
+        query = period_query(period)
+        try:
+            rows = self.graph.run(query)
+        except QueryError:
+            return None
+        facts = facts_for(question, rows)
+        if not facts:
+            return QAResult(
+                question,
+                query,
+                f"I could not find anything in the engineering history for {period.label}.",
+                attempts=[RetrievalAttempt("period", query)],
+            )
+        raw_answer = self._periods.answer(question, facts)
+        return self._summary_result(question, raw_answer, facts, "period", query)
+
+    @staticmethod
+    def _summary_result(
+        question: str,
+        raw_answer: str,
+        facts: list[TimelineFact],
+        strategy: str,
+        cypher: Optional[str] = None,
+    ) -> QAResult:
         answer = clean_answer(raw_answer, facts)
         citations = extract_citations(answer, facts)
         # Keep the timeline to what the answer used, so the UI shows its evidence.
         used = [f for f in facts if f.source_id in set(citations)] or facts
         timeline = sorted(used, key=lambda f: f.timestamp or datetime.max.replace(tzinfo=timezone.utc))
-        attempt = RetrievalAttempt("communities", None, rows=len(timeline))
         return QAResult(
             question,
-            None,
+            cypher,
             answer,
             timeline,
             citations,
-            retrieval="communities",
-            attempts=[attempt],
+            retrieval=strategy,
+            attempts=[RetrievalAttempt(strategy, cypher, rows=len(timeline))],
             segments=segment_answer(answer, citations),
             sources=cited_sources(answer, facts, citations),
         )
@@ -238,6 +269,11 @@ class TemporalQAChain:
         return result
 
     def _answer(self, question: str) -> QAResult:
+        period = asked_period(question)
+        if period is not None:
+            summary = self.answer_period(question, period)
+            if summary is not None:
+                return summary
         if looks_like_overview(question):
             overview = self.answer_overview(question)
             if overview is not None:

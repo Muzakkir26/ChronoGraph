@@ -159,3 +159,24 @@ Topic summaries:
 def overview_prompt() -> ChatPromptTemplate:
     """Answer to an overview question, built from community summaries."""
     return ChatPromptTemplate.from_messages([("system", OVERVIEW_SYSTEM), ("human", OVERVIEW_HUMAN)])
+
+
+PERIOD_SYSTEM = """You summarize one period of a company's engineering history from dated facts.
+
+Rules:
+- Write ONE paragraph of 3 to 6 sentences in date order: what was debated, who was for or against it, and what was decided.
+- After every claim, cite its source in square brackets, e.g. [slack-arch-2025-02-14-001].
+- Cite only source ids that appear in the facts.
+- If the question asks about something the facts do not mention, say so plainly.
+- Use only the facts given. Do not guess."""
+
+PERIOD_HUMAN = """Question: {question}
+Period: {period}
+
+Facts in date order:
+{timeline}"""
+
+
+def period_prompt() -> ChatPromptTemplate:
+    """Summary of a month (or part of one), whatever the topics."""
+    return ChatPromptTemplate.from_messages([("system", PERIOD_SYSTEM), ("human", PERIOD_HUMAN)])

@@ -93,7 +93,7 @@ class AskResponse(BaseModel):
     sources: list[SourceItem] = Field(default_factory=list)
     retrieval: Optional[str] = Field(
         default=None,
-        description="How the facts were found: generated, repaired, fallback or communities.",
+        description="How the facts were found: generated, repaired, fallback, communities or period.",
     )
     attempts: list[AttemptItem] = Field(default_factory=list)
     subgraph: GraphViewResponse = Field(

@@ -12,6 +12,7 @@ question ──► LLM writes Cypher ──► cypher_guard (read-only, known sc
          ──► answer segments + cited sources with highlight spans
 
 overview question ──► community summaries (written once per topic) ──► cited answer
+overview of a month, quarter or year ──► every fact dated in it ──► one cited paragraph
 ```
 
 | File | What it does |
@@ -22,6 +23,7 @@ overview question ──► community summaries (written once per topic) ──�
 | `fallback.py` | Keyword query for the people/technologies/years a question names, used when nothing else finds facts |
 | `citations.py` | Removes made-up citations, splits the answer into segments, finds highlight spans in each cited message |
 | `communities.py` | Splits the graph into topics (communities), summarizes each one with citations, answers overview questions from them |
+| `periods.py` | Summarizes a month, quarter, year or range of months, month by month when it is long |
 | `subgraph.py` | Reads the nodes and edges behind an answer, for the graph view |
 | `ingest.py` | Fills the graph: cleaned messages → triples → Neo4j (`python -m rag.ingest`) |
 | `timeline.py` | Converts result rows into dated facts in time order |
@@ -122,6 +124,25 @@ The summaries are written on the first `GET /communities` and kept. From then on
 shared chain behind `/ask` uses them for overview questions. If the LLM or Neo4j
 is not available, the route returns 503.
 
+## Period summaries
+
+"What happened in June 2023?" or "Summarize the debates from March to June 2023" is
+answered from everything dated in that period, with or without a community index:
+
+1. `parse_period` reads a month (`June 2023`, `2023-06`), a quarter (`Q2 2023`), a year or a
+   range (`March to June 2023`). A month without a year, a single day, an open-ended
+   period ("before June 2023") or two separate months are left to the other strategies.
+2. One fixed read-only query loads every dated claim in the period (at most 2000, oldest first).
+   If the question names a person or technology ("Summarize the Redis debate in 2025"),
+   only the messages that mention it are kept.
+3. A single month becomes one paragraph with one LLM call. For a longer period, or a month with
+   more than 60 facts, each part is summarized first (up to 4 calls at a time) and the
+   parts are then combined. The part summaries are kept and reused as long as their facts do not change.
+
+`retrieval` is then `period`. If nothing is dated in the period, the answer says so and the
+LLM is not called. Questions about one fact ("Who argued against AWS in June 2023?") still
+get their own Cypher query.
+
 ## Follow-up questions
 
 `ChatSession` keeps the last 5 turns. When a new question leans on an earlier one
@@ -166,7 +187,7 @@ The reply has `answer`, `citations` (source ids used in the answer), `timeline`
 `standalone_question` and `error` (set when no query could be run). For citation highlighting
 it also has `answer_segments` (`text`, `source_id`, `number`) and `sources` (`number`,
 `source_id`, `date`, `timestamp`, `text`, `facts`, `highlights: [{start, end}]`). `retrieval`
-(`generated`, `repaired` or `fallback`) and `attempts` (`strategy`, `cypher`, `rows`, `error`)
+(`generated`, `repaired`, `fallback`, `communities` or `period`) and `attempts` (`strategy`, `cypher`, `rows`, `error`)
 show how the facts were found.
 `subgraph` has the graph behind the answer in the shape of `GraphViewResponse` in
 `api/schemas.py`: `nodes` (`id`, `label`, `type`) and `edges` (`id`, `source`, `target`,
@@ -198,8 +219,8 @@ would otherwise match nothing.
 
 ```bash
 python -m pip install -r rag/requirements.txt
-python -m pytest tests/test_rag_week1.py tests/test_rag_contract.py tests/test_rag_memory.py tests/test_rag_api.py tests/test_api_integration.py tests/test_rag_week3.py tests/test_rag_communities.py tests/test_rag_ingest.py tests/test_rag_subgraph.py tests/test_rag_llm_errors.py -v   # no Neo4j or LLM needed
+python -m pytest tests/test_rag_week1.py tests/test_rag_contract.py tests/test_rag_memory.py tests/test_rag_api.py tests/test_api_integration.py tests/test_rag_week3.py tests/test_rag_communities.py tests/test_rag_ingest.py tests/test_rag_subgraph.py tests/test_rag_llm_errors.py tests/test_rag_periods.py -v   # no Neo4j or LLM needed
 
 # live check (Neo4j running; loads data/mock and the 2023 messages first)
-RUN_NEO4J_TESTS=1 python -m pytest tests/test_rag_contract.py tests/test_rag_week3.py tests/test_rag_communities.py tests/test_rag_ingest.py tests/test_rag_subgraph.py -k live -v
+RUN_NEO4J_TESTS=1 python -m pytest tests/test_rag_contract.py tests/test_rag_week3.py tests/test_rag_communities.py tests/test_rag_ingest.py tests/test_rag_subgraph.py tests/test_rag_periods.py -k live -v
 ```
