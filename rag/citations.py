@@ -17,9 +17,10 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Optional
+from typing import Mapping, Optional
 
 from rag.fallback import STOPWORDS
+from rag.messages import SourceMessage
 from rag.timeline import TimelineFact
 
 _CITATION = re.compile(r"\[([A-Za-z0-9._-]+)\]")
@@ -51,6 +52,7 @@ class CitedSource:
     text: Optional[str]
     facts: list[str] = field(default_factory=list)
     highlights: list[Highlight] = field(default_factory=list)
+    message: Optional[SourceMessage] = None
 
 
 def _looks_like_source_id(token: str) -> bool:
@@ -152,3 +154,16 @@ def cited_sources(answer: str, facts: list[TimelineFact], citations: list[str]) 
             )
         )
     return sources
+
+
+def attach_messages(
+    answer: str, sources: list[CitedSource], messages: Mapping[str, SourceMessage]
+) -> None:
+    """Add the original message to each source and highlight its stored text."""
+    for source in sources:
+        message = messages.get(source.source_id)
+        if message is None:
+            continue
+        source.message = message
+        source.text = message.text
+        source.highlights = highlight_spans(message.text, _claim_words(answer, source.source_id))

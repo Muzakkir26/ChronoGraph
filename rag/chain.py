@@ -30,11 +30,19 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.output_parsers import StrOutputParser
 
 from rag.communities import CommunityIndex, community_context, looks_like_overview
-from rag.citations import AnswerSegment, CitedSource, cited_sources, clean_answer, segment_answer
+from rag.citations import (
+    AnswerSegment,
+    CitedSource,
+    attach_messages,
+    cited_sources,
+    clean_answer,
+    segment_answer,
+)
 from rag.cypher_guard import CypherValidationError, UnsafeCypherError, clean_cypher, validate_cypher
 from rag.fallback import fallback_cypher
 from rag.graph_client import GraphReader, QueryError
 from rag.memory import ConversationMemory, looks_like_follow_up
+from rag.messages import load_messages
 from rag.periods import Period, PeriodSummarizer, asked_period, facts_for, period_query
 from rag.prompts import answer_prompt, condense_prompt, cypher_prompt, overview_prompt, repair_prompt
 from rag.schema import schema_text
@@ -99,6 +107,7 @@ class TemporalQAChain:
         use_fallback: bool = True,
         communities: Optional[CommunityIndex] = None,
         include_subgraph: bool = False,
+        include_messages: bool = False,
     ) -> None:
         if max_repairs < 0:
             raise ValueError("max_repairs must be 0 or more")
@@ -109,6 +118,7 @@ class TemporalQAChain:
         self.use_fallback = use_fallback
         self.communities = communities
         self.include_subgraph = include_subgraph
+        self.include_messages = include_messages
         self._cypher_chain = cypher_prompt() | llm | StrOutputParser()
         self._repair_chain = repair_prompt() | llm | StrOutputParser()
         self._answer_chain = answer_prompt() | llm | StrOutputParser()
@@ -266,6 +276,12 @@ class TemporalQAChain:
                 result.subgraph = load_subgraph(self.graph, result.citations, result.timeline)
             except QueryError:
                 pass  # the answer stands without its picture
+        if self.include_messages and result.sources:
+            try:
+                messages = load_messages(self.graph, [s.source_id for s in result.sources])
+            except QueryError:
+                messages = {}  # keep the text the answer's own query returned
+            attach_messages(result.answer, result.sources, messages)
         return result
 
     def _answer(self, question: str) -> QAResult:

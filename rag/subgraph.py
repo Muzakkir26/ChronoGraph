@@ -8,7 +8,6 @@ messages the answer cites, or in the whole timeline when it cites none.
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Iterable, Mapping, Optional
@@ -16,12 +15,10 @@ from typing import Any, Iterable, Mapping, Optional
 from rag.communities import edges_query
 from rag.cypher_guard import validate_cypher
 from rag.graph_client import GraphReader
+from rag.messages import usable_ids
 from rag.timeline import TimelineFact, to_datetime
 
 MAX_SUBGRAPH_EDGES = 300
-
-# Source ids come from rows of an LLM-written query, so check them before quoting them in Cypher.
-_SOURCE_ID = re.compile(r"[A-Za-z0-9._-]+")
 
 
 @dataclass(frozen=True)
@@ -50,7 +47,7 @@ class Subgraph:
 
 def subgraph_query(source_ids: Iterable[str]) -> Optional[str]:
     """Query for the claims made in these messages, or None if no id is usable."""
-    ids = [s for s in dict.fromkeys(source_ids) if isinstance(s, str) and _SOURCE_ID.fullmatch(s)]
+    ids = usable_ids(source_ids)
     if not ids:
         return None
     id_list = ", ".join(f"'{s}'" for s in ids)

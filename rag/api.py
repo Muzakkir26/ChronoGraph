@@ -19,11 +19,12 @@ from typing import Callable, Optional, Union
 from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel, Field
 
-from api.schemas import GraphEdge, GraphNode, GraphViewResponse
+from api.schemas import CitationItem, GraphEdge, GraphNode, GraphViewResponse
 from rag.chain import ChatSession, QAResult, RetrievalAttempt, TemporalQAChain
 from rag.citations import AnswerSegment, CitedSource, citation_numbers
 from rag.communities import CommunityIndex, CommunitySummary
 from rag.llm_errors import LLM_ERRORS, llm_error_reason
+from rag.messages import SourceMessage
 from rag.sessions import InvalidConversationId, SessionStore
 from rag.subgraph import Subgraph
 from rag.timeline import TimelineFact
@@ -70,6 +71,10 @@ class SourceItem(BaseModel):
     facts: list[str]
     highlights: list[HighlightItem] = Field(
         description="Character spans of `text` that the answer relies on, for highlighting."
+    )
+    citation: Optional[CitationItem] = Field(
+        default=None,
+        description="The original message in the shape the chat's citation card takes.",
     )
 
 
@@ -168,6 +173,23 @@ def _segment_item(segment: AnswerSegment) -> AnswerSegmentItem:
     return AnswerSegmentItem(text=segment.text, source_id=segment.source_id, number=segment.number)
 
 
+def _iso(timestamp: datetime) -> str:
+    return timestamp.isoformat().replace("+00:00", "Z")
+
+
+def _citation_item(message: SourceMessage) -> CitationItem:
+    return CitationItem(
+        id=message.id,
+        source=message.source,
+        label=message.label,
+        timestamp=_iso(message.timestamp),
+        author=message.author,
+        channelOrRepo=message.channel_or_repo,
+        excerpt=message.text,
+        url=message.url,
+    )
+
+
 def _source_item(source: CitedSource) -> SourceItem:
     return SourceItem(
         number=source.number,
@@ -177,6 +199,7 @@ def _source_item(source: CitedSource) -> SourceItem:
         text=source.text,
         facts=list(source.facts),
         highlights=[HighlightItem(start=h.start, end=h.end) for h in source.highlights],
+        citation=_citation_item(source.message) if source.message else None,
     )
 
 
@@ -195,7 +218,7 @@ def _subgraph_item(subgraph: Subgraph) -> GraphViewResponse:
                 source=e.source,
                 target=e.target,
                 relation=e.relation,
-                timestamp=e.timestamp.isoformat().replace("+00:00", "Z"),
+                timestamp=_iso(e.timestamp),
                 source_id=e.source_id,
                 action=e.action,
             )
@@ -357,7 +380,11 @@ def default_chain() -> TemporalQAChain:
 
     settings = RagSettings.from_env()
     return TemporalQAChain(
-        build_chat_model(settings), Neo4jReader(settings), settings.max_rows, include_subgraph=True
+        build_chat_model(settings),
+        Neo4jReader(settings),
+        settings.max_rows,
+        include_subgraph=True,
+        include_messages=True,
     )
 
 

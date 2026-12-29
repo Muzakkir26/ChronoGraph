@@ -24,6 +24,7 @@ overview of a month, quarter or year ──► every fact dated in it ──► 
 | `citations.py` | Removes made-up citations, splits the answer into segments, finds highlight spans in each cited message |
 | `communities.py` | Splits the graph into topics (communities), summarizes each one with citations, answers overview questions from them |
 | `periods.py` | Summarizes a month, quarter, year or range of months, month by month when it is long |
+| `messages.py` | Reads the original message behind each citation (author, channel, link, full text) |
 | `subgraph.py` | Reads the nodes and edges behind an answer, for the graph view |
 | `ingest.py` | Fills the graph: cleaned messages → triples → Neo4j (`python -m rag.ingest`) |
 | `timeline.py` | Converts result rows into dated facts in time order |
@@ -80,6 +81,18 @@ the result carries what the chat UI needs to show and highlight it:
   the character spans of the message text that match the words of the sentences citing it
   (e.g. "AWS bill doubled" in "Our AWS bill doubled after the migration")
 - each timeline item's `citation_number`, so the timeline can mark cited facts
+
+## Original message behind a citation
+
+With `TemporalQAChain(..., include_messages=True)` (on for the HTTP API), each cited source also
+carries its stored message. One fixed query reads them by id, so the text and highlights do not
+depend on whether the LLM's own query returned `text`. If a message is missing, or Neo4j refuses
+the query, `citation` is null and the source keeps the text it had.
+
+Over HTTP this is `sources[].citation`, in the shape of `CitationItem` in `api/schemas.py`, which
+is also the frontend's `Citation` type: `id`, `source`, `label` ("Slack #infra, 14 Mar",
+"Jira OPS-212", "GitHub PR #88"), `timestamp`, `author`, `channelOrRepo`, `excerpt`, `url`.
+Links that are not `http(s)` are left out.
 
 ## Graph behind an answer
 
@@ -186,7 +199,7 @@ The reply has `answer`, `citations` (source ids used in the answer), `timeline`
 (`date`, `timestamp`, `fact`, `source_id`, `text`, `citation_number`, oldest first), `cypher`,
 `standalone_question` and `error` (set when no query could be run). For citation highlighting
 it also has `answer_segments` (`text`, `source_id`, `number`) and `sources` (`number`,
-`source_id`, `date`, `timestamp`, `text`, `facts`, `highlights: [{start, end}]`). `retrieval`
+`source_id`, `date`, `timestamp`, `text`, `facts`, `highlights: [{start, end}]`, `citation`). `retrieval`
 (`generated`, `repaired`, `fallback`, `communities` or `period`) and `attempts` (`strategy`, `cypher`, `rows`, `error`)
 show how the facts were found.
 `subgraph` has the graph behind the answer in the shape of `GraphViewResponse` in
@@ -219,8 +232,8 @@ would otherwise match nothing.
 
 ```bash
 python -m pip install -r rag/requirements.txt
-python -m pytest tests/test_rag_week1.py tests/test_rag_contract.py tests/test_rag_memory.py tests/test_rag_api.py tests/test_api_integration.py tests/test_rag_week3.py tests/test_rag_communities.py tests/test_rag_ingest.py tests/test_rag_subgraph.py tests/test_rag_llm_errors.py tests/test_rag_periods.py -v   # no Neo4j or LLM needed
+python -m pytest tests/test_rag_week1.py tests/test_rag_contract.py tests/test_rag_memory.py tests/test_rag_api.py tests/test_api_integration.py tests/test_rag_week3.py tests/test_rag_communities.py tests/test_rag_ingest.py tests/test_rag_subgraph.py tests/test_rag_llm_errors.py tests/test_rag_periods.py tests/test_rag_messages.py -v   # no Neo4j or LLM needed
 
 # live check (Neo4j running; loads data/mock and the 2023 messages first)
-RUN_NEO4J_TESTS=1 python -m pytest tests/test_rag_contract.py tests/test_rag_week3.py tests/test_rag_communities.py tests/test_rag_ingest.py tests/test_rag_subgraph.py tests/test_rag_periods.py -k live -v
+RUN_NEO4J_TESTS=1 python -m pytest tests/test_rag_contract.py tests/test_rag_week3.py tests/test_rag_communities.py tests/test_rag_ingest.py tests/test_rag_subgraph.py tests/test_rag_periods.py tests/test_rag_messages.py -k live -v
 ```
