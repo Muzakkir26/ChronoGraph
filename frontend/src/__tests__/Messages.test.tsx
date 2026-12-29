@@ -56,10 +56,15 @@ describe("UserMessage and AssistantMessage", () => {
       screen.getByText("Weighted blue-green DNS cutover"),
     ).toBeInTheDocument();
 
+    const citationSection = screen.getByLabelText("Response citations");
+    expect(citationSection).toHaveTextContent("GitHub");
+    expect(citationSection).toHaveTextContent("infotact/cloud-terraform");
+    expect(citationSection).toHaveTextContent("2023-05-28");
+
     const citationButtons = screen.getAllByRole("button", {
-      name: "GitHub PR #81",
+      name: /GitHub PR #81/i,
     });
-    await user.click(citationButtons[0]);
+    await user.click(citationButtons[citationButtons.length - 1]);
     expect(onSelectCitation).toHaveBeenCalledWith(
       expect.objectContaining({ id: "github-pr-81-2023-05-28" }),
     );

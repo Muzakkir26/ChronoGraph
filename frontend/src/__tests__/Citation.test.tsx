@@ -21,7 +21,9 @@ describe("Citation component and sample citation data", () => {
         citation={sample}
         isSelected
         onSelect={onSelect}
+        showSourceType
         showDate
+        showReference
         showMessageId
       />,
     );
@@ -29,12 +31,14 @@ describe("Citation component and sample citation data", () => {
     const button = screen.getByTestId(`citation-${sample.id}`);
     expect(button).toHaveAttribute("aria-pressed", "true");
     expect(button).toHaveAttribute("data-source", "slack");
+    expect(button).toHaveTextContent("Slack");
     expect(button).toHaveTextContent("Slack #infra, 14 Mar");
+    expect(button).toHaveTextContent("#infra");
     expect(button).toHaveTextContent("2023-03-14");
     expect(button).toHaveTextContent("slack-infra-2023-03-14");
     expect(button).toHaveAttribute(
       "title",
-      "Slack · 2023-03-14 · ID: slack-infra-2023-03-14",
+      "Slack · #infra · 2023-03-14 · ID: slack-infra-2023-03-14",
     );
 
     await user.click(button);

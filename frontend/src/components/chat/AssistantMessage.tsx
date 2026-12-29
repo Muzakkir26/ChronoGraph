@@ -181,9 +181,15 @@ export function AssistantMessage({
       )}
 
       {message.citations && message.citations.length > 0 && (
-        <div className="border-t border-border/80 pt-3">
-          <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-            Citations
+        <div
+          aria-label="Response citations"
+          className="border-t border-border/80 pt-3"
+        >
+          <p className="mb-2 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+            <span>Citations</span>
+            <span className="rounded-full bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-foreground">
+              {message.citations.length}
+            </span>
           </p>
           <div className="flex flex-wrap gap-2">
             {message.citations.map((citation) => (
@@ -192,6 +198,9 @@ export function AssistantMessage({
                 citation={citation}
                 isSelected={selectedCitationId === citation.id}
                 onSelect={onSelectCitation}
+                showSourceType
+                showDate
+                showReference
               />
             ))}
           </div>
