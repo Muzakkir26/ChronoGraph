@@ -22,7 +22,7 @@ from rag.citations import (
     segment_answer,
 )
 from rag.cypher_guard import UnsafeCypherError, validate_cypher, CypherValidationError
-from rag.fallback import FALLBACK_RELATIONS, fallback_cypher, question_years, search_terms
+from rag.fallback import FALLBACK_RELATIONS, fallback_cypher, search_terms
 from rag.graph_client import QueryError, is_statement_error
 from rag.sessions import SessionStore
 from rag.timeline import build_timeline
@@ -160,13 +160,16 @@ def test_search_terms_keep_entities_and_drop_question_words() -> None:
         "aws", "gcp",
     ]
     assert search_terms("Who advocated for Postgres and k8s?") == ["postgresql", "kubernetes"]
-    assert question_years("Changes in 2023 and 2024, again 2023") == [2023, 2024]
 
 
 def test_fallback_query_is_safe_and_filters_by_year() -> None:
     query = fallback_cypher("Why did we leave AWS in 2023?", max_rows=20)
     assert validate_cypher(query, max_rows=20) == query
-    assert "['aws']" in query and "r.timestamp.year IN [2023]" in query
+    assert "['aws']" in query in query
+    assert (
+        "(r.timestamp >= datetime('2023-01-01T00:00:00Z') AND r.timestamp < datetime('2024-01-01T00:00:00Z'))"
+        in query
+    )
     assert all(rel in query for rel in FALLBACK_RELATIONS)
     assert query.endswith("LIMIT 20")
 

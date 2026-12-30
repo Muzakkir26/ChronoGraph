@@ -2,8 +2,9 @@
 
 The query is built in code, not by the LLM: it matches the people, technologies
 and decisions named in the question and returns every dated relationship that
-touches them. Terms are reduced to id slugs ([a-z0-9._-]), so they are safe to
-place inside Cypher string literals, and the query still goes through the guard.
+touches them, within the dates the question gives (rag/dates.py). Terms are reduced
+to id slugs ([a-z0-9._-]), so they are safe to place inside Cypher string literals,
+and the query still goes through the guard.
 
 One message often yields several facts that repeat its text. When there are more
 facts than rows, every message keeps its best fact before any message gets a second
@@ -16,6 +17,7 @@ import re
 from typing import Optional
 
 from graph.models import normalize_id
+from rag.dates import Window, date_windows, without_dates
 
 MAX_TERMS = 8
 
@@ -44,15 +46,14 @@ STOPWORDS = frozenset(
 )
 
 _WORD = re.compile(r"[A-Za-z0-9][A-Za-z0-9.+#_-]*")
-_YEAR = re.compile(r"\b(?:19|20)\d{2}\b")
 
 
 def search_terms(question: str) -> list[str]:
-    """Entity-like words from the question as id slugs, in order, without stopwords."""
+    """Entity-like words from the question as id slugs, in order, without stopwords or dates."""
     terms: list[str] = []
-    for word in _WORD.findall(question):
+    for word in _WORD.findall(without_dates(question)):
         word = word.rstrip(".-_").lower()
-        if len(word) < 2 or word in STOPWORDS or _YEAR.fullmatch(word):
+        if len(word) < 2 or word in STOPWORDS:
             continue
         try:
             slug = normalize_id(word, label="Technology")
@@ -63,12 +64,14 @@ def search_terms(question: str) -> list[str]:
     return terms[:MAX_TERMS]
 
 
-def question_years(question: str) -> list[int]:
-    years: list[int] = []
-    for match in _YEAR.findall(question):
-        if int(match) not in years:
-            years.append(int(match))
-    return years
+def _within(window: Window) -> str:
+    """Cypher condition for facts dated in the window."""
+    bounds = [
+        f"r.timestamp {sign} datetime('{day.isoformat()}T00:00:00Z')"
+        for sign, day in ((">=", window.start), ("<", window.end))
+        if day
+    ]
+    return f"({' AND '.join(bounds)})"
 
 
 def fallback_cypher(question: str, max_rows: int = 50) -> Optional[str]:
@@ -88,9 +91,9 @@ def fallback_cypher(question: str, max_rows: int = 50) -> Optional[str]:
         "OR toLower(coalesce(b.summary, '')) CONTAINS term"
     )
     where = [f"any(term IN [{term_list}] WHERE {match_any})"]
-    years = question_years(question)
-    if years:
-        where.append(f"r.timestamp.year IN [{', '.join(str(y) for y in years)}]")
+    windows = date_windows(question)
+    if windows:
+        where.append(f"({' OR '.join(_within(w) for w in windows)})")
 
     stances = ", ".join(f"'{s}'" for s in STANCE_RELATIONS)
     return (

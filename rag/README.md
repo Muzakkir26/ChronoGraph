@@ -21,6 +21,7 @@ overview of a month, quarter or year ──► every fact dated in it ──► 
 | `prompts.py` | Question → Cypher prompt (with examples) and the answer prompt |
 | `cypher_guard.py` | Rejects writes, procedure calls, extra statements (`UnsafeCypherError`), unknown labels/relations; caps LIMIT |
 | `fallback.py` | Keyword query for the people/technologies/years a question names, used when nothing else finds facts |
+| `dates.py` | Reads the dates in a question: the one period to summarize, or the spans of time to filter by |
 | `citations.py` | Removes made-up citations, splits the answer into segments, finds highlight spans in each cited message |
 | `communities.py` | Splits the graph into topics (communities), summarizes each one with citations, answers overview questions from them |
 | `periods.py` | Summarizes a month, quarter, year or range of months, month by month when it is long |
@@ -63,7 +64,20 @@ or the reply cites another message, the rules handle that message and the load g
 |---|---|
 | `generated` | The LLM's Cypher passed the guard and found rows. |
 | `repaired` | The guard rejected the query for a schema mistake (unknown label, no RETURN, ...) or Neo4j refused it (`Neo.ClientError.Statement.*`, raised as `QueryError`). The LLM gets the query and the error and writes it again, `max_repairs` times (default 1). |
-| `fallback` | No rows, or every repair failed. `rag/fallback.py` builds a query from the names, technologies and years in the question (`"Why did we replace Memcached in 2025?"` → terms `['memcached']`, year 2025) and returns the dated relationships that touch them. If there are more than `max_rows`, each message keeps its best fact before any gets a second one, so late events are not cut off. |
+| `fallback` | No rows, or every repair failed. `rag/fallback.py` builds a query from the names, technologies and dates in the question (`"Why did we replace Memcached in 2025?"` → terms `['memcached']`, dates in 2025) and returns the dated relationships that touch them. If there are more than `max_rows`, each message keeps its best fact before any gets a second one, so late events are not cut off. |
+
+The fallback keeps only facts dated in the time the question gives (`date_windows` in `rag/dates.py`):
+
+| Question says | Facts kept |
+|---|---|
+| `in June 2023`, `in Q2 2023`, `on 14 June 2023` | that month, quarter or day |
+| `between 2022 and 2024`, `March to June 2023` | the whole range, both ends included |
+| `in 2022 and 2024` | those two years, not 2023 |
+| `before 2023`, `after June 2023` | up to, or from the end of, that period |
+| `since 2023`, `2023 onwards`, `until June 2023`, `by June 2023` | the named period is included |
+| `after 2021 and before 2024` | the time between |
+
+A month without a year ("in June") does not filter. The dates are also left out of the search words.
 
 Unsafe queries (writes, `CALL`, several statements) raise `UnsafeCypherError` and are never
 repaired or replaced, so the graph is not touched. Connection and auth errors are not
@@ -232,8 +246,8 @@ would otherwise match nothing.
 
 ```bash
 python -m pip install -r rag/requirements.txt
-python -m pytest tests/test_rag_week1.py tests/test_rag_contract.py tests/test_rag_memory.py tests/test_rag_api.py tests/test_api_integration.py tests/test_rag_week3.py tests/test_rag_communities.py tests/test_rag_ingest.py tests/test_rag_subgraph.py tests/test_rag_llm_errors.py tests/test_rag_periods.py tests/test_rag_messages.py -v   # no Neo4j or LLM needed
+python -m pytest tests/test_rag_week1.py tests/test_rag_contract.py tests/test_rag_memory.py tests/test_rag_api.py tests/test_api_integration.py tests/test_rag_week3.py tests/test_rag_communities.py tests/test_rag_ingest.py tests/test_rag_subgraph.py tests/test_rag_llm_errors.py tests/test_rag_periods.py tests/test_rag_messages.py tests/test_rag_dates.py -v   # no Neo4j or LLM needed
 
 # live check (Neo4j running; loads data/mock and the 2023 messages first)
-RUN_NEO4J_TESTS=1 python -m pytest tests/test_rag_contract.py tests/test_rag_week3.py tests/test_rag_communities.py tests/test_rag_ingest.py tests/test_rag_subgraph.py tests/test_rag_periods.py tests/test_rag_messages.py -k live -v
+RUN_NEO4J_TESTS=1 python -m pytest tests/test_rag_contract.py tests/test_rag_week3.py tests/test_rag_communities.py tests/test_rag_ingest.py tests/test_rag_subgraph.py tests/test_rag_periods.py tests/test_rag_messages.py tests/test_rag_dates.py -k live -v
 ```
