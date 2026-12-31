@@ -14,16 +14,16 @@ def load_audits():
     return AUDIT_FILE.read_text(encoding="utf-8").lower()
 
 
-def test_audit_file_contains_all_five_audits():
+def test_audit_file_contains_all_six_audits():
     content = load_audits()
 
-    for number in range(1, 6):
+    for number in range(1, 7):
         assert f"audit {number}:" in content
 
 
-def test_audit_file_contains_five_executable_queries():
+def test_audit_file_contains_six_executable_queries():
     queries = load_cypher_statements(AUDIT_FILE)
-    assert len(queries) == 5
+    assert len(queries) == 6
 
 
 def test_node_audit_checks_required_properties():
@@ -81,6 +81,15 @@ def test_temporal_audit_checks_utc_storage():
     assert "union all" in content
     assert '"message" as record_type' in content
     assert '"relationship" as record_type' in content
+
+
+def test_source_relationship_timestamp_consistency():
+    content = load_audits()
+
+    assert "match (m:message {id: r.source_id})" in content
+    assert "r.timestamp <> m.timestamp" in content
+    assert "relationship_timestamp" in content
+    assert "message_timestamp" in content
 
 
 def test_audit_queries_do_not_modify_graph():
