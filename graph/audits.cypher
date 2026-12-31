@@ -133,3 +133,30 @@ RETURN
     r.source_id AS source_id,
     r.timestamp AS relationship_timestamp,
     m.timestamp AS message_timestamp;
+// AUDIT 7: Find duplicate Person and Technology names
+
+MATCH (n:Person)
+WHERE n.name IS NOT NULL
+WITH "Person" AS entity_type,
+     toLower(trim(n.name)) AS normalized_name,
+     collect(n.id) AS entity_ids,
+     count(n) AS duplicate_count
+WHERE duplicate_count > 1
+RETURN entity_type,
+       normalized_name,
+       entity_ids,
+       duplicate_count
+
+UNION ALL
+
+MATCH (n:Technology)
+WHERE n.name IS NOT NULL
+WITH "Technology" AS entity_type,
+     toLower(trim(n.name)) AS normalized_name,
+     collect(n.id) AS entity_ids,
+     count(n) AS duplicate_count
+WHERE duplicate_count > 1
+RETURN entity_type,
+       normalized_name,
+       entity_ids,
+       duplicate_count;

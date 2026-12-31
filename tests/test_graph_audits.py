@@ -14,17 +14,16 @@ def load_audits():
     return AUDIT_FILE.read_text(encoding="utf-8").lower()
 
 
-def test_audit_file_contains_all_six_audits():
+def test_audit_file_contains_all_seven_audits():
     content = load_audits()
 
-    for number in range(1, 7):
+    for number in range(1, 8):
         assert f"audit {number}:" in content
 
 
-def test_audit_file_contains_six_executable_queries():
+def test_audit_file_contains_seven_executable_queries():
     queries = load_cypher_statements(AUDIT_FILE)
-    assert len(queries) == 6
-
+    assert len(queries) == 7
 
 def test_node_audit_checks_required_properties():
     content = load_audits()
@@ -99,3 +98,12 @@ def test_audit_queries_do_not_modify_graph():
     assert "merge " not in content
     assert "delete " not in content
     assert "set " not in content
+def test_duplicate_entity_audit_checks_person_and_technology_names():
+    content = load_audits()
+
+    assert "audit 7:" in content
+    assert "match (n:person)" in content
+    assert "match (n:technology)" in content
+    assert "tolower(trim(n.name))" in content
+    assert "duplicate_count > 1" in content
+    assert "entity_ids" in content
