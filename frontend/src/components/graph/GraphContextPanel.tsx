@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Citation } from "@/components/chat/Citation";
+import { OriginalMessage } from "@/components/chat/OriginalMessage";
 import { DecisionTimeline } from "@/components/timeline/DecisionTimeline";
 import { DEFAULT_GRAPH_DATASET } from "@/data/graphData";
 import { GRAPH_NODE_LABELS, GRAPH_RELATIONS } from "@/data/samplePrompts";
@@ -175,20 +176,9 @@ export function GraphContextPanel({
 
       <div className="space-y-2.5">
         <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-          Highlighted Citation
+          Original Source Message
         </p>
-        {selectedCitation ? (
-          <Citation
-            citation={selectedCitation}
-            variant="card"
-            showMessageId
-          />
-        ) : (
-          <div className="rounded-xl border border-dashed border-border bg-surface-muted/25 p-4 text-xs leading-5 text-muted-foreground">
-            Click any citation pill in the conversation to view the original
-            Slack, Jira, or GitHub message.
-          </div>
-        )}
+        <OriginalMessage citation={selectedCitation} />
       </div>
 
       {expanded && threadCitations.length > 0 && onSelectCitation && (
