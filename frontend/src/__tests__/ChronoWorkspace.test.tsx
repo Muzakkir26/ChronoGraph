@@ -154,4 +154,30 @@ describe("ChronoWorkspace and Home page", () => {
     await user.click(graphTab);
     expect(graphTab).toHaveAttribute("aria-selected", "true");
   });
+
+  it("displays the original Slack and Jira messages when citations are clicked", async () => {
+    const user = userEvent.setup();
+    render(<ChronoWorkspace />);
+
+    const originalMessage = screen.getByTestId("original-message");
+    expect(originalMessage).toHaveAttribute("data-source", "slack");
+    expect(originalMessage).toHaveTextContent("Author: Engineer_A");
+    expect(originalMessage).toHaveTextContent("2023-03-14");
+
+    const jiraButtons = screen.getAllByTestId(
+      "citation-jira-ops-212-2023-04-06",
+    );
+    await user.click(jiraButtons[jiraButtons.length - 1]);
+
+    expect(screen.getByTestId("original-message")).toHaveAttribute(
+      "data-source",
+      "jira",
+    );
+    expect(screen.getByTestId("original-message")).toHaveTextContent(
+      "Author: Engineer_B",
+    );
+    expect(screen.getByTestId("original-message")).toHaveTextContent(
+      "2023-04-06",
+    );
+  });
 });
