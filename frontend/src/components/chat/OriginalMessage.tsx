@@ -27,7 +27,9 @@ const SOURCE_AVATAR_STYLE: Record<MessageSource, string> = {
 };
 
 function getInitials(name: string): string {
-  const parts = name
+  const trimmed = name.trim();
+  if (!trimmed) return "?";
+  const parts = trimmed
     .split(/[_\s-]+/)
     .map((part) => part.trim())
     .filter(Boolean);
@@ -35,7 +37,7 @@ function getInitials(name: string): string {
   if (parts.length >= 2) {
     return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
   }
-  return name.slice(0, 2).toUpperCase();
+  return trimmed.slice(0, 2).toUpperCase();
 }
 
 function PlatformIcon({ source }: { source: MessageSource }) {
@@ -111,7 +113,12 @@ export function OriginalMessage({
   }
 
   const sourceMeta = SOURCE_BADGE_META[citation.source];
-  const dateLabel = formatCitationDate(citation.timestamp);
+  const dateLabel = formatCitationDate(citation.timestamp || "Unknown date");
+  const senderName = citation.author.trim() || "Unknown sender";
+  const messageText =
+    citation.excerpt.trim() || "Original message text is unavailable.";
+  const referenceLabel = citation.channelOrRepo.trim() || "Unspecified source";
+  const messageId = citation.id.trim() || "unknown-id";
   const showNavigation =
     typeof totalCount === "number" &&
     totalCount > 1 &&
@@ -136,7 +143,7 @@ export function OriginalMessage({
             {sourceMeta.name}
           </span>
           <span className="font-mono text-[11px] font-medium text-foreground">
-            {citation.channelOrRepo}
+            {referenceLabel}
           </span>
         </div>
 
@@ -197,29 +204,29 @@ export function OriginalMessage({
             aria-hidden="true"
             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-[11px] font-bold ${SOURCE_AVATAR_STYLE[citation.source]}`}
           >
-            {getInitials(citation.author)}
+            {getInitials(senderName)}
           </div>
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs font-semibold text-foreground">
-              Author: {citation.author}
+              Author: {senderName}
             </p>
             <p className="truncate font-mono text-[10px] tabular-nums text-muted-foreground">
-              {citation.timestamp}
+              {citation.timestamp || "Date unavailable"}
             </p>
           </div>
         </div>
 
         <blockquote className="rounded-lg border border-border/70 bg-surface px-3 py-2.5 text-sm leading-relaxed text-foreground">
-          &ldquo;{citation.excerpt}&rdquo;
+          &ldquo;{messageText}&rdquo;
         </blockquote>
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
           <span>Source reference: {citation.label}</span>
           <span
-            title={`Message ID: ${citation.id}`}
+            title={`Message ID: ${messageId}`}
             className="rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[10px]"
           >
-            {citation.id}
+            {messageId}
           </span>
         </div>
       </div>
