@@ -12,7 +12,7 @@ question ──► LLM writes Cypher ──► cypher_guard (read-only, known sc
          ──► answer segments + cited sources with highlight spans
 
 overview question ──► community summaries (written once per topic) ──► cited answer
-overview of a month, quarter or year ──► every fact dated in it ──► one cited paragraph
+overview of a day, month, year or other span ──► every fact dated in it ──► one cited paragraph
 ```
 
 | File | What it does |
@@ -21,10 +21,10 @@ overview of a month, quarter or year ──► every fact dated in it ──► 
 | `prompts.py` | Question → Cypher prompt (with examples) and the answer prompt |
 | `cypher_guard.py` | Rejects writes, procedure calls, extra statements (`UnsafeCypherError`), unknown labels/relations; caps LIMIT |
 | `fallback.py` | Keyword query for the people/technologies/years a question names, used when nothing else finds facts |
-| `dates.py` | Reads the dates in a question: the one period to summarize, or the spans of time to filter by |
+| `dates.py` | Reads the dates in a question: the spans of time to filter by or to summarize |
 | `citations.py` | Removes made-up citations, splits the answer into segments, finds highlight spans in each cited message |
 | `communities.py` | Splits the graph into topics (communities), summarizes each one with citations, answers overview questions from them |
-| `periods.py` | Summarizes a month, quarter, year or range of months, month by month when it is long |
+| `periods.py` | Summarizes any span of time a question names, month by month when it is long |
 | `messages.py` | Reads the original message behind each citation (author, channel, link, full text) |
 | `subgraph.py` | Reads the nodes and edges behind an answer, for the graph view |
 | `ingest.py` | Fills the graph: cleaned messages → triples → Neo4j (`python -m rag.ingest`) |
@@ -71,7 +71,7 @@ The fallback keeps only facts dated in the time the question gives (`date_window
 | Question says | Facts kept |
 |---|---|
 | `in June 2023`, `in Q2 2023`, `on 14 June 2023` | that month, quarter or day |
-| `between 2022 and 2024`, `March to June 2023` | the whole range, both ends included |
+| `between 2022 and 2024`, `March to June 2023`, `10 to 14 June 2023` | the whole range, both ends included |
 | `in 2022 and 2024` | those two years, not 2023 |
 | `before 2023`, `after June 2023` | up to, or from the end of, that period |
 | `since 2023`, `2023 onwards`, `until June 2023`, `by June 2023` | the named period is included |
@@ -156,13 +156,13 @@ is not available, the route returns 503.
 "What happened in June 2023?" or "Summarize the debates from March to June 2023" is
 answered from everything dated in that period, with or without a community index:
 
-1. `parse_period` reads a month (`June 2023`, `2023-06`), a quarter (`Q2 2023`), a year or a
-   range (`March to June 2023`). A month without a year, a single day, an open-ended
-   period ("before June 2023") or two separate months are left to the other strategies.
+1. `date_windows` reads the time, with the same rules as the fallback (table above): a day, month,
+   quarter, year or range, an open-ended period ("since June 2023") or separate months
+   ("June and October 2023"). A month without a year is left to the other strategies.
 2. One fixed read-only query loads every dated claim in the period (at most 2000, oldest first).
    If the question names a person or technology ("Summarize the Redis debate in 2025"),
    only the messages that mention it are kept.
-3. A single month becomes one paragraph with one LLM call. For a longer period, or a month with
+3. Facts from a single month become one paragraph with one LLM call. For a longer period, or a month with
    more than 60 facts, each part is summarized first (up to 4 calls at a time) and the
    parts are then combined. The part summaries are kept and reused as long as their facts do not change.
 

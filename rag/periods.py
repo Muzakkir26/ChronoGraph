@@ -1,10 +1,10 @@
-"""Period summaries: turn a month, quarter or year of debate into one cited paragraph.
+"""Period summaries: turn the debates of a day, month, year or any span of time into one cited paragraph.
 
 Community summaries (rag/communities.py) group the graph by topic, so they cannot
 answer "What happened in June 2023?". Here the graph is cut by time instead:
 
-1. ``parse_period`` (rag/dates.py) reads the period from the question ("June 2023", "2023-06",
-   "Q2 2023", "March to June 2023", "2023").
+1. ``date_windows`` (rag/dates.py) reads the time from the question ("June 2023", "Q2 2023",
+   "March to June 2023", "10 to 14 June 2023", "since 2024", "June and October 2023").
 2. ``period_query`` loads every dated claim made in it with one fixed query. When the
    question also names people or technologies, only their messages are kept.
 3. ``PeriodSummarizer`` writes the summary. More than one month, or a month with more
@@ -25,7 +25,8 @@ from langchain_core.output_parsers import StrOutputParser
 from rag.citations import clean_answer
 from rag.communities import MAX_EDGES, edges_from_rows, edges_query, looks_like_overview
 from rag.cypher_guard import validate_cypher
-from rag.dates import RANGE, SINGLE, Period, month_label, parse_period
+from rag.dates import Window, date_windows, month_label, without_dates
+from rag.fallback import time_filter
 from rag.prompts import overview_prompt, period_prompt
 from rag.timeline import TimelineFact, build_timeline, format_timeline
 
@@ -39,19 +40,15 @@ _ASKS_WHAT = re.compile(
 )
 
 
-def asked_period(question: str) -> Optional[Period]:
-    """The period to summarize, or None when the question does not ask for a summary of one."""
+def asked_period(question: str) -> list[Window]:
+    """The time to summarize; empty when the question names none or is not a broad one."""
     if looks_like_overview(question) or _ASKS_WHAT.search(question):
-        return parse_period(question)
-    return None
+        return date_windows(question)
+    return []
 
 
-def period_query(period: Period) -> str:
-    where = (
-        f"r.timestamp >= datetime('{period.start.isoformat()}T00:00:00Z') "
-        f"AND r.timestamp < datetime('{period.end.isoformat()}T00:00:00Z')"
-    )
-    return validate_cypher(edges_query(MAX_EDGES, where=where), max_rows=MAX_EDGES)
+def period_query(period: list[Window]) -> str:
+    return validate_cypher(edges_query(MAX_EDGES, where=time_filter(period)), max_rows=MAX_EDGES)
 
 
 def _words(text: Any) -> str:
@@ -64,7 +61,7 @@ def facts_for(question: str, rows: list[Mapping[str, Any]]) -> list[TimelineFact
     A message that mentions one of them keeps all its facts, so the decision made in it
     stays next to the argument. If the question names nobody in the rows, all are kept.
     """
-    asked = _words(RANGE.sub(" ", SINGLE.sub(" ", question)))
+    asked = _words(without_dates(question))
     named = {
         row.get("source_id")
         for row in rows
@@ -116,12 +113,15 @@ class PeriodSummarizer:
         self._cache: OrderedDict[tuple, str] = OrderedDict()
         self._lock = Lock()
 
-    def answer(self, question: str, facts: list[TimelineFact]) -> str:
+    def answer(
+        self, question: str, facts: list[TimelineFact], label: Optional[str] = None
+    ) -> str:
+        """`label` names the asked time; without it, a single part is named after its month."""
         parts = split_by_month(facts, self.max_facts)
         if len(parts) == 1:
-            label, chunk = parts[0]
+            month, chunk = parts[0]
             return self._summarize.invoke(
-                {"question": question, "period": label, "timeline": format_timeline(chunk)}
+                {"question": question, "period": label or month, "timeline": format_timeline(chunk)}
             )
         summaries = self._part_summaries(parts)
         text = "\n\n".join(f"{label}\n{summary}" for (label, _), summary in zip(parts, summaries))

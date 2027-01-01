@@ -11,8 +11,8 @@ Retrieval tries, in order:
 
 Broad questions ("Give me an overview of our database history") are answered
 from community summaries (rag/communities.py) when an index is given; the
-result's ``retrieval`` is then ``communities``. Broad questions about a month, quarter
-or year ("What happened in June 2023?") are answered from everything dated in that
+result's ``retrieval`` is then ``communities``. Broad questions that name a time
+("What happened in June 2023?", "Summarize 2024 onwards") are answered from everything dated in that
 period (rag/periods.py), with or without an index; ``retrieval`` is then ``period``.
 
 `ChatSession` adds memory on top, so follow-up questions are rewritten into
@@ -39,11 +39,12 @@ from rag.citations import (
     segment_answer,
 )
 from rag.cypher_guard import CypherValidationError, UnsafeCypherError, clean_cypher, validate_cypher
+from rag.dates import Window, windows_label
 from rag.fallback import fallback_cypher
 from rag.graph_client import GraphReader, QueryError
 from rag.memory import ConversationMemory, looks_like_follow_up
 from rag.messages import load_messages
-from rag.periods import Period, PeriodSummarizer, asked_period, facts_for, period_query
+from rag.periods import PeriodSummarizer, asked_period, facts_for, period_query
 from rag.prompts import answer_prompt, condense_prompt, cypher_prompt, overview_prompt, repair_prompt
 from rag.schema import schema_text
 from rag.subgraph import Subgraph, load_subgraph
@@ -226,7 +227,7 @@ class TemporalQAChain:
         raw_answer = self._overview_chain.invoke({"question": question, "summaries": summaries})
         return self._summary_result(question, raw_answer, facts, "communities")
 
-    def answer_period(self, question: str, period: Period) -> Optional[QAResult]:
+    def answer_period(self, question: str, period: list[Window]) -> Optional[QAResult]:
         """Summarize everything dated in the period, or None if Neo4j refuses the query."""
         query = period_query(period)
         try:
@@ -238,10 +239,10 @@ class TemporalQAChain:
             return QAResult(
                 question,
                 query,
-                f"I could not find anything in the engineering history for {period.label}.",
+                f"I could not find anything in the engineering history for {windows_label(period)}.",
                 attempts=[RetrievalAttempt("period", query)],
             )
-        raw_answer = self._periods.answer(question, facts)
+        raw_answer = self._periods.answer(question, facts, windows_label(period))
         return self._summary_result(question, raw_answer, facts, "period", query)
 
     @staticmethod
@@ -286,7 +287,7 @@ class TemporalQAChain:
 
     def _answer(self, question: str) -> QAResult:
         period = asked_period(question)
-        if period is not None:
+        if period:
             summary = self.answer_period(question, period)
             if summary is not None:
                 return summary

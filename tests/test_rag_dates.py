@@ -41,6 +41,18 @@ def day(text):
         ("from November to February 2023", [("2022-11-01", "2023-03-01")]),
         ("between 2023-06-01 and 2023-06-14", [("2023-06-01", "2023-06-15")]),
         ("since 2022 until 2024", [("2022-01-01", "2025-01-01")]),
+        # day ranges that give the month or year once
+        ("from 10 to 14 June 2023", [("2023-06-10", "2023-06-15")]),
+        ("10-14 June 2023", [("2023-06-10", "2023-06-15")]),
+        ("between 10th and 14th of June 2023", [("2023-06-10", "2023-06-15")]),
+        ("from June 10 to 14, 2023", [("2023-06-10", "2023-06-15")]),
+        ("June 10\u201314, 2023", [("2023-06-10", "2023-06-15")]),
+        ("from June 10 to June 14, 2023", [("2023-06-10", "2023-06-15")]),
+        ("from 28 May to 3 June 2023", [("2023-05-28", "2023-06-04")]),
+        ("from 28 December to 3 January 2023", [("2022-12-28", "2023-01-04")]),
+        ("on 10 and 14 June 2023", [("2023-06-10", "2023-06-11"), ("2023-06-14", "2023-06-15")]),
+        ("from 10 to 31 June 2023", [("2023-06-01", "2023-07-01")]),
+        ("from 2023-06-10 to 14 June 2023", [("2023-06-10", "2023-06-15")]),
         # lists
         ("in 2022 and 2024", [("2022-01-01", "2023-01-01"), ("2024-01-01", "2025-01-01")]),
         ("in June and October 2023", [("2023-06-01", "2023-07-01"), ("2023-10-01", "2023-11-01")]),
@@ -74,6 +86,7 @@ def test_windows_are_read_from_the_question(text, expected) -> None:
 @pytest.mark.parametrize(
     "text",
     ["on 14 June 2023", "in Q2 2023", "in 2023-06", "from March to June 2023", "from 2023 onwards",
+     "from 10 to 14 June 2023", "from June 10 to 14, 2023",
      "before the end of 2023", "in 2023 and earlier"],
 )
 def test_dates_are_not_search_words(text) -> None:

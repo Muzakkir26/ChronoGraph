@@ -1,10 +1,8 @@
 """Reads the dates in a question.
 
-Two readers share the same expressions ("June 2023", "2023-06", "Q2 2023", "2023"):
-
-- ``parse_period`` gives the one period a summary question is about, or None.
-- ``date_windows`` gives every span of time a question allows, including single days and
-  open-ended ones ("before June 2023", "since 2022"), for filtering facts by date.
+``date_windows`` gives every span of time a question allows: months, quarters, years, days,
+ranges ("10 to 14 June 2023") and open-ended spans ("before June 2023", "since 2022").
+The keyword search filters by them, and summaries are written from the facts inside them.
 """
 
 from __future__ import annotations
@@ -33,9 +31,6 @@ _DAY_POINT = (
     rf"\d{{1,2}}(?:st|nd|rd|th)?\s+(?:of\s+)?{_MONTH}\.?,?\s+{_YEAR})"
 )
 _FLAGS = re.IGNORECASE
-SINGLE = re.compile(rf"\b{_POINT}\b", _FLAGS)
-
-
 def _range(point: str) -> re.Pattern:
     return re.compile(
         rf"\b(?P<between>between\s+)?(?P<first>{point}|{_MONTH}|q[1-4])"
@@ -44,17 +39,25 @@ def _range(point: str) -> re.Pattern:
     )
 
 
-RANGE = _range(_POINT)
-# A single day, or an open-ended period, is not a period to summarize.
 _DAY = re.compile(rf"\b{_DAY_POINT}\b", _FLAGS)
-_OPEN_ENDED = re.compile(
-    rf"\b(?:before|after|since|until|till|by|prior\s+to|up\s+to)\s+"
-    rf"(?:the\s+)?(?:(?:start|beginning|end)\s+of\s+)?{_POINT}\b|"
-    rf"\b{_POINT}\s+(?:onwards?|and\s+(?:later|earlier))\b",
+
+# A day range that gives the month or year once: "10 to 14 June 2023", "June 10-14, 2023",
+# "28 May to 3 June 2023".
+_DAY_NUMBER = r"\d{1,2}(?:st|nd|rd|th)?"
+_JOIN = r"(?:\s+(?P<join>to|through|until|till|and)\s+|\s*[-\u2013]\s*)"
+_SHORT_DAY_RANGE = re.compile(
+    rf"(?<![\w.-])(?P<between>between\s+)?"
+    rf"(?P<first>{_DAY_NUMBER}\s+(?:of\s+)?{_MONTH}\.?|{_MONTH}\.?\s+{_DAY_NUMBER}|{_DAY_NUMBER})"
+    rf"{_JOIN}(?P<last>{_DAY_POINT})\b",
+    _FLAGS,
+)
+_MONTH_FIRST_DAY_RANGE = re.compile(
+    rf"\b(?P<between>between\s+)?(?P<first>(?P<month>{_MONTH})\.?\s+{_DAY_NUMBER})"
+    rf"{_JOIN}(?P<last>{_DAY_NUMBER}),?\s+(?P<year>{_YEAR})\b",
     _FLAGS,
 )
 
-# The same expressions for date_windows, where a day counts as a point too.
+# Every expression above; a day counts as a point too.
 _ANY = rf"(?:{_DAY_POINT}|{_POINT})"
 _ANY_RANGE = _range(_ANY)
 _ANY_SINGLE = re.compile(rf"\b{_ANY}\b", _FLAGS)
@@ -92,6 +95,33 @@ class Window:
 
     start: Optional[date] = None
     end: Optional[date] = None
+
+
+def windows_label(windows: list[Window]) -> str:
+    """The windows in words: "June 2023", "10 June 2023 to 14 June 2023", "the time since 2022"."""
+    return " and ".join(_window_label(w) for w in windows)
+
+
+def _window_label(window: Window) -> str:
+    start, end = window.start, window.end
+    if start and end:
+        if start.day == 1 and end.day == 1:
+            return Period(start, end).label
+        last = end - timedelta(days=1)
+        return day_label(start) if start == last else f"{day_label(start)} to {day_label(last)}"
+    if start:
+        return f"the time since {_moment_label(start)}"
+    return f"the time before {_moment_label(end)}" if end else "all time"
+
+
+def _moment_label(day: date) -> str:
+    if day.day > 1:
+        return day_label(day)
+    return month_label(day) if day.month > 1 else str(day.year)
+
+
+def day_label(day: date) -> str:
+    return f"{day.day} {month_label(day)}"
 
 
 def month_label(day: date) -> str:
@@ -142,25 +172,6 @@ def _is_list(found: re.Match) -> bool:
     return (found["join"] or "").lower() == "and" and not found["between"]
 
 
-def parse_period(question: str) -> Optional[Period]:
-    """The month, quarter, year or range a question names, or None if there is no single one."""
-    if _DAY.search(question):
-        return None
-    if found := RANGE.search(question):
-        first, last = _range_points(found, _point)
-        if first.start >= last.end:
-            return None
-        # "June and July 2023" is one period; "June and October 2023" is not.
-        rest = question[: found.start()] + " " + question[found.end():]
-        if (_is_list(found) and first.end != last.start) or SINGLE.search(rest):
-            return None
-        return Period(first.start, last.end)
-    if _OPEN_ENDED.search(question):
-        return None
-    points = {_point(match) for match in SINGLE.findall(question)}
-    return points.pop() if len(points) == 1 else None
-
-
 def _window(text: str) -> Window:
     """The span one expression names. A day that does not exist becomes its whole month."""
     if not _DAY.fullmatch(text):
@@ -179,6 +190,33 @@ def _window(text: str) -> Window:
             return Window(date(year, 1, 1), date(year + 1, 1, 1))
         return Window(date(year, month, 1), _shift(date(year, month, 1), 1))
     return Window(start, start + timedelta(days=1))
+
+
+def _spell_out_days(question: str) -> str:
+    """Day ranges with both ends as full dates: "10 to 14 June 2023" -> "2023-06-10 to 2023-06-14"."""
+
+    def spell_out(found: re.Match) -> str:
+        groups = found.groupdict()
+        text = found["last"]
+        if groups.get("month"):
+            text = f"{found['month']} {text} {found['year']}"
+        last = _window(text)
+        if last.end - last.start != timedelta(days=1):
+            return found[0]  # not a real day: read as its whole month
+        month = re.search(_MONTH, found["first"], _FLAGS)
+        number = int(re.search(r"\d{1,2}", found["first"])[0])
+        try:
+            first = last.start.replace(
+                month=_month_number(month[0]) if month else last.start.month, day=number
+            )
+            if month and first > last.start:
+                first = first.replace(year=first.year - 1)  # "28 December to 3 January 2023"
+        except ValueError:
+            return found[0]
+        join = (found["join"] or "to").lower()
+        return f"{found['between'] or ''}{first.isoformat()} {join} {last.start.isoformat()}"
+
+    return _SHORT_DAY_RANGE.sub(spell_out, _MONTH_FIRST_DAY_RANGE.sub(spell_out, question))
 
 
 def _bound(found: re.Match) -> Window:
@@ -236,7 +274,7 @@ def _read(question: str) -> tuple[list[Window], str]:
         closed.append(_window(found[0]))
         return " "
 
-    rest = _TRAILING_BOUND.sub(take_trailing, question)
+    rest = _TRAILING_BOUND.sub(take_trailing, _spell_out_days(question))
     # Ranges first, so "since 2022 until 2024" is one range and not two bounds.
     rest = _ANY_RANGE.sub(take_range, rest)
     rest = _BOUND.sub(take_bound, rest)

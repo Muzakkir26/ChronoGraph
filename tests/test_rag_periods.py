@@ -21,12 +21,12 @@ from rag.api import build_router
 from rag.chain import ChatSession, TemporalQAChain
 from rag.communities import MAX_EDGES
 from rag.cypher_guard import validate_cypher
+from rag.dates import Window, date_windows, windows_label
 from rag.graph_client import QueryError
 from rag.periods import (
     PeriodSummarizer,
     asked_period,
     facts_for,
-    parse_period,
     period_query,
     split_by_month,
 )
@@ -107,33 +107,43 @@ class FakeGraph:
     ],
 )
 def test_periods_are_read_from_the_question(text, start, end, label) -> None:
-    period = parse_period(f"Summarize the debates in {text}?")
-    assert (period.start, period.end) == (date(*start, 1), date(*end, 1))
-    assert period.label == label
+    period = asked_period(f"Summarize the debates in {text}?")
+    assert period == [Window(date(*start, 1), date(*end, 1))]
+    assert windows_label(period) == label
 
 
 @pytest.mark.parametrize(
-    "text",
+    ("text", "label"),
     [
-        "in June", "on 2023-06-14", "on June 14, 2023", "on 14 June 2023", "before June 2023",
-        "since 2023", "after the end of June 2023", "from June 2023 onwards",
-        "in June 2023 compared with October 2023", "in June and October 2023",
-        "June 2023 to March 2023", "of the cache layer",
+        ("on 2023-06-14", "14 June 2023"),
+        ("from 10 to 14 June 2023", "10 June 2023 to 14 June 2023"),
+        ("before June 2023", "the time before June 2023"),
+        ("before 2023", "the time before 2023"),
+        ("since 2023", "the time since 2023"),
+        ("after 14 June 2023", "the time since 15 June 2023"),
+        ("from June 2023 onwards", "the time since June 2023"),
+        ("in June 2023 compared with October 2023", "June 2023 and October 2023"),
+        ("in June and October 2023", "June 2023 and October 2023"),
     ],
 )
-def test_unclear_or_open_ended_periods_are_left_alone(text) -> None:
-    assert parse_period(f"Summarize what happened {text}") is None
+def test_days_open_ended_and_separate_periods_are_summarized_too(text, label) -> None:
+    assert windows_label(asked_period(f"Summarize what happened {text}")) == label
+
+
+@pytest.mark.parametrize("text", ["in June", "of the cache layer"])
+def test_a_question_without_a_year_has_no_period(text) -> None:
+    assert asked_period(f"Summarize what happened {text}") == []
 
 
 def test_only_broad_questions_get_a_period_summary() -> None:
     assert asked_period("What happened in June 2023?")
     assert asked_period("What was decided in June 2023?")
-    assert asked_period("Who argued against AWS in June 2023?") is None
-    assert asked_period("Why did we move from AWS to GCP in 2023?") is None
+    assert asked_period("Who argued against AWS in June 2023?") == []
+    assert asked_period("Why did we move from AWS to GCP in 2023?") == []
 
 
 def test_query_covers_whole_months_and_passes_the_guard() -> None:
-    query = period_query(parse_period("December 2023"))
+    query = period_query(date_windows("December 2023"))
     assert "r.timestamp >= datetime('2023-12-01T00:00:00Z')" in query
     assert "r.timestamp < datetime('2024-01-01T00:00:00Z')" in query
     assert validate_cypher(query, max_rows=MAX_EDGES) == query
@@ -201,6 +211,30 @@ def test_empty_period_says_so_without_calling_the_model() -> None:
     assert result.error is None and result.citations == [] and result.retrieval is None
 
 
+def test_open_ended_overview_uses_the_date_and_not_the_topic_summaries() -> None:
+    class Topics:
+        def __len__(self):
+            return 1
+
+        def relevant(self, question):
+            raise AssertionError("topic summaries ignore the date")
+
+    llm, graph = PromptModel(), FakeGraph(JUNE)
+    chain = TemporalQAChain(llm, graph, communities=Topics())
+    result = chain.ask("Summarize the changes since June 2023")
+    assert result.retrieval == "period"
+    assert "r.timestamp >= datetime('2023-06-01T00:00:00Z')" in graph.queries[0]
+    assert "r.timestamp <" not in graph.queries[0]
+    assert "Period: the time since June 2023" in llm.prompts[0]
+
+
+def test_separate_months_leave_out_the_time_between() -> None:
+    graph = FakeGraph(JUNE)
+    TemporalQAChain(PromptModel(), graph).ask("Summarize June and October 2023")
+    assert ("< datetime('2023-07-01T00:00:00Z')) OR (r.timestamp >= datetime('2023-10-01T00:00:00Z')"
+            in graph.queries[0])
+
+
 def test_refused_period_query_falls_back_to_normal_retrieval() -> None:
     llm, graph = PromptModel(), FakeGraph([], error=QueryError("bad query"))
     result = TemporalQAChain(llm, graph).ask("What happened in June 2023?")
@@ -247,7 +281,7 @@ def test_live_month_holds_only_its_own_facts(reader) -> None:
 @live
 def test_live_months_of_a_year_add_up_to_the_year(reader) -> None:
     def facts(period: str):
-        return facts_for("", reader.run(period_query(parse_period(period))))
+        return facts_for("", reader.run(period_query(date_windows(period))))
 
     year = facts("2023")
     months = [f for m in range(1, 13) for f in facts(f"2023-{m:02d}")]
@@ -255,8 +289,22 @@ def test_live_months_of_a_year_add_up_to_the_year(reader) -> None:
 
 
 @live
+def test_live_day_range_and_open_ended_summaries_keep_to_their_dates(reader) -> None:
+    def dates(question: str):
+        result = TemporalQAChain(PromptModel(), reader).ask(question)
+        assert result.retrieval == "period"
+        return {f.date for f in result.timeline}
+
+    assert dates("What happened from 3 to 5 June 2023?") == {"2023-06-03", "2023-06-05"}
+    assert dates("What happened on 2 June 2023?") == {"2023-06-02"}
+    before, since = dates("Summarize everything before June 2023"), dates("Summarize everything since June 2023")
+    assert before and max(before) < "2023-06-01" <= min(since)
+    assert before | since == dates("Summarize 2023 to 2025")
+
+
+@live
 def test_live_topic_narrows_the_month(reader) -> None:
-    rows = reader.run(period_query(parse_period("April 2023")))
+    rows = reader.run(period_query(date_windows("April 2023")))
     everything, narrowed = facts_for("", rows), facts_for("Summarize the FastAPI debate", rows)
     assert 0 < len(narrowed) < len(everything)
     assert "slack-backend-2023-04-19-011" in {f.source_id for f in narrowed}

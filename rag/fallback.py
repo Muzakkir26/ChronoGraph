@@ -74,6 +74,11 @@ def _within(window: Window) -> str:
     return f"({' AND '.join(bounds)})"
 
 
+def time_filter(windows: list[Window]) -> str:
+    """Cypher condition for facts dated in any of the windows."""
+    return f"({' OR '.join(_within(w) for w in windows)})"
+
+
 def fallback_cypher(question: str, max_rows: int = 50) -> Optional[str]:
     """A read-only keyword query for the question, or None if it names nothing to search."""
     terms = search_terms(question)
@@ -93,7 +98,7 @@ def fallback_cypher(question: str, max_rows: int = 50) -> Optional[str]:
     where = [f"any(term IN [{term_list}] WHERE {match_any})"]
     windows = date_windows(question)
     if windows:
-        where.append(f"({' OR '.join(_within(w) for w in windows)})")
+        where.append(time_filter(windows))
 
     stances = ", ".join(f"'{s}'" for s in STANCE_RELATIONS)
     return (
