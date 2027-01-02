@@ -107,7 +107,9 @@ export function formatCitationDate(timestamp: string): string {
  * Finds a sample citation by its unique message identifier.
  */
 export function getSampleCitationById(id: string): Citation | undefined {
-  return SAMPLE_CITATIONS.find((citation) => citation.id === id);
+  const normalizedId = id.trim();
+  if (!normalizedId) return undefined;
+  return SAMPLE_CITATIONS.find((citation) => citation.id === normalizedId);
 }
 
 /**
