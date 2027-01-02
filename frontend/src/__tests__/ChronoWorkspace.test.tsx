@@ -155,29 +155,59 @@ describe("ChronoWorkspace and Home page", () => {
     expect(graphTab).toHaveAttribute("aria-selected", "true");
   });
 
-  it("displays the original Slack and Jira messages when citations are clicked", async () => {
+  it("highlights selected citations, navigates between citations, and closes the original message panel", async () => {
     const user = userEvent.setup();
     render(<ChronoWorkspace />);
 
     const originalMessage = screen.getByTestId("original-message");
     expect(originalMessage).toHaveAttribute("data-source", "slack");
+    expect(originalMessage).toHaveTextContent("Citation 1 of 6");
     expect(originalMessage).toHaveTextContent("Author: Engineer_A");
-    expect(originalMessage).toHaveTextContent("2023-03-14");
 
-    const jiraButtons = screen.getAllByTestId(
-      "citation-jira-ops-212-2023-04-06",
+    // Selected citation is highlighted in the chatbot response
+    const firstChatCitation = screen.getAllByTestId(
+      "citation-slack-infra-2023-03-14",
     );
-    await user.click(jiraButtons[jiraButtons.length - 1]);
+    expect(firstChatCitation[0]).toHaveAttribute("data-selected", "true");
 
+    // Navigate to next citation (Jira OPS-212)
+    await user.click(screen.getByRole("button", { name: "Next citation" }));
     expect(screen.getByTestId("original-message")).toHaveAttribute(
       "data-source",
       "jira",
     );
     expect(screen.getByTestId("original-message")).toHaveTextContent(
-      "Author: Engineer_B",
+      "Citation 2 of 6",
     );
     expect(screen.getByTestId("original-message")).toHaveTextContent(
-      "2023-04-06",
+      "Author: Engineer_B",
     );
+    expect(firstChatCitation[0]).toHaveAttribute("data-selected", "false");
+
+    // Navigate back with Previous citation
+    await user.click(screen.getByRole("button", { name: "Previous citation" }));
+    expect(screen.getByTestId("original-message")).toHaveAttribute(
+      "data-source",
+      "slack",
+    );
+
+    // Switch directly via citation switcher pill
+    const switcher = screen.getByLabelText("Switch between citations");
+    await user.click(
+      within(switcher).getByTestId("citation-github-pr-88-2023-06-11"),
+    );
+    expect(screen.getByTestId("original-message")).toHaveAttribute(
+      "data-source",
+      "github",
+    );
+    expect(screen.getByTestId("original-message")).toHaveTextContent(
+      "Author: Engineer_C",
+    );
+
+    // Close the original message panel
+    await user.click(
+      screen.getByRole("button", { name: "Close original message panel" }),
+    );
+    expect(screen.getByTestId("original-message-empty")).toBeInTheDocument();
   });
 });

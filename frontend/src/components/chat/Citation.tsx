@@ -144,7 +144,9 @@ export function Citation({
         : "px-2.5 py-1 text-xs";
   const shapeClass = isRichRow ? "rounded-xl" : "rounded-full";
   const selectedClass = isSelected
-    ? "ring-2 ring-accent ring-offset-1 ring-offset-surface shadow-xs"
+    ? isRichRow
+      ? "border-accent ring-2 ring-accent ring-offset-1 ring-offset-surface shadow-xs"
+      : "ring-2 ring-accent ring-offset-1 ring-offset-surface shadow-xs"
     : "hover:opacity-90 hover:shadow-2xs";
 
   const content = isRichRow ? (
@@ -157,6 +159,11 @@ export function Citation({
           </span>
         )}
         <span className="font-semibold">{citation.label}</span>
+        {isSelected && (
+          <span className="rounded-full bg-accent px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-accent-foreground">
+            Selected
+          </span>
+        )}
       </span>
       {(showReference || showDate || showMessageId) && (
         <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[10px] tabular-nums opacity-80">
@@ -191,6 +198,7 @@ export function Citation({
         title={tooltipText}
         data-testid={`citation-${citation.id}`}
         data-source={citation.source}
+        data-selected={isSelected ? "true" : "false"}
         className={`inline-flex cursor-pointer items-center border font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${shapeClass} ${sizeClass} ${sourceMeta.badgeClass} ${selectedClass} ${className}`}
       >
         {content}

@@ -30,9 +30,11 @@ describe("Citation component and sample citation data", () => {
 
     const button = screen.getByTestId(`citation-${sample.id}`);
     expect(button).toHaveAttribute("aria-pressed", "true");
+    expect(button).toHaveAttribute("data-selected", "true");
     expect(button).toHaveAttribute("data-source", "slack");
     expect(button).toHaveTextContent("Slack");
     expect(button).toHaveTextContent("Slack #infra, 14 Mar");
+    expect(button).toHaveTextContent("Selected");
     expect(button).toHaveTextContent("#infra");
     expect(button).toHaveTextContent("2023-03-14");
     expect(button).toHaveTextContent("slack-infra-2023-03-14");

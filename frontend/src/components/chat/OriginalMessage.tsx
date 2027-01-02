@@ -7,6 +7,10 @@ import type { Citation, MessageSource } from "@/data/types";
 interface OriginalMessageProps {
   citation: Citation | null;
   onClose?: () => void;
+  currentIndex?: number;
+  totalCount?: number;
+  onPrev?: () => void;
+  onNext?: () => void;
 }
 
 const SOURCE_ACCENT_BORDER: Record<MessageSource, string> = {
@@ -86,7 +90,14 @@ function PlatformIcon({ source }: { source: MessageSource }) {
 /**
  * Displays the original Slack, Jira, or GitHub source message for a selected citation.
  */
-export function OriginalMessage({ citation, onClose }: OriginalMessageProps) {
+export function OriginalMessage({
+  citation,
+  onClose,
+  currentIndex,
+  totalCount,
+  onPrev,
+  onNext,
+}: OriginalMessageProps) {
   if (!citation) {
     return (
       <div
@@ -101,6 +112,12 @@ export function OriginalMessage({ citation, onClose }: OriginalMessageProps) {
 
   const sourceMeta = SOURCE_BADGE_META[citation.source];
   const dateLabel = formatCitationDate(citation.timestamp);
+  const showNavigation =
+    typeof totalCount === "number" &&
+    totalCount > 1 &&
+    typeof currentIndex === "number" &&
+    currentIndex >= 0 &&
+    Boolean(onPrev || onNext);
 
   return (
     <article
@@ -135,14 +152,44 @@ export function OriginalMessage({ citation, onClose }: OriginalMessageProps) {
             <button
               type="button"
               onClick={onClose}
-              aria-label="Clear selected citation"
-              className="cursor-pointer rounded-md border border-border bg-surface px-2 py-0.5 text-[10px] font-medium text-muted-foreground transition-colors hover:border-accent/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              aria-label="Close original message panel"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-border bg-surface px-2 py-0.5 text-[10px] font-medium text-muted-foreground transition-colors hover:border-danger-border hover:bg-danger-soft hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              Clear
+              <span aria-hidden="true">×</span>
+              <span>Close</span>
             </button>
           )}
         </div>
       </div>
+
+      {showNavigation && (
+        <div
+          aria-label="Citation navigation controls"
+          className="flex items-center justify-between gap-2 border-b border-border/60 bg-surface-muted/50 px-3.5 py-1.5 text-[11px]"
+        >
+          <span className="font-mono tabular-nums text-muted-foreground">
+            Citation {currentIndex + 1} of {totalCount}
+          </span>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={onPrev}
+              aria-label="Previous citation"
+              className="cursor-pointer rounded-md border border-border bg-surface px-2 py-0.5 font-medium text-foreground transition-colors hover:border-accent/50 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              ← Prev
+            </button>
+            <button
+              type="button"
+              onClick={onNext}
+              aria-label="Next citation"
+              className="cursor-pointer rounded-md border border-border bg-surface px-2 py-0.5 font-medium text-foreground transition-colors hover:border-accent/50 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              Next →
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="space-y-3 p-3.5">
         <div className="flex items-center gap-2.5">

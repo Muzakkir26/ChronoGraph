@@ -23,6 +23,7 @@ interface GraphContextPanelProps {
   threadCitations?: CitationData[];
   onSelectCitation?: (citation: CitationData) => void;
   onSelectCitationId?: (citationId: string) => void;
+  onClearCitation?: () => void;
   onExpandGraph?: () => void;
   onExpandTimeline?: () => void;
   expanded?: boolean;
@@ -40,6 +41,7 @@ export function GraphContextPanel({
   threadCitations = [],
   onSelectCitation,
   onSelectCitationId,
+  onClearCitation,
   onExpandGraph,
   onExpandTimeline,
   expanded = false,
@@ -62,6 +64,29 @@ export function GraphContextPanel({
         onSelectCitation(matched);
       }
     }
+  }
+
+  const currentCitationIndex = selectedCitation
+    ? threadCitations.findIndex((c) => c.id === selectedCitation.id)
+    : -1;
+
+  function handlePrevCitation() {
+    if (threadCitations.length < 2) return;
+    const nextIdx =
+      currentCitationIndex <= 0
+        ? threadCitations.length - 1
+        : currentCitationIndex - 1;
+    handleSelectCitationById(threadCitations[nextIdx].id);
+  }
+
+  function handleNextCitation() {
+    if (threadCitations.length < 2) return;
+    const nextIdx =
+      currentCitationIndex < 0 ||
+      currentCitationIndex >= threadCitations.length - 1
+        ? 0
+        : currentCitationIndex + 1;
+    handleSelectCitationById(threadCitations[nextIdx].id);
   }
 
   return (
@@ -175,24 +200,48 @@ export function GraphContextPanel({
       )}
 
       <div className="space-y-2.5">
-        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-          Original Source Message
-        </p>
-        <OriginalMessage citation={selectedCitation} />
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            Original Source Message
+          </p>
+          {threadCitations.length > 0 && (
+            <span className="rounded-full bg-surface-muted px-2 py-0.5 font-mono text-[10px] tabular-nums text-muted-foreground">
+              {threadCitations.length} sources
+            </span>
+          )}
+        </div>
+        <OriginalMessage
+          citation={selectedCitation}
+          onClose={onClearCitation}
+          currentIndex={currentCitationIndex}
+          totalCount={threadCitations.length}
+          onPrev={threadCitations.length > 1 ? handlePrevCitation : undefined}
+          onNext={threadCitations.length > 1 ? handleNextCitation : undefined}
+        />
       </div>
 
-      {expanded && threadCitations.length > 0 && onSelectCitation && (
-        <div className="space-y-2.5">
+      {threadCitations.length > 1 && (onSelectCitation || onSelectCitationId) && (
+        <div className="space-y-2">
           <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
             Active Conversation Citations
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div
+            aria-label="Switch between citations"
+            className="flex flex-wrap gap-1.5"
+          >
             {threadCitations.map((citation) => (
               <Citation
                 key={citation.id}
                 citation={citation}
+                size="sm"
                 isSelected={selectedCitation?.id === citation.id}
-                onSelect={onSelectCitation}
+                onSelect={(selected) => {
+                  if (onSelectCitation) {
+                    onSelectCitation(selected);
+                  } else {
+                    handleSelectCitationById(selected.id);
+                  }
+                }}
               />
             ))}
           </div>
