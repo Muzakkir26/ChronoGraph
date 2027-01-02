@@ -160,3 +160,27 @@ RETURN entity_type,
        normalized_name,
        entity_ids,
        duplicate_count;
+// AUDIT 8: Find possible duplicate relationships
+// Review only: matching relationships may be intentional.
+
+MATCH (s)-[r]->(o)
+WITH
+    type(r) AS relationship_type,
+    labels(s) AS subject_labels,
+    s.id AS subject_id,
+    labels(o) AS object_labels,
+    o.id AS object_id,
+    r.source_id AS source_id,
+    collect(elementId(r)) AS relationship_ids,
+    count(r) AS duplicate_count
+WHERE duplicate_count > 1
+RETURN
+    relationship_type,
+    subject_labels,
+    subject_id,
+    object_labels,
+    object_id,
+    source_id,
+    relationship_ids,
+    duplicate_count
+ORDER BY duplicate_count DESC;
