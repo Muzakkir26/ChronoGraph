@@ -69,8 +69,8 @@ export function ChronoWorkspace({
   const [activeThreadId, setActiveThreadId] = useState<string | null>(
     initialThreads[0]?.id ?? null,
   );
-  const [selectedCitation, setSelectedCitation] = useState<Citation | null>(
-    getFirstCitation(initialThreads[0]?.messages ?? []),
+  const [selectedCitationId, setSelectedCitationId] = useState<string | null>(
+    getFirstCitation(initialThreads[0]?.messages ?? [])?.id ?? null,
   );
   const [activeSection, setActiveSection] = useState<NavSectionId>("chat");
   const [mobilePane, setMobilePane] = useState<MobilePane>("chat");
@@ -106,6 +106,14 @@ export function ChronoWorkspace({
     threads.find((thread) => thread.id === activeThreadId) ?? null;
   const activeMessages = activeThread?.messages ?? [];
   const activeThreadCitations = collectThreadCitations(activeMessages);
+  const selectedCitation = selectedCitationId
+    ? (activeThreadCitations.find((c) => c.id === selectedCitationId) ??
+      threads
+        .flatMap((thread) => collectThreadCitations(thread.messages))
+        .find((c) => c.id === selectedCitationId) ??
+      MOCK_TOPIC_CITATIONS.find((c) => c.id === selectedCitationId) ??
+      null)
+    : null;
   const activeGraphDataset = getGraphDatasetForThread(
     activeThreadId,
     activeMessages,
@@ -120,26 +128,11 @@ export function ChronoWorkspace({
     chatError && chatError.threadId === activeThreadId ? chatError : null;
 
   function handleSelectCitationById(citationId: string) {
-    const inThread = activeThreadCitations.find((c) => c.id === citationId);
-    if (inThread) {
-      setSelectedCitation(inThread);
-      return;
-    }
-    for (const thread of threads) {
-      const match = collectThreadCitations(thread.messages).find(
-        (c) => c.id === citationId,
-      );
-      if (match) {
-        setSelectedCitation(match);
-        return;
-      }
-    }
-    const fallbackMatch = MOCK_TOPIC_CITATIONS.find(
-      (citation) => citation.id === citationId,
-    );
-    if (fallbackMatch) {
-      setSelectedCitation(fallbackMatch);
-    }
+    setSelectedCitationId(citationId);
+  }
+
+  function handleClearCitation() {
+    setSelectedCitationId(null);
   }
 
   function clearThreadTimer(threadId: string) {
@@ -154,7 +147,7 @@ export function ChronoWorkspace({
     citation: Citation | null,
     focusMobile = true,
   ) {
-    setSelectedCitation(citation);
+    setSelectedCitationId(citation?.id ?? null);
     if (citation && focusMobile) {
       setMobilePane("context");
     }
@@ -162,7 +155,7 @@ export function ChronoWorkspace({
 
   function handleNewChat() {
     setActiveThreadId(null);
-    setSelectedCitation(null);
+    setSelectedCitationId(null);
     setChatError(null);
     setActiveSection("chat");
     setMobilePane("chat");
@@ -173,7 +166,7 @@ export function ChronoWorkspace({
     const target = threads.find((thread) => thread.id === threadId);
     if (!target) return;
     setActiveThreadId(threadId);
-    setSelectedCitation(getFirstCitation(target.messages));
+    setSelectedCitationId(getFirstCitation(target.messages)?.id ?? null);
     setActiveSection("chat");
     setMobilePane("chat");
   }
@@ -190,8 +183,8 @@ export function ChronoWorkspace({
     if (activeThreadId === threadId) {
       const nextThread = remaining[0] ?? null;
       setActiveThreadId(nextThread?.id ?? null);
-      setSelectedCitation(
-        nextThread ? getFirstCitation(nextThread.messages) : null,
+      setSelectedCitationId(
+        nextThread ? (getFirstCitation(nextThread.messages)?.id ?? null) : null,
       );
     }
   }
@@ -205,7 +198,7 @@ export function ChronoWorkspace({
       setThreads((prev) => [defaultSample, ...prev]);
     }
     setActiveThreadId(defaultSample.id);
-    setSelectedCitation(getFirstCitation(defaultSample.messages));
+    setSelectedCitationId(getFirstCitation(defaultSample.messages)?.id ?? null);
     setChatError(null);
     setActiveSection("chat");
     setMobilePane("chat");
@@ -256,7 +249,7 @@ export function ChronoWorkspace({
         reply.citations &&
         reply.citations.length > 0
       ) {
-        setSelectedCitation(reply.citations[0]);
+        setSelectedCitationId(reply.citations[0].id);
       }
     } catch (err) {
       if (requestSeqRef.current.get(targetThreadId) !== seq) {
@@ -327,7 +320,7 @@ export function ChronoWorkspace({
 
       setThreads((prev) => [newThread, ...prev]);
       setActiveThreadId(newThreadId);
-      setSelectedCitation(null);
+      setSelectedCitationId(null);
       setActiveSection("chat");
       setMobilePane("chat");
       scheduleAssistantReply(newThreadId, question, [userMessage]);
@@ -473,7 +466,11 @@ export function ChronoWorkspace({
                     graphDataset={activeGraphDataset}
                     timelineDataset={activeTimelineDataset}
                     threadCitations={activeThreadCitations}
+                    onSelectCitation={(citation) =>
+                      setSelectedCitationId(citation.id)
+                    }
                     onSelectCitationId={handleSelectCitationById}
+                    onClearCitation={handleClearCitation}
                     onExpandGraph={() => setActiveSection("graph")}
                     onExpandTimeline={() => setActiveSection("timeline")}
                   />
@@ -488,8 +485,11 @@ export function ChronoWorkspace({
               graphDataset={activeGraphDataset}
               timelineDataset={activeTimelineDataset}
               threadCitations={activeThreadCitations}
-              onSelectCitation={(citation) => setSelectedCitation(citation)}
+              onSelectCitation={(citation) =>
+                setSelectedCitationId(citation.id)
+              }
               onSelectCitationId={handleSelectCitationById}
+              onClearCitation={handleClearCitation}
               expanded
               initialTab="graph"
               onBackToChat={() => setActiveSection("chat")}
@@ -502,8 +502,11 @@ export function ChronoWorkspace({
               graphDataset={activeGraphDataset}
               timelineDataset={activeTimelineDataset}
               threadCitations={activeThreadCitations}
-              onSelectCitation={(citation) => setSelectedCitation(citation)}
+              onSelectCitation={(citation) =>
+                setSelectedCitationId(citation.id)
+              }
               onSelectCitationId={handleSelectCitationById}
+              onClearCitation={handleClearCitation}
               expanded
               initialTab="timeline"
               onBackToChat={() => setActiveSection("chat")}

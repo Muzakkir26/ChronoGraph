@@ -17,9 +17,20 @@ describe("OriginalMessage", () => {
   it("displays original Slack message with sender name, date, source platform, and message ID", async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
+    const onPrev = vi.fn();
+    const onNext = vi.fn();
     const slackCitation = SAMPLE_CITATIONS[0];
 
-    render(<OriginalMessage citation={slackCitation} onClose={onClose} />);
+    render(
+      <OriginalMessage
+        citation={slackCitation}
+        onClose={onClose}
+        currentIndex={0}
+        totalCount={3}
+        onPrev={onPrev}
+        onNext={onNext}
+      />,
+    );
 
     const card = screen.getByTestId("original-message");
     expect(card).toHaveAttribute("data-source", "slack");
@@ -31,9 +42,16 @@ describe("OriginalMessage", () => {
     expect(card).toHaveTextContent(slackCitation.timestamp);
     expect(card).toHaveTextContent(slackCitation.excerpt);
     expect(card).toHaveTextContent(slackCitation.id);
+    expect(card).toHaveTextContent("Citation 1 of 3");
+
+    await user.click(screen.getByRole("button", { name: "Next citation" }));
+    expect(onNext).toHaveBeenCalledTimes(1);
+
+    await user.click(screen.getByRole("button", { name: "Previous citation" }));
+    expect(onPrev).toHaveBeenCalledTimes(1);
 
     await user.click(
-      screen.getByRole("button", { name: "Clear selected citation" }),
+      screen.getByRole("button", { name: "Close original message panel" }),
     );
     expect(onClose).toHaveBeenCalledTimes(1);
   });
