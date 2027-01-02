@@ -72,7 +72,7 @@ def test_live_audit_3_message_references(neo4j_session):
 def test_live_audit_4_relationship_endpoint_labels(neo4j_session):
     queries = get_audit_queries()
 
-    assert len(queries) == 6
+    assert len(queries) == 8
 
     records = neo4j_session.run(queries[3]).data()
 
@@ -86,7 +86,7 @@ def test_live_audit_4_relationship_endpoint_labels(neo4j_session):
 def test_live_audit_5_utc_timestamp_storage(neo4j_session):
     queries = get_audit_queries()
 
-    assert len(queries) == 6
+    assert len(queries) == 8
 
     records = neo4j_session.run(queries[4]).data()
 
@@ -102,10 +102,24 @@ def test_live_audit_6_source_relationship_timestamp_consistency(
 ):
     queries = get_audit_queries()
 
-    assert len(queries) == 6
+    assert len(queries) == 8
 
     records = neo4j_session.run(queries[5]).data()
 
     assert records == [], (
         f"Relationship and source Message timestamp differences: {records}"
+    )
+@pytest.mark.skipif(
+    os.getenv("RUN_NEO4J_TESTS") != "1",
+    reason="Set RUN_NEO4J_TESTS=1 with Neo4j running.",
+)
+def test_live_audit_8_duplicate_relationships(neo4j_session):
+    queries = get_audit_queries()
+
+    assert len(queries) == 8
+
+    records = neo4j_session.run(queries[7]).data()
+
+    assert records == [], (
+        f"Possible duplicate relationships requiring review: {records}"
     )
