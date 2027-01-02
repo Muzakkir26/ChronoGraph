@@ -121,3 +121,66 @@ RETURN
         THEN r.timestamp.offsetSeconds
         ELSE null
     END AS offset_seconds;
+// AUDIT 6: Find relationship and source Message timestamp differences
+
+MATCH ()-[r]->()
+MATCH (m:Message {id: r.source_id})
+WHERE r.timestamp IS NOT NULL
+  AND m.timestamp IS NOT NULL
+  AND r.timestamp <> m.timestamp
+RETURN
+    type(r) AS relationship_type,
+    r.source_id AS source_id,
+    r.timestamp AS relationship_timestamp,
+    m.timestamp AS message_timestamp;
+// AUDIT 7: Find duplicate Person and Technology names
+
+MATCH (n:Person)
+WHERE n.name IS NOT NULL
+WITH "Person" AS entity_type,
+     toLower(trim(n.name)) AS normalized_name,
+     collect(n.id) AS entity_ids,
+     count(n) AS duplicate_count
+WHERE duplicate_count > 1
+RETURN entity_type,
+       normalized_name,
+       entity_ids,
+       duplicate_count
+
+UNION ALL
+
+MATCH (n:Technology)
+WHERE n.name IS NOT NULL
+WITH "Technology" AS entity_type,
+     toLower(trim(n.name)) AS normalized_name,
+     collect(n.id) AS entity_ids,
+     count(n) AS duplicate_count
+WHERE duplicate_count > 1
+RETURN entity_type,
+       normalized_name,
+       entity_ids,
+       duplicate_count;
+// AUDIT 8: Find possible duplicate relationships
+// Review only: matching relationships may be intentional.
+
+MATCH (s)-[r]->(o)
+WITH
+    type(r) AS relationship_type,
+    labels(s) AS subject_labels,
+    s.id AS subject_id,
+    labels(o) AS object_labels,
+    o.id AS object_id,
+    r.source_id AS source_id,
+    collect(elementId(r)) AS relationship_ids,
+    count(r) AS duplicate_count
+WHERE duplicate_count > 1
+RETURN
+    relationship_type,
+    subject_labels,
+    subject_id,
+    object_labels,
+    object_id,
+    source_id,
+    relationship_ids,
+    duplicate_count
+ORDER BY duplicate_count DESC;
