@@ -1,7 +1,7 @@
 """Reads the dates in a question.
 
 ``date_windows`` gives every span of time a question allows: months, quarters, years, days,
-ranges ("10 to 14 June 2023") and open-ended spans ("before June 2023", "since 2022").
+ranges ("10 to 14 June 2023"), lists ("10, 12 and 14 June 2023") and open-ended spans ("before June 2023", "since 2022").
 The keyword search filters by them, and summaries are written from the facts inside them.
 """
 
@@ -56,6 +56,29 @@ _MONTH_FIRST_DAY_RANGE = re.compile(
     rf"{_JOIN}(?P<last>{_DAY_NUMBER}),?\s+(?P<year>{_YEAR})\b",
     _FLAGS,
 )
+
+# A list that gives the month or year once: "10, 12 and 14 June 2023", "June 10, 12 and 14, 2023",
+# "June, July and October 2023". An item can be a short range: "1-3, 10 and 14 June 2023".
+_TO = r"(?:\s+(?:to|through)\s+|\s*[-\u2013]\s*)"
+_COMMA = r"\s*,\s*"
+_AND = r"(?:\s*,)?\s+(?:and|or)\s+"
+_LIST_DAYS = rf"{_DAY_NUMBER}(?!\d)(?:{_TO}{_DAY_NUMBER}(?!\d))?"
+_DAY_ITEM = rf"(?:{_MONTH}\.?\s+{_LIST_DAYS}|{_LIST_DAYS}(?:\s+(?:of\s+)?{_MONTH}\b\.?)?)"
+_MONTH_NAME = rf"(?:{_MONTH}\b\.?|q[1-4]\b)"
+_MONTH_ITEM = rf"{_MONTH_NAME}(?:{_TO}{_MONTH_NAME})?"
+
+
+def _list(item: str) -> re.Pattern:
+    return re.compile(
+        rf"(?<![\w.-])(?P<between>between\s+)?"
+        rf"(?P<items>{item}(?:{_COMMA}{item})*{_AND}{item}),?\s+(?:of\s+)?(?P<year>{_YEAR})\b(?!-\d)",
+        _FLAGS,
+    )
+
+
+_DAY_LIST = _list(_DAY_ITEM)
+_MONTH_LIST = _list(_MONTH_ITEM)
+_LIST_SEPARATOR = re.compile(rf"{_AND}|{_COMMA}", _FLAGS)
 
 # Every expression above; a day counts as a point too.
 _ANY = rf"(?:{_DAY_POINT}|{_POINT})"
@@ -192,6 +215,53 @@ def _window(text: str) -> Window:
     return Window(start, start + timedelta(days=1))
 
 
+def _years(months: list[int], year: int) -> list[int]:
+    """A year for each month of a list whose last one is in `year`: "November and February 2023"."""
+    years = [year]
+    for month, following in zip(months[-2::-1], months[:0:-1]):
+        years.insert(0, years[0] - (month > following))
+    return years
+
+
+def _spell_out_lists(question: str) -> str:
+    """Lists with every item in full: "10, 12 and 14 June 2023" -> "2023-06-10, 2023-06-12, 2023-06-14"."""
+
+    def days(found: re.Match) -> str:
+        items = _LIST_SEPARATOR.split(found["items"])
+        named = [re.search(_MONTH, item, _FLAGS) for item in items]
+        months = [_month_number(name[0]) if name else None for name in named]
+        if found["between"] or not any(months):
+            return found[0]
+        # "June 28, 30 and July 2": a month written first also covers the days after it.
+        # "28, 30 June and 2 July": otherwise a day belongs to the next month named.
+        for i, name in enumerate(named):
+            if name is None and i and named[i - 1] and named[i - 1].start() == 0:
+                named[i], months[i] = named[i - 1], months[i - 1]
+        for i in range(len(items) - 2, -1, -1):
+            months[i] = months[i] or months[i + 1]
+        if not all(months):
+            return found[0]
+        spelled = []
+        for item, month, year in zip(items, months, _years(months, int(found["year"]))):
+            try:
+                ends = [date(year, month, int(n)).isoformat() for n in re.findall(r"\d{1,2}", item)]
+            except ValueError:
+                ends = [f"{year}-{month:02d}"]  # not a real day: read as its whole month
+            spelled.append(" to ".join(ends))
+        return ", ".join(spelled)
+
+    def months(found: re.Match) -> str:
+        if found["between"]:
+            return found[0]
+        items = [re.findall(rf"{_MONTH}|q[1-4]", i, _FLAGS) for i in _LIST_SEPARATOR.split(found["items"])]
+        names = [name for item in items for name in item]
+        numbers = [3 * int(n[1]) - 2 if n[0] in "qQ" else _month_number(n) for n in names]
+        years = iter(_years(numbers, int(found["year"])))
+        return ", ".join(" to ".join(f"{name} {next(years)}" for name in item) for item in items)
+
+    return _MONTH_LIST.sub(months, _DAY_LIST.sub(days, question))
+
+
 def _spell_out_days(question: str) -> str:
     """Day ranges with both ends as full dates: "10 to 14 June 2023" -> "2023-06-10 to 2023-06-14"."""
 
@@ -274,7 +344,7 @@ def _read(question: str) -> tuple[list[Window], str]:
         closed.append(_window(found[0]))
         return " "
 
-    rest = _TRAILING_BOUND.sub(take_trailing, _spell_out_days(question))
+    rest = _TRAILING_BOUND.sub(take_trailing, _spell_out_days(_spell_out_lists(question)))
     # Ranges first, so "since 2022 until 2024" is one range and not two bounds.
     rest = _ANY_RANGE.sub(take_range, rest)
     rest = _BOUND.sub(take_bound, rest)

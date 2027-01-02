@@ -27,6 +27,7 @@ from rag.periods import (
     PeriodSummarizer,
     asked_period,
     facts_for,
+    mentions_query,
     period_query,
     split_by_month,
 )
@@ -211,6 +212,34 @@ def test_empty_period_says_so_without_calling_the_model() -> None:
     assert result.error is None and result.citations == [] and result.retrieval is None
 
 
+def test_period_with_only_mentions_is_summarized_from_them() -> None:
+    class Graph(FakeGraph):
+        def run(self, query):
+            self.queries.append(query)
+            return self.rows if ":MENTIONS]" in query else []
+
+    rows = [edge("Engineer_A", "MENTIONED", "Redis", "2023-10-12T10:00:00Z", "slack-9", "Redis is at 80%"),
+            edge("Engineer_B", "MENTIONED", "GCP", "2023-10-13T10:00:00Z", "slack-10", "GCP bill is in")]
+    llm, graph = PromptModel(), Graph(rows)
+    result = TemporalQAChain(llm, graph).ask("What happened in October 2023?")
+    assert result.retrieval == "period" and result.citations == ["slack-9", "slack-10"]
+    assert ":MENTIONS]" in result.cypher and "Engineer_A mentioned Redis" in llm.prompts[0]
+
+    result = TemporalQAChain(PromptModel(), Graph(rows)).ask("Summarize the Redis debate in October 2023")
+    assert result.citations == ["slack-9"]
+
+
+def test_mentions_are_not_read_when_the_period_has_claims() -> None:
+    graph = FakeGraph(JUNE)
+    TemporalQAChain(PromptModel(), graph).ask("What happened in June 2023?")
+    assert not any(":MENTIONS]" in query for query in graph.queries)
+
+
+def test_mentions_query_passes_the_guard_unchanged() -> None:
+    query = mentions_query(date_windows("before 2022 or after 2024"))
+    assert validate_cypher(query, max_rows=MAX_EDGES) == query
+
+
 def test_open_ended_overview_uses_the_date_and_not_the_topic_summaries() -> None:
     class Topics:
         def __len__(self):
@@ -308,3 +337,12 @@ def test_live_topic_narrows_the_month(reader) -> None:
     everything, narrowed = facts_for("", rows), facts_for("Summarize the FastAPI debate", rows)
     assert 0 < len(narrowed) < len(everything)
     assert "slack-backend-2023-04-19-011" in {f.source_id for f in narrowed}
+
+
+@live
+def test_live_days_with_only_mentions_are_summarized(reader) -> None:
+    period = "11 to 27 October 2023"
+    assert reader.run(period_query(date_windows(period))) == []
+    result = TemporalQAChain(PromptModel(), reader).ask(f"What happened from {period}?")
+    assert result.retrieval == "period" and result.citations
+    assert all("2023-10-11" <= f.date <= "2023-10-27" and " mentioned " in f.fact for f in result.timeline)

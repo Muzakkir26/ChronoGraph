@@ -18,6 +18,9 @@ from rag.fallback import fallback_cypher, search_terms
 from rag.timeline import build_timeline
 
 
+DAYS_10_12_14 = [("2023-06-10", "2023-06-11"), ("2023-06-12", "2023-06-13"), ("2023-06-14", "2023-06-15")]
+
+
 def day(text):
     return date.fromisoformat(text) if text else None
 
@@ -57,6 +60,28 @@ def day(text):
         ("in 2022 and 2024", [("2022-01-01", "2023-01-01"), ("2024-01-01", "2025-01-01")]),
         ("in June and October 2023", [("2023-06-01", "2023-07-01"), ("2023-10-01", "2023-11-01")]),
         ("in 2023 and 2024, again 2023", [("2023-01-01", "2025-01-01")]),
+        # lists of three or more, with the month or year given once
+        ("on 10, 12 and 14 June 2023", DAYS_10_12_14),
+        ("on 10th, 12th, and 14th of June 2023", DAYS_10_12_14),
+        ("on June 10, 12 and 14, 2023", DAYS_10_12_14),
+        ("on June 10, June 12 or June 14, 2023", DAYS_10_12_14),
+        ("on 1-3, 10 and 12 to 14 June 2023",
+         [("2023-06-01", "2023-06-04"), ("2023-06-10", "2023-06-11"), ("2023-06-12", "2023-06-15")]),
+        ("on June 28, 30 and July 2, 2023",
+         [("2023-06-28", "2023-06-29"), ("2023-06-30", "2023-07-01"), ("2023-07-02", "2023-07-03")]),
+        ("on 28, 30 June and 2 July 2023",
+         [("2023-06-28", "2023-06-29"), ("2023-06-30", "2023-07-01"), ("2023-07-02", "2023-07-03")]),
+        ("on 30 December and 2 January 2023", [("2022-12-30", "2022-12-31"), ("2023-01-02", "2023-01-03")]),
+        ("on 10, 12 and 31 June 2023", [("2023-06-01", "2023-07-01")]),
+        ("in May, June and October 2023", [("2023-05-01", "2023-07-01"), ("2023-10-01", "2023-11-01")]),
+        ("in March to May and July 2023", [("2023-03-01", "2023-06-01"), ("2023-07-01", "2023-08-01")]),
+        ("in November, December and February 2023", [("2022-11-01", "2023-01-01"), ("2023-02-01", "2023-03-01")]),
+        ("in Q1, Q2 and Q4 2023", [("2023-01-01", "2023-07-01"), ("2023-10-01", "2024-01-01")]),
+        ("in 2020, 2022 and 2024",
+         [("2020-01-01", "2021-01-01"), ("2022-01-01", "2023-01-01"), ("2024-01-01", "2025-01-01")]),
+        ("between 28 May and 3 June 2023", [("2023-05-28", "2023-06-04")]),
+        ("between June 10 and June 14, 2023", [("2023-06-10", "2023-06-15")]),
+        ("between March and June 2023", [("2023-03-01", "2023-07-01")]),
         # open-ended
         ("before 2023", [(None, "2023-01-01")]),
         ("prior to June 2023", [(None, "2023-06-01")]),
@@ -87,6 +112,7 @@ def test_windows_are_read_from_the_question(text, expected) -> None:
     "text",
     ["on 14 June 2023", "in Q2 2023", "in 2023-06", "from March to June 2023", "from 2023 onwards",
      "from 10 to 14 June 2023", "from June 10 to 14, 2023",
+     "on 10, 12 and 14 June 2023", "in June, July and October 2023",
      "before the end of 2023", "in 2023 and earlier"],
 )
 def test_dates_are_not_search_words(text) -> None:

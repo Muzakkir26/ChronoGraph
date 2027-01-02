@@ -44,7 +44,7 @@ from rag.fallback import fallback_cypher
 from rag.graph_client import GraphReader, QueryError
 from rag.memory import ConversationMemory, looks_like_follow_up
 from rag.messages import load_messages
-from rag.periods import PeriodSummarizer, asked_period, facts_for, period_query
+from rag.periods import PeriodSummarizer, asked_period, facts_for, mentions_query, period_query
 from rag.prompts import answer_prompt, condense_prompt, cypher_prompt, overview_prompt, repair_prompt
 from rag.schema import schema_text
 from rag.subgraph import Subgraph, load_subgraph
@@ -229,18 +229,22 @@ class TemporalQAChain:
 
     def answer_period(self, question: str, period: list[Window]) -> Optional[QAResult]:
         """Summarize everything dated in the period, or None if Neo4j refuses the query."""
-        query = period_query(period)
-        try:
-            rows = self.graph.run(query)
-        except QueryError:
-            return None
-        facts = facts_for(question, rows)
+        attempts: list[RetrievalAttempt] = []
+        # Messages that only mention something hold no claim; they count when nothing else does.
+        for query in (period_query(period), mentions_query(period)):
+            try:
+                facts = facts_for(question, self.graph.run(query))
+            except QueryError:
+                return None
+            attempts.append(RetrievalAttempt("period", query, rows=len(facts)))
+            if facts:
+                break
         if not facts:
             return QAResult(
                 question,
                 query,
                 f"I could not find anything in the engineering history for {windows_label(period)}.",
-                attempts=[RetrievalAttempt("period", query)],
+                attempts=attempts,
             )
         raw_answer = self._periods.answer(question, facts, windows_label(period))
         return self._summary_result(question, raw_answer, facts, "period", query)

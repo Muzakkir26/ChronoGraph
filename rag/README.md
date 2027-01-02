@@ -72,7 +72,7 @@ The fallback keeps only facts dated in the time the question gives (`date_window
 |---|---|
 | `in June 2023`, `in Q2 2023`, `on 14 June 2023` | that month, quarter or day |
 | `between 2022 and 2024`, `March to June 2023`, `10 to 14 June 2023` | the whole range, both ends included |
-| `in 2022 and 2024` | those two years, not 2023 |
+| `in 2022 and 2024`, `June, July and October 2023`, `10, 12 and 14 June 2023` | only the years, months or days listed |
 | `before 2023`, `after June 2023` | up to, or from the end of, that period |
 | `since 2023`, `2023 onwards`, `until June 2023`, `by June 2023` | the named period is included |
 | `after 2021 and before 2024` | the time between |
@@ -162,6 +162,8 @@ answered from everything dated in that period, with or without a community index
 2. One fixed read-only query loads every dated claim in the period (at most 2000, oldest first).
    If the question names a person or technology ("Summarize the Redis debate in 2025"),
    only the messages that mention it are kept.
+   If no claim was made in that time, the people and technologies its messages mention are loaded
+   instead, and the summary says what was discussed without calling it a decision.
 3. Facts from a single month become one paragraph with one LLM call. For a longer period, or a month with
    more than 60 facts, each part is summarized first (up to 4 calls at a time) and the
    parts are then combined. The part summaries are kept and reused as long as their facts do not change.

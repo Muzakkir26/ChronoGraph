@@ -167,6 +167,7 @@ Rules:
 - Write ONE paragraph of 3 to 6 sentences in date order: what was debated, who was for or against it, and what was decided.
 - After every claim, cite its source in square brackets, e.g. [slack-arch-2025-02-14-001].
 - Cite only source ids that appear in the facts.
+- "mentioned" only means the message talks about it: say what was discussed, never that it was supported, opposed or decided.
 - If the question asks about something the facts do not mention, say so plainly.
 - Use only the facts given. Do not guess."""
 

@@ -7,6 +7,7 @@ answer "What happened in June 2023?". Here the graph is cut by time instead:
    "March to June 2023", "10 to 14 June 2023", "since 2024", "June and October 2023").
 2. ``period_query`` loads every dated claim made in it with one fixed query. When the
    question also names people or technologies, only their messages are kept.
+   If no claim was made in that time, ``mentions_query`` loads what was talked about instead.
 3. ``PeriodSummarizer`` writes the summary. More than one month, or a month with more
    than ``MAX_FACTS_PER_SUMMARY`` facts, is summarized part by part first and the parts
    are then combined, so a long period still fits in the model's context.
@@ -49,6 +50,22 @@ def asked_period(question: str) -> list[Window]:
 
 def period_query(period: list[Window]) -> str:
     return validate_cypher(edges_query(MAX_EDGES, where=time_filter(period)), max_rows=MAX_EDGES)
+
+
+def mentions_query(period: list[Window]) -> str:
+    """What the messages of the period mention, in the same columns as ``period_query``."""
+    query = (
+        "MATCH (m:Message)-[r:MENTIONS]->(b)\n"
+        f"WHERE {time_filter(period)}\n"
+        "OPTIONAL MATCH (p:Person)-[:AUTHORED]->(m)\n"
+        "WITH m, r, b, head(collect(p)) AS a\n"
+        "RETURN coalesce(a.id, m.author) AS start_id, 'Person' AS start_label, "
+        "coalesce(a.name, m.author) AS start_name, 'MENTIONED' AS relation, null AS action, "
+        "b.id AS end_id, labels(b)[0] AS end_label, coalesce(b.name, b.id) AS end_name, "
+        "r.timestamp AS timestamp, r.source_id AS source_id, m.text AS text\n"
+        f"ORDER BY timestamp, source_id, end_id LIMIT {MAX_EDGES}"
+    )
+    return validate_cypher(query, max_rows=MAX_EDGES)
 
 
 def _words(text: Any) -> str:
